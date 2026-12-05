@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { getKinopoiskId, kinopoiskUrl } from '../../utils/kinopoisk'
-import type { MediaType } from '../../types/media'
+import { searchWikidata, searchKpApi, kinopoiskUrl } from '../../utils/kinopoisk'
 import Button from '../../shared/ui/Button/Button'
 import Icon from '../../shared/ui/Icon/Icon'
 import TextField from '../../shared/ui/TextField/TextField'
@@ -10,12 +9,13 @@ import styles from './KinopoiskLink.module.css'
 interface KinopoiskLinkProps {
   tmdbId: number
   imdbId?: string | null
-  mediaType: MediaType
 }
 
 type State =
   | { step: 'idle' }
   | { step: 'loading' }
+  | { step: 'notFound' }
+  | { step: 'retrying' }
   | { step: 'found'; kpId: number }
   | { step: 'manual' }
 
@@ -25,7 +25,17 @@ export default function KinopoiskLink({ tmdbId, imdbId, mediaType }: KinopoiskLi
 
   async function handleSearch() {
     setState({ step: 'loading' })
-    const kpId = await getKinopoiskId({ tmdbId, imdbId, mediaType })
+    const kpId = await searchWikidata(tmdbId)
+    setState(kpId ? { step: 'found', kpId } : { step: 'notFound' })
+  }
+
+  async function handleRetry() {
+    if (!imdbId) {
+      setState({ step: 'manual' })
+      return
+    }
+    setState({ step: 'retrying' })
+    const kpId = await searchKpApi(imdbId)
     setState(kpId ? { step: 'found', kpId } : { step: 'manual' })
   }
 
@@ -49,6 +59,26 @@ export default function KinopoiskLink({ tmdbId, imdbId, mediaType }: KinopoiskLi
       <div className={styles.row}>
         <Button variant="ghost" size="sm" icon="search" loading>
           Кинопоиск
+        </Button>
+      </div>
+    )
+  }
+
+  if (state.step === 'notFound') {
+    return (
+      <div className={styles.row}>
+        <Button variant="ghost" size="sm" icon="search" onClick={handleRetry}>
+          Попробовать ещё
+        </Button>
+      </div>
+    )
+  }
+
+  if (state.step === 'retrying') {
+    return (
+      <div className={styles.row}>
+        <Button variant="ghost" size="sm" icon="search" loading>
+          Попробовать ещё
         </Button>
       </div>
     )

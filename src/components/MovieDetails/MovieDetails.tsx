@@ -132,7 +132,7 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
         ]}
       />
 
-      <KinopoiskLink tmdbId={movie.id} imdbId={movie.imdb_id} mediaType="movie" />
+      <KinopoiskLink tmdbId={movie.id} imdbId={movie.imdb_id} />
 
       <Section title={t('watch.title')}>
         <WhereToWatch providers={movie['watch/providers']} />
