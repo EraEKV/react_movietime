@@ -10,25 +10,46 @@ interface KinopoiskSearch {
   submitManual: (id: number) => void
 }
 
+const CACHE_KEY = 'kp_id_cache'
+
+function readCache(): Record<string, number> {
+  try {
+    return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}')
+  } catch {
+    return {}
+  }
+}
+
+function writeCache(tmdbId: number, kpId: number) {
+  const cache = readCache()
+  cache[tmdbId] = kpId
+  localStorage.setItem(CACHE_KEY, JSON.stringify(cache))
+}
+
 export function useKinopoiskSearch(tmdbId: number, imdbId?: string | null): KinopoiskSearch {
-  const [step, setStep] = useState<Step>('idle')
-  const [kpId, setKpId] = useState<number | null>(null)
+  const cached = readCache()[tmdbId] ?? null
+  const [step, setStep] = useState<Step>(cached ? 'found' : 'idle')
+  const [kpId, setKpId] = useState<number | null>(cached)
+
+  function found(id: number) {
+    writeCache(tmdbId, id)
+    setKpId(id)
+    setStep('found')
+  }
 
   const search = useCallback(async () => {
     setStep('searching')
 
     const wdId = await searchWikidata(tmdbId)
     if (wdId) {
-      setKpId(wdId)
-      setStep('found')
+      found(wdId)
       return
     }
 
     if (imdbId) {
       const apiId = await searchKpApi(imdbId)
       if (apiId) {
-        setKpId(apiId)
-        setStep('found')
+        found(apiId)
         return
       }
     }
@@ -37,9 +58,8 @@ export function useKinopoiskSearch(tmdbId: number, imdbId?: string | null): Kino
   }, [tmdbId, imdbId])
 
   const submitManual = useCallback((id: number) => {
-    setKpId(id)
-    setStep('found')
-  }, [])
+    found(id)
+  }, [tmdbId])
 
   return { step, kpId, search, submitManual }
 }
