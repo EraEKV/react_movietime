@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useKinopoiskSearch } from '../../hooks/useKinopoiskSearch'
 import { ApiError, endpoints } from '../../shared/api/tmdb'
@@ -29,8 +28,7 @@ import Section from '../../shared/ui/Section/Section'
 import TitleHero from '../TitleHero/TitleHero'
 import Trailer from '../Trailer/Trailer'
 import Button from '../../shared/ui/Button/Button'
-import TextField from '../../shared/ui/TextField/TextField'
-import IframePlayer from '../IframePlayer/IframePlayer'
+import WatchPanel from '../WatchPanel/WatchPanel'
 import WhereToWatch from '../WhereToWatch/WhereToWatch'
 
 const MAX_RECOMMENDATIONS = 10
@@ -42,7 +40,6 @@ function directorsOf(crew: CrewMember[]): string | null {
 }
 
 export default function MovieDetails({ movieId }: { movieId: string }) {
-  const [manualId, setManualId] = useState('')
   const { t } = useTranslation('catalog')
   const { t: tPerson } = useTranslation('person')
   // One request: details + credits + videos + recommendations via append_to_response.
@@ -137,44 +134,7 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
         }
       />
 
-      {kp.kpId && (
-        <Section title={t('details.player')}>
-          <IframePlayer kpId={kp.kpId} title={movie.title} />
-        </Section>
-      )}
-
-      {kp.step === 'manual' && (
-        <Section title={t('details.enterKpId')}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-            <TextField
-              label={t('details.enterKpId')}
-              hideLabel
-              value={manualId}
-              onChange={setManualId}
-              placeholder="ID"
-              inputMode="numeric"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  const id = Number(manualId.trim())
-                  if (id > 0) kp.submitManual(id)
-                }
-              }}
-            />
-            <Button
-              variant="primary"
-              size="sm"
-              icon="check"
-              onClick={() => {
-                const id = Number(manualId.trim())
-                if (id > 0) kp.submitManual(id)
-              }}
-              disabled={!manualId.trim() || Number(manualId.trim()) <= 0}
-            >
-              OK
-            </Button>
-          </div>
-        </Section>
-      )}
+      <WatchPanel kp={kp} title={movie.title} />
 
       <FactTiles
         label={t('details.keyFacts')}

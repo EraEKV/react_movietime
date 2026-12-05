@@ -17,9 +17,7 @@ export async function searchWikidata(
     LIMIT 1
   `
 
-  const url =
-    'https://query.wikidata.org/sparql?' +
-    new URLSearchParams({ query, format: 'json' })
+  const url = 'https://query.wikidata.org/sparql?' + new URLSearchParams({ query, format: 'json' })
 
   try {
     const res = await fetch(url, {
@@ -47,4 +45,15 @@ export async function searchKpApi(imdbId: string, signal?: AbortSignal): Promise
   } catch {
     return null
   }
+}
+
+/**
+ * A Kinopoisk id from what the user typed: the number itself or a kinopoisk.ru link
+ * (https://www.kinopoisk.ru/film/301/ or …/series/404900/). Null when it is neither.
+ */
+export function parseKpId(input: string): number | null {
+  const text = input.trim()
+  const match = /^\d+$/.test(text) ? [text, text] : /\/(?:film|series)\/(\d+)/.exec(text)
+  const id = match ? Number(match[1]) : NaN
+  return Number.isSafeInteger(id) && id > 0 && id < 100_000_000 ? id : null
 }

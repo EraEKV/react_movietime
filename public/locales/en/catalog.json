@@ -106,9 +106,7 @@
     "createdBy": "Created by",
     "network": "Network",
     "trailer": "Trailer",
-    "player": "Player",
     "watchAction": "Watch",
-    "enterKpId": "Enter Kinopoisk ID",
     "cast": "Cast",
     "recommended": "You might also like",
     "recommendations": "Recommendations",
@@ -153,5 +151,13 @@
     "seeAll": "All options for this country",
     "credit": "Streaming data by",
     "noData": "We have no streaming data for this country yet. Try another country."
+  },
+  "player": {
+    "title": "Player",
+    "wrongFilm": "Wrong film?",
+    "manualTitle": "Kinopoisk ID",
+    "manualLabel": "Kinopoisk ID or link",
+    "manualHint": "We couldn't find this title on Kinopoisk. Open it on kinopoisk.ru and paste the link or the number from it: kinopoisk.ru/film/ID/",
+    "manualInvalid": "That doesn't look like a Kinopoisk ID or link."
   }
 }

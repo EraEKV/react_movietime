@@ -7,7 +7,7 @@ import { useLibrary, useLibraryEntry } from './useLibrary'
 
 type Step = 'idle' | 'searching' | 'found' | 'manual'
 
-interface KinopoiskSearch {
+export interface KinopoiskSearch {
   step: Step
   kpId: number | null
   /** Finds the id (see the order below) and opens the player. */

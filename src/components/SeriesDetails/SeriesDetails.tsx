@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiError, endpoints } from '../../shared/api/tmdb'
@@ -18,7 +17,6 @@ import AddToListButton from '../AddToList/AddToListButton'
 import BackButton from '../../shared/ui/BackButton/BackButton'
 import Button from '../../shared/ui/Button/Button'
 import ButtonLink from '../../shared/ui/ButtonLink/ButtonLink'
-import TextField from '../../shared/ui/TextField/TextField'
 import CastList from '../CastList/CastList'
 import CrewList from '../CrewList/CrewList'
 import FullCrew from '../FullCrew/FullCrew'
@@ -29,7 +27,7 @@ import SeasonList from '../SeasonList/SeasonList'
 import Section from '../../shared/ui/Section/Section'
 import TitleHero from '../TitleHero/TitleHero'
 import Trailer from '../Trailer/Trailer'
-import IframePlayer from '../IframePlayer/IframePlayer'
+import WatchPanel from '../WatchPanel/WatchPanel'
 import WhereToWatch from '../WhereToWatch/WhereToWatch'
 import LibraryButton from '../LibraryButton/LibraryButton'
 import PlanWatchingButton from '../Planner/PlanWatchingButton'
@@ -38,7 +36,6 @@ import DetailsSkeleton from '../DetailsSkeleton/DetailsSkeleton'
 const MAX_RECOMMENDATIONS = 10
 
 export default function SeriesDetails({ seriesId }: { seriesId: string }) {
-  const [manualId, setManualId] = useState('')
   const { t } = useTranslation(['catalog', 'common'])
   const { t: tPerson } = useTranslation('person')
   // One request: details + credits + aggregate credits + videos + recommendations via append_to_response.
@@ -139,44 +136,7 @@ export default function SeriesDetails({ seriesId }: { seriesId: string }) {
         }
       />
 
-      {kp.kpId && (
-        <Section title={t('details.player')}>
-          <IframePlayer kpId={kp.kpId} title={series.name} />
-        </Section>
-      )}
-
-      {kp.step === 'manual' && (
-        <Section title={t('details.enterKpId')}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-            <TextField
-              label={t('details.enterKpId')}
-              hideLabel
-              value={manualId}
-              onChange={setManualId}
-              placeholder="ID"
-              inputMode="numeric"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  const id = Number(manualId.trim())
-                  if (id > 0) kp.submitManual(id)
-                }
-              }}
-            />
-            <Button
-              variant="primary"
-              size="sm"
-              icon="check"
-              onClick={() => {
-                const id = Number(manualId.trim())
-                if (id > 0) kp.submitManual(id)
-              }}
-              disabled={!manualId.trim() || Number(manualId.trim()) <= 0}
-            >
-              OK
-            </Button>
-          </div>
-        </Section>
-      )}
+      <WatchPanel kp={kp} title={series.name} />
 
       {regularSeasons.length > 0 && (
         <Section title={t('details.episodeRatings')}>
