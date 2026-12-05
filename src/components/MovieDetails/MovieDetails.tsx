@@ -26,6 +26,7 @@ import MediaGrid from '../MediaGrid/MediaGrid'
 import Section from '../../shared/ui/Section/Section'
 import TitleHero from '../TitleHero/TitleHero'
 import Trailer from '../Trailer/Trailer'
+import KinopoiskLink from '../KinopoiskLink/KinopoiskLink'
 import WhereToWatch from '../WhereToWatch/WhereToWatch'
 
 const MAX_RECOMMENDATIONS = 10
@@ -130,6 +131,8 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
           { label: t('details.runtime'), value: formatRuntime(movie.runtime) },
         ]}
       />
+
+      <KinopoiskLink tmdbId={movie.id} mediaType="movie" />
 
       <Section title={t('watch.title')}>
         <WhereToWatch providers={movie['watch/providers']} />

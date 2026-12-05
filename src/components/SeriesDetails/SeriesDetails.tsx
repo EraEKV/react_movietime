@@ -25,6 +25,7 @@ import SeasonList from '../SeasonList/SeasonList'
 import Section from '../../shared/ui/Section/Section'
 import TitleHero from '../TitleHero/TitleHero'
 import Trailer from '../Trailer/Trailer'
+import KinopoiskLink from '../KinopoiskLink/KinopoiskLink'
 import WhereToWatch from '../WhereToWatch/WhereToWatch'
 import LibraryButton from '../LibraryButton/LibraryButton'
 import PlanWatchingButton from '../Planner/PlanWatchingButton'
@@ -122,6 +123,8 @@ export default function SeriesDetails({ seriesId }: { seriesId: string }) {
           </>
         }
       />
+
+      <KinopoiskLink tmdbId={series.id} mediaType="tv" />
 
       {regularSeasons.length > 0 && (
         <Section title={t('details.episodeRatings')}>
