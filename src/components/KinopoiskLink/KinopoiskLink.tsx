@@ -9,6 +9,7 @@ import styles from './KinopoiskLink.module.css'
 interface KinopoiskLinkProps {
   tmdbId: number
   imdbId?: string | null
+  onFound?: (kpId: number) => void
 }
 
 type Source = 'wikidata' | 'api' | 'manual'
@@ -21,14 +22,19 @@ type State =
   | { step: 'found'; kpId: number; source: Source }
   | { step: 'manual' }
 
-export default function KinopoiskLink({ tmdbId, imdbId }: KinopoiskLinkProps) {
+export default function KinopoiskLink({ tmdbId, imdbId, onFound }: KinopoiskLinkProps) {
   const [state, setState] = useState<State>({ step: 'idle' })
   const [manualId, setManualId] = useState('')
+
+  function setFound(kpId: number, source: Source) {
+    setState({ step: 'found', kpId, source })
+    onFound?.(kpId)
+  }
 
   async function handleSearch() {
     setState({ step: 'loading' })
     const kpId = await searchWikidata(tmdbId)
-    setState(kpId ? { step: 'found', kpId, source: 'wikidata' } : { step: 'notFound' })
+    kpId ? setFound(kpId, 'wikidata') : setState({ step: 'notFound' })
   }
 
   async function handleRetry() {
@@ -38,12 +44,12 @@ export default function KinopoiskLink({ tmdbId, imdbId }: KinopoiskLinkProps) {
     }
     setState({ step: 'retrying' })
     const kpId = await searchKpApi(imdbId)
-    setState(kpId ? { step: 'found', kpId, source: 'api' } : { step: 'manual' })
+    kpId ? setFound(kpId, 'api') : setState({ step: 'manual' })
   }
 
   function handleManualSubmit() {
     const id = Number(manualId.trim())
-    if (id > 0) setState({ step: 'found', kpId: id, source: 'manual' })
+    if (id > 0) setFound(id, 'manual')
   }
 
   function handleWrong() {

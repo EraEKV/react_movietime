@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError, endpoints } from '../../shared/api/tmdb'
 import { useFetch } from '../../shared/hooks/useFetch'
@@ -26,6 +27,7 @@ import MediaGrid from '../MediaGrid/MediaGrid'
 import Section from '../../shared/ui/Section/Section'
 import TitleHero from '../TitleHero/TitleHero'
 import Trailer from '../Trailer/Trailer'
+import IframePlayer from '../IframePlayer/IframePlayer'
 import KinopoiskLink from '../KinopoiskLink/KinopoiskLink'
 import WhereToWatch from '../WhereToWatch/WhereToWatch'
 
@@ -38,6 +40,7 @@ function directorsOf(crew: CrewMember[]): string | null {
 }
 
 export default function MovieDetails({ movieId }: { movieId: string }) {
+  const [kpId, setKpId] = useState<number | null>(null)
   const { t } = useTranslation('catalog')
   const { t: tPerson } = useTranslation('person')
   // One request: details + credits + videos + recommendations via append_to_response.
@@ -132,7 +135,13 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
         ]}
       />
 
-      <KinopoiskLink tmdbId={movie.id} imdbId={movie.imdb_id} />
+      <KinopoiskLink tmdbId={movie.id} imdbId={movie.imdb_id} onFound={setKpId} />
+
+      {kpId && (
+        <Section title={t('details.player')}>
+          <IframePlayer kpId={kpId} title={movie.title} />
+        </Section>
+      )}
 
       <Section title={t('watch.title')}>
         <WhereToWatch providers={movie['watch/providers']} />

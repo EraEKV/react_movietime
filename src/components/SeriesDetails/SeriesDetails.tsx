@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiError, endpoints } from '../../shared/api/tmdb'
@@ -25,6 +26,7 @@ import SeasonList from '../SeasonList/SeasonList'
 import Section from '../../shared/ui/Section/Section'
 import TitleHero from '../TitleHero/TitleHero'
 import Trailer from '../Trailer/Trailer'
+import IframePlayer from '../IframePlayer/IframePlayer'
 import KinopoiskLink from '../KinopoiskLink/KinopoiskLink'
 import WhereToWatch from '../WhereToWatch/WhereToWatch'
 import LibraryButton from '../LibraryButton/LibraryButton'
@@ -34,6 +36,7 @@ import DetailsSkeleton from '../DetailsSkeleton/DetailsSkeleton'
 const MAX_RECOMMENDATIONS = 10
 
 export default function SeriesDetails({ seriesId }: { seriesId: string }) {
+  const [kpId, setKpId] = useState<number | null>(null)
   const { t } = useTranslation(['catalog', 'common'])
   const { t: tPerson } = useTranslation('person')
   // One request: details + credits + aggregate credits + videos + recommendations via append_to_response.
@@ -124,7 +127,13 @@ export default function SeriesDetails({ seriesId }: { seriesId: string }) {
         }
       />
 
-      <KinopoiskLink tmdbId={series.id} imdbId={series.external_ids?.imdb_id} />
+      <KinopoiskLink tmdbId={series.id} imdbId={series.external_ids?.imdb_id} onFound={setKpId} />
+
+      {kpId && (
+        <Section title={t('details.player')}>
+          <IframePlayer kpId={kpId} title={series.name} />
+        </Section>
+      )}
 
       {regularSeasons.length > 0 && (
         <Section title={t('details.episodeRatings')}>
