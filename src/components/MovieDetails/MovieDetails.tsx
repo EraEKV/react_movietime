@@ -53,7 +53,7 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
     reload,
   } = useFetch<MovieDetailsData>(endpoints.movieDetails(movieId, useTmdbLanguage()))
   const { genresById } = useGenres('movie')
-  const kp = useKinopoiskSearch(Number(movieId), movie?.imdb_id)
+  const kp = useKinopoiskSearch('movie', Number(movieId), movie?.imdb_id)
 
   if (status === 'idle' || status === 'loading') {
     return <DetailsSkeleton label={t('details.loadingMovie')} />

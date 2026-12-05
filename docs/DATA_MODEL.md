@@ -145,8 +145,24 @@ ties an email to a browser.
 | `updatedAt`                                                                    | Timestamp                                          |                                                                                |
 | `completedAt`                                                                  | Timestamp \| null                                  | Set when status becomes `completed`                                            |
 | `order`                                                                        | number \| null                                     | Place in the user's own order ("My order" sort); written by drag-and-drop only |
+| `kpId`                                                                         | number \| null                                     | Kinopoisk id the user typed in for the player; written only when set           |
 
 Guests: the same objects in `localStorage` under `movietime.library.v1`.
+
+### `kinopoisk/{mediaKey}`: Kinopoisk id for the player
+
+Shared by all users: the id is looked up once (Wikidata, then the Kinopoisk API) and every
+later visitor reads it from here. Create-only, readable by id, never listed.
+
+| Field       | Type                  | Notes                                |
+| ----------- | --------------------- | ------------------------------------ |
+| `kpId`      | number                | Kinopoisk film id                    |
+| `source`    | `"wikidata" \| "api"` | Ids typed in by hand never land here |
+| `createdAt` | Timestamp             |                                      |
+
+Lookup order on the title page: the user's own `kpId` on their library entry → this
+device's cache (`movietime.kpIds.v1`) → `kinopoisk/{mediaKey}` → Wikidata → Kinopoisk API →
+typed in by hand.
 
 ### `users/{uid}/activity/{activityId}`: activity log
 
@@ -566,6 +582,7 @@ Sessions are queried inside one plan by `date` (single-field index, created auto
 | `movietime.library.v1`     | `storage/libraryStorage.ts`     | Guest library entries                      |
 | `movietime.preferences.v1` | `storage/preferencesStorage.ts` | `{ theme, language }`                      |
 | `movietime.watchRegion.v1` | `storage/watchRegionStorage.ts` | Country for "Where to watch" (`US`)        |
+| `movietime.kpIds.v1`       | `hooks/useKinopoiskSearch.ts`   | Kinopoisk ids seen on this device          |
 | `movietime.watchlist.v1`   | (legacy, midterm)               | Migrated to the library once, then removed |
 
 ### Sessions that overlap

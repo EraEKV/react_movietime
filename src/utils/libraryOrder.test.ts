@@ -22,6 +22,7 @@ function entry(id: number, order: number | null, addedAt = '2026-01-01T00:00:00.
     updatedAt: addedAt,
     completedAt: null,
     order,
+    kpId: null,
   } as LibraryEntry
 }
 

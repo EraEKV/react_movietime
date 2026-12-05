@@ -49,7 +49,7 @@ export default function SeriesDetails({ seriesId }: { seriesId: string }) {
     reload,
   } = useFetch<SeriesDetailsData>(endpoints.seriesDetails(seriesId, useTmdbLanguage()))
   const { genresById } = useGenres('tv')
-  const kp = useKinopoiskSearch(Number(seriesId), series?.external_ids?.imdb_id)
+  const kp = useKinopoiskSearch('tv', Number(seriesId), series?.external_ids?.imdb_id)
 
   if (status === 'idle' || status === 'loading') {
     return <DetailsSkeleton label={t('details.loadingSeries')} />

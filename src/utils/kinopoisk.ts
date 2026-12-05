@@ -1,7 +1,17 @@
-export async function searchWikidata(tmdbId: number, signal?: AbortSignal): Promise<number | null> {
+import type { MediaType } from '../types/media'
+
+/** Wikidata properties: TMDB movie ID (P4947), TMDB TV series ID (P4983). */
+const TMDB_PROPERTY: Record<MediaType, string> = { movie: 'P4947', tv: 'P4983' }
+
+/** Kinopoisk film ID (P2603) of the title with this TMDB id, via the Wikidata SPARQL endpoint. */
+export async function searchWikidata(
+  mediaType: MediaType,
+  tmdbId: number,
+  signal?: AbortSignal,
+): Promise<number | null> {
   const query = `
     SELECT ?kpId WHERE {
-      ?item wdt:P4947 "${tmdbId}" .
+      ?item wdt:${TMDB_PROPERTY[mediaType]} "${tmdbId}" .
       ?item wdt:P2603 ?kpId .
     }
     LIMIT 1

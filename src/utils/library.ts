@@ -69,6 +69,7 @@ export function createEntry(media: LibraryMedia, status: LibraryStatus, now: str
     updatedAt: now,
     completedAt: status === 'completed' ? now : null,
     order: null,
+    kpId: null,
   }
 }
 
