@@ -125,7 +125,7 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
             <Button
               variant="primary"
               icon="play"
-              onClick={kp.search}
+              onClick={() => void kp.watch(movieMedia)}
               loading={kp.step === 'searching'}
               disabled={kp.step === 'found'}
             >

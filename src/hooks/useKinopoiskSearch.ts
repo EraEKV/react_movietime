@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react'
+import { useTimedState } from '../shared/hooks/useTimedState'
 import { useAppSelector } from '../store/hooks'
+import type { LibraryMedia } from '../types/library'
 import type { MediaKey, MediaType } from '../types/media'
 import { searchKpApi, searchWikidata } from '../utils/kinopoisk'
 import { mediaKey } from '../utils/media'
@@ -10,13 +12,21 @@ type Step = 'idle' | 'searching' | 'found' | 'manual'
 export interface KinopoiskSearch {
   step: Step
   kpId: number | null
-  /** Finds the id (see the order below) and opens the player. */
-  search: () => Promise<void>
+  /**
+   * "Watch": adds the title to the library as watching when it isn't there yet,
+   * then finds the id (see the order below) and opens the player.
+   */
+  watch: (media: LibraryMedia) => Promise<void>
+  /** True for a few seconds after "Watch" added the title, for an Undo toast. */
+  added: boolean
+  undoAdd: () => void
   /** An id typed in by the user: kept on their library entry. */
   submitManual: (id: number) => void
   /** "Wrong film?": asks for the id by hand. */
   correct: () => void
 }
+
+const UNDO_MS = 6000
 
 /** This device's copy of every id seen, so a title opens instantly the next time. */
 const CACHE_KEY = 'movietime.kpIds.v1'
@@ -50,7 +60,9 @@ export function useKinopoiskSearch(
 ): KinopoiskSearch {
   const key = mediaKey(mediaType, tmdbId)
   const entry = useLibraryEntry(key)
-  const { update } = useLibrary()
+  const library = useLibrary()
+  const { update } = library
+  const [addedKey, showAdded, hideAdded] = useTimedState<MediaKey>(UNDO_MS)
   const signedIn = useAppSelector((state) => state.auth.user !== null)
   // Keyed by title: the details page stays mounted when a recommendation opens another one.
   const [state, setState] = useState<{ key: MediaKey; step: Step; kpId: number | null }>({
@@ -107,5 +119,31 @@ export function useKinopoiskSearch(
     setState((prev) => ({ ...prev, key, step: 'manual' }))
   }, [key])
 
-  return { step: current.step, kpId: current.kpId, search, submitManual, correct }
+  const watch = useCallback(
+    async (media: LibraryMedia) => {
+      // While the account library is loading, "not in the library" can't be told apart from
+      // "not loaded yet", and adding would overwrite the entry's score and notes.
+      if (!entry && library.status !== 'loading') {
+        void library.add(media, 'watching')
+        showAdded(key)
+      }
+      await search()
+    },
+    [entry, library, key, showAdded, search],
+  )
+
+  const undoAdd = useCallback(() => {
+    if (addedKey) void library.remove(addedKey)
+    hideAdded()
+  }, [addedKey, library, hideAdded])
+
+  return {
+    step: current.step,
+    kpId: current.kpId,
+    watch,
+    added: addedKey === key,
+    undoAdd,
+    submitManual,
+    correct,
+  }
 }

@@ -5,6 +5,7 @@ import { parseKpId } from '../../utils/kinopoisk'
 import Button from '../../shared/ui/Button/Button'
 import Section from '../../shared/ui/Section/Section'
 import TextField from '../../shared/ui/TextField/TextField'
+import Toast from '../../shared/ui/Toast/Toast'
 import IframePlayer from '../IframePlayer/IframePlayer'
 import styles from './WatchPanel.module.css'
 
@@ -17,7 +18,27 @@ interface WatchPanelProps {
  * The player under the hero, once "Watch" was pressed: the iframe when the Kinopoisk id
  * is known, otherwise a field for typing it in (a number or a kinopoisk.ru link).
  */
-export default function WatchPanel({ kp, title }: WatchPanelProps) {
+export default function WatchPanel(props: WatchPanelProps) {
+  const { kp } = props
+  const { t } = useTranslation(['library', 'common'])
+  return (
+    <>
+      <PlayerSection {...props} />
+      {kp.added && (
+        <Toast
+          icon="check"
+          actionLabel={t('common:actions.undo')}
+          actionIcon="undo"
+          onAction={kp.undoAdd}
+        >
+          {t('button.addedWatching')}
+        </Toast>
+      )}
+    </>
+  )
+}
+
+function PlayerSection({ kp, title }: WatchPanelProps) {
   const { t } = useTranslation('catalog')
   const [input, setInput] = useState('')
   const [invalid, setInvalid] = useState(false)
