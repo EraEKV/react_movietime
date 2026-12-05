@@ -38,6 +38,9 @@ service cloud.firestore {
         && !(request.auth.token.get('email', '').lower() in d.memberEmails);
     }
 
+    // A Kinopoisk film id for the player.
+    function validKpId(v) { return v is int && v > 0 && v < 100000000; }
+
     // A library entry as the app writes it. The document id must be "<mediaType>_<tmdbId>",
     // so the same title can't be stored twice under different ids.
     function validLibraryEntry(mediaKey) {
@@ -60,8 +63,6 @@ service cloud.firestore {
             || (d.get('stoppedAt', null) is int && d.get('stoppedAt', 0) > 0 && d.get('stoppedAt', 0) <= 1000))
         && d.genreIds is list;
     }
-
-    function validKpId(v) { return v is int && v > 0 && v < 100000000; }
 
     // A list as the app writes it: known fields only, name 1–60, description ≤ 300.
     function validList() {
