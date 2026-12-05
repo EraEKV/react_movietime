@@ -3,6 +3,8 @@ import { getKinopoiskId, kinopoiskUrl } from '../../utils/kinopoisk'
 import type { MediaType } from '../../types/media'
 import Button from '../../shared/ui/Button/Button'
 import Icon from '../../shared/ui/Icon/Icon'
+import TextField from '../../shared/ui/TextField/TextField'
+import { buttonClass } from '../../shared/ui/Button/variants'
 import styles from './KinopoiskLink.module.css'
 
 interface KinopoiskLinkProps {
@@ -58,45 +60,38 @@ export default function KinopoiskLink({ tmdbId, mediaType }: KinopoiskLinkProps)
           href={kinopoiskUrl(state.kpId)}
           target="_blank"
           rel="noopener noreferrer"
-          className={styles.link}
+          className={buttonClass('ghost', 'sm')}
         >
           <Icon name="link" size={16} />
-          <span>Кинопоиск</span>
+          Кинопоиск
         </a>
-        <button
-          type="button"
-          className={styles.fix}
-          onClick={() => setState({ step: 'manual' })}
-        >
+        <Button variant="ghost" size="sm" onClick={() => setState({ step: 'manual' })}>
           Не тот?
-        </button>
+        </Button>
       </div>
     )
   }
 
-  // step === 'manual'
   return (
     <div className={styles.row}>
-      <div className={styles.manual}>
-        <input
-          type="text"
-          inputMode="numeric"
-          className={styles.input}
-          placeholder="ID Кинопоиска"
-          value={manualId}
-          onChange={(e) => setManualId(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && handleManualSubmit()}
-        />
-        <Button
-          variant="ghost"
-          size="sm"
-          icon="check"
-          onClick={handleManualSubmit}
-          disabled={!manualId.trim() || Number(manualId.trim()) <= 0}
-        >
-          OK
-        </Button>
-      </div>
+      <TextField
+        label="ID Кинопоиска"
+        hideLabel
+        value={manualId}
+        onChange={setManualId}
+        placeholder="ID Кинопоиска"
+        inputMode="numeric"
+        onKeyDown={(e) => e.key === 'Enter' && handleManualSubmit()}
+      />
+      <Button
+        variant="ghost"
+        size="sm"
+        icon="check"
+        onClick={handleManualSubmit}
+        disabled={!manualId.trim() || Number(manualId.trim()) <= 0}
+      >
+        OK
+      </Button>
     </div>
   )
 }
