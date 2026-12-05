@@ -124,7 +124,7 @@ export default function SeriesDetails({ seriesId }: { seriesId: string }) {
         }
       />
 
-      <KinopoiskLink tmdbId={series.id} mediaType="tv" />
+      <KinopoiskLink tmdbId={series.id} imdbId={series.external_ids?.imdb_id} mediaType="tv" />
 
       {regularSeasons.length > 0 && (
         <Section title={t('details.episodeRatings')}>

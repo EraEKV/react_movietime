@@ -94,6 +94,7 @@ const APPENDABLE = new Set([
   'translations',
   'watch/providers',
   'combined_credits',
+  'external_ids',
 ])
 
 const SIMPLE = /^[A-Za-z0-9_.,|:-]{1,100}$/

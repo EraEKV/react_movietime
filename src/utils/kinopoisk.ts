@@ -2,12 +2,18 @@ import type { MediaType } from '../types/media'
 
 interface KinopoiskOptions {
   tmdbId: number
+  imdbId?: string | null
   mediaType: MediaType
   signal?: AbortSignal
 }
 
-async function fromProxy(tmdbId: number, signal?: AbortSignal): Promise<number | null> {
-  const res = await fetch(`/api/kinopoisk?tmdb=${tmdbId}`, { signal })
+async function fromProxy(
+  tmdbId: number,
+  imdbId: string | null | undefined,
+  signal?: AbortSignal,
+): Promise<number | null> {
+  const param = imdbId ? `imdb=${imdbId}` : `tmdb=${tmdbId}`
+  const res = await fetch(`/api/kinopoisk?${param}`, { signal })
   if (!res.ok) return null
   const data = await res.json()
   return data?.kpId ?? null
@@ -43,13 +49,14 @@ async function fromWikidata(tmdbId: number, signal?: AbortSignal): Promise<numbe
 
 export async function getKinopoiskId({
   tmdbId,
+  imdbId,
   signal,
 }: KinopoiskOptions): Promise<number | null> {
   try {
-    const fromKp = await fromProxy(tmdbId, signal)
+    const fromKp = await fromProxy(tmdbId, imdbId, signal)
     if (fromKp) return fromKp
   } catch {
-    // proxy unavailable or KP_TOKEN not set — fall through
+    // proxy unavailable or KP_TOKEN not set
   }
 
   try {

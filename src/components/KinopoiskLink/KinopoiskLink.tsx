@@ -9,6 +9,7 @@ import styles from './KinopoiskLink.module.css'
 
 interface KinopoiskLinkProps {
   tmdbId: number
+  imdbId?: string | null
   mediaType: MediaType
 }
 
@@ -18,13 +19,13 @@ type State =
   | { step: 'found'; kpId: number }
   | { step: 'manual' }
 
-export default function KinopoiskLink({ tmdbId, mediaType }: KinopoiskLinkProps) {
+export default function KinopoiskLink({ tmdbId, imdbId, mediaType }: KinopoiskLinkProps) {
   const [state, setState] = useState<State>({ step: 'idle' })
   const [manualId, setManualId] = useState('')
 
   async function handleSearch() {
     setState({ step: 'loading' })
-    const kpId = await getKinopoiskId({ tmdbId, mediaType })
+    const kpId = await getKinopoiskId({ tmdbId, imdbId, mediaType })
     setState(kpId ? { step: 'found', kpId } : { step: 'manual' })
   }
 

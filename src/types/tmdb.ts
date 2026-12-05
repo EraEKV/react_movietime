@@ -162,7 +162,11 @@ export interface AggregateCrewMember {
   total_episode_count: number
 }
 
-/** /tv/{id}?append_to_response=credits,aggregate_credits,videos,recommendations,translations */
+export interface ExternalIds {
+  imdb_id?: string | null
+}
+
+/** /tv/{id}?append_to_response=credits,aggregate_credits,videos,recommendations,translations,external_ids */
 export interface SeriesDetails extends SeriesBase {
   credits: { cast: CastMember[]; crew: CrewMember[] }
   aggregate_credits?: { cast: AggregateCastMember[]; crew: AggregateCrewMember[] }
@@ -170,11 +174,13 @@ export interface SeriesDetails extends SeriesBase {
   recommendations: Paginated<SeriesListItem>
   translations?: Translations
   'watch/providers'?: WatchProviders
+  external_ids?: ExternalIds
 }
 
 /** /movie/{id} without appended responses. */
 export interface MovieBase {
   id: number
+  imdb_id?: string | null
   title: string
   original_title: string
   tagline: string
