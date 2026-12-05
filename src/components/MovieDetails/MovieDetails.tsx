@@ -137,15 +137,11 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
         }
       />
 
-      <FactTiles
-        label={t('details.keyFacts')}
-        facts={[
-          { label: t('details.director'), value: directorsOf(movie.credits.crew) },
-          { label: t('details.budget'), value: formatMoney(movie.budget) },
-          { label: t('details.revenue'), value: formatMoney(movie.revenue) },
-          { label: t('details.runtime'), value: formatRuntime(movie.runtime) },
-        ]}
-      />
+      {kp.kpId && (
+        <Section title={t('details.player')}>
+          <IframePlayer kpId={kp.kpId} title={movie.title} />
+        </Section>
+      )}
 
       {kp.step === 'manual' && (
         <Section title={t('details.enterKpId')}>
@@ -180,11 +176,15 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
         </Section>
       )}
 
-      {kp.kpId && (
-        <Section title={t('details.player')}>
-          <IframePlayer kpId={kp.kpId} title={movie.title} />
-        </Section>
-      )}
+      <FactTiles
+        label={t('details.keyFacts')}
+        facts={[
+          { label: t('details.director'), value: directorsOf(movie.credits.crew) },
+          { label: t('details.budget'), value: formatMoney(movie.budget) },
+          { label: t('details.revenue'), value: formatMoney(movie.revenue) },
+          { label: t('details.runtime'), value: formatRuntime(movie.runtime) },
+        ]}
+      />
 
       <Section title={t('watch.title')}>
         <WhereToWatch providers={movie['watch/providers']} />

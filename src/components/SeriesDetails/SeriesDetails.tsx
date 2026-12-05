@@ -139,6 +139,12 @@ export default function SeriesDetails({ seriesId }: { seriesId: string }) {
         }
       />
 
+      {kp.kpId && (
+        <Section title={t('details.player')}>
+          <IframePlayer kpId={kp.kpId} title={series.name} />
+        </Section>
+      )}
+
       {kp.step === 'manual' && (
         <Section title={t('details.enterKpId')}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
@@ -169,12 +175,6 @@ export default function SeriesDetails({ seriesId }: { seriesId: string }) {
               OK
             </Button>
           </div>
-        </Section>
-      )}
-
-      {kp.kpId && (
-        <Section title={t('details.player')}>
-          <IframePlayer kpId={kp.kpId} title={series.name} />
         </Section>
       )}
 
