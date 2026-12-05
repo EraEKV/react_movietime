@@ -28,7 +28,9 @@ export async function resolveKpId(imdbId: string): Promise<number | null> {
       )
       const id = (data as { items?: { kinopoiskId?: number }[] })?.items?.[0]?.kinopoiskId
       if (id) return id
-    } catch { /* try next */ }
+    } catch {
+      /* try next */
+    }
   }
 
   const apiKey = kpApiKey()
@@ -40,13 +42,12 @@ export async function resolveKpId(imdbId: string): Promise<number | null> {
         'externalId.imdb': imdbId,
       })
       params.append('selectFields', 'id')
-      const data = await fetchJson(
-        `https://api.poiskkino.dev/v1.5/movie?${params}`,
-        apiKey,
-      )
+      const data = await fetchJson(`https://api.poiskkino.dev/v1.5/movie?${params}`, apiKey)
       const id = (data as { docs?: { id?: number }[] })?.docs?.[0]?.id
       if (id) return id
-    } catch { /* fall through */ }
+    } catch {
+      /* fall through */
+    }
   }
 
   return null

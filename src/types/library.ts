@@ -53,4 +53,6 @@ export interface LibraryEntry extends LibraryMedia {
 }
 
 /** What the user can change on an entry. */
-export type LibraryChanges = Partial<Pick<LibraryEntry, 'status' | 'score' | 'notes' | 'progress' | 'kpId' | 'stoppedAt'>>
+export type LibraryChanges = Partial<
+  Pick<LibraryEntry, 'status' | 'score' | 'notes' | 'progress' | 'kpId' | 'stoppedAt'>
+>
