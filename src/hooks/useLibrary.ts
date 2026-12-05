@@ -31,8 +31,8 @@ export function useLibrary() {
     error,
     /** True until the account library takes over (also while auth is still loading). */
     isGuest: source !== 'account',
-    add: (media: LibraryMedia, nextStatus?: LibraryStatus) =>
-      dispatch(addToLibrary(media, nextStatus)),
+    add: (media: LibraryMedia, nextStatus?: LibraryStatus, extra?: LibraryChanges) =>
+      dispatch(addToLibrary(media, nextStatus, extra)),
     update: (key: MediaKey, changes: LibraryChanges) => dispatch(updateLibraryEntry(key, changes)),
     remove: (key: MediaKey) => dispatch(removeFromLibrary(key)),
     restore: (entry: LibraryEntry) => dispatch(restoreLibraryEntry(entry)),

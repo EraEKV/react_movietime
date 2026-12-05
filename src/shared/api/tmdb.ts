@@ -187,7 +187,7 @@ export const endpoints = {
   seriesDetails: (id: Id, language: string) =>
     buildPath(`/tv/${id}`, {
       append_to_response:
-        'credits,aggregate_credits,videos,recommendations,translations,watch/providers',
+        'credits,aggregate_credits,videos,recommendations,translations,watch/providers,external_ids',
       include_video_language: videoLanguages(language),
     }),
 

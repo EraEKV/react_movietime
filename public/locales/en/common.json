@@ -113,7 +113,8 @@
     "noVotes": "No votes yet",
     "noOverview": "No overview available yet.",
     "poster": "{{title}} poster",
-    "withYear": "{{title}}, {{year}}"
+    "withYear": "{{title}}, {{year}}",
+    "yourScore": "your score"
   },
   "rating": {
     "0": "Not rated",

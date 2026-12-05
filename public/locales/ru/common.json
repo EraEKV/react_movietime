@@ -119,7 +119,8 @@
     "noVotes": "Пока нет оценок",
     "noOverview": "Описания пока нет.",
     "poster": "Постер: {{title}}",
-    "withYear": "{{title}}, {{year}}"
+    "withYear": "{{title}}, {{year}}",
+    "yourScore": "ваша оценка"
   },
   "rating": {
     "0": "Нет оценки",

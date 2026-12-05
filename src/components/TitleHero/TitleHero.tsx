@@ -32,6 +32,8 @@ interface TitleHeroProps {
   genreTo: (genreId: number) => string
   rating: number
   votes: number
+  /** The user's own 1–10 score from their library, shown next to TMDB's. */
+  userScore?: number | null
   /** "1999 · 2h 16m · Released" — falsy parts are skipped. */
   meta: (string | null | false | undefined)[]
   overview: string
@@ -52,6 +54,7 @@ export default function TitleHero({
   genreTo,
   rating,
   votes,
+  userScore,
   meta,
   overview,
   facts = [],
@@ -113,6 +116,12 @@ export default function TitleHero({
               <span className={styles.muted}>
                 {votes > 0 ? t('title.votes', { count: votes }) : t('title.noVotes')}
               </span>
+              {userScore ? (
+                <span className={styles.userScore}>
+                  <RatingBadge value={userScore} size="lg" />
+                  <span className={styles.muted}>{t('title.yourScore')}</span>
+                </span>
+              ) : null}
             </div>
             {metaLine && <p className={styles.muted}>{metaLine}</p>}
 

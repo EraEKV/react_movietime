@@ -35,6 +35,8 @@ const base = {
   score: null,
   notes: '',
   order: null,
+  kpId: null,
+  stoppedAt: null,
   progress: null,
   addedAt: '2026-01-01T10:00:00Z',
   updatedAt: '2026-01-01T10:00:00Z',

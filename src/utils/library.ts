@@ -69,6 +69,8 @@ export function createEntry(media: LibraryMedia, status: LibraryStatus, now: str
     updatedAt: now,
     completedAt: status === 'completed' ? now : null,
     order: null,
+    kpId: null,
+    stoppedAt: null,
   }
 }
 
@@ -84,7 +86,14 @@ export function applyChanges(
   const status = changes.status ?? entry.status
   const completedAt =
     status !== 'completed' ? null : entry.status === 'completed' ? entry.completedAt : now
-  return { ...entry, ...changes, updatedAt: now, completedAt }
+  // Watched to the end: where the user had stopped no longer matters.
+  const stoppedAt =
+    status === 'completed'
+      ? null
+      : changes.stoppedAt !== undefined
+        ? changes.stoppedAt
+        : entry.stoppedAt
+  return { ...entry, ...changes, updatedAt: now, completedAt, stoppedAt }
 }
 
 /** 0…1 for series with known episode count and progress, otherwise null. */

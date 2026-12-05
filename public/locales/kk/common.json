@@ -113,7 +113,8 @@
     "noVotes": "Әзірге баға жоқ",
     "noOverview": "Сипаттама әзірге жоқ.",
     "poster": "{{title}} постері",
-    "withYear": "{{title}}, {{year}}"
+    "withYear": "{{title}}, {{year}}",
+    "yourScore": "сіздің бағаңыз"
   },
   "rating": {
     "0": "Бағаланбаған",

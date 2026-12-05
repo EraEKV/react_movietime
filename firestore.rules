@@ -38,13 +38,16 @@ service cloud.firestore {
         && !(request.auth.token.get('email', '').lower() in d.memberEmails);
     }
 
+    // A Kinopoisk film id for the player.
+    function validKpId(v) { return v is int && v > 0 && v < 100000000; }
+
     // A library entry as the app writes it. The document id must be "<mediaType>_<tmdbId>",
     // so the same title can't be stored twice under different ids.
     function validLibraryEntry(mediaKey) {
       let d = request.resource.data;
       return d.keys().hasOnly(['mediaType', 'tmdbId', 'title', 'posterPath', 'year', 'genreIds',
           'tmdbRating', 'runtime', 'totalEpisodes', 'status', 'score', 'notes', 'progress',
-          'addedAt', 'updatedAt', 'completedAt', 'order'])
+          'addedAt', 'updatedAt', 'completedAt', 'order', 'kpId', 'stoppedAt'])
         && d.mediaType in ['movie', 'tv']
         && d.tmdbId is int
         && mediaKey == d.mediaType + '_' + string(d.tmdbId)
@@ -54,6 +57,10 @@ service cloud.firestore {
         && d.notes is string && d.notes.size() <= 500
         && (d.progress == null || d.progress is map)
         && (d.get('order', null) == null || d.get('order', null) is int)
+        && (d.get('kpId', null) == null || validKpId(d.get('kpId', null)))
+        // Minute where the user stopped the movie (the player can't report it, so it's typed).
+        && (d.get('stoppedAt', null) == null
+            || (d.get('stoppedAt', null) is int && d.get('stoppedAt', 0) > 0 && d.get('stoppedAt', 0) <= 1000))
         && d.genreIds is list;
     }
 
@@ -206,6 +213,21 @@ service cloud.firestore {
         allow read: if signedIn() && uid() == userId;
         allow create: if signedIn() && uid() == userId && validActivity();
       }
+    }
+
+    // ---------- Kinopoisk ids for the player ----------
+    // Found automatically (Wikidata or the Kinopoisk API) and shared by everyone, so each
+    // title is looked up only once. Anyone can open one by id, nobody can list them.
+    // Create-only: the first id found stays; a user's own correction goes on their library
+    // entry (kpId) instead, so one person can't change the player for everybody.
+    match /kinopoisk/{mediaKey} {
+      allow get: if true;
+      allow create: if signedIn()
+        && mediaKey.matches('(movie|tv)_[0-9]+')
+        && request.resource.data.keys().hasOnly(['kpId', 'source', 'createdAt'])
+        && validKpId(request.resource.data.kpId)
+        && request.resource.data.source in ['wikidata', 'api']
+        && request.resource.data.createdAt == request.time;
     }
 
     // ---------- notifications ----------

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useKinopoiskSearch } from '../../hooks/useKinopoiskSearch'
 import { ApiError, endpoints } from '../../shared/api/tmdb'
 import { useFetch } from '../../shared/hooks/useFetch'
 import { keyCrew } from '../../utils/person'
@@ -9,7 +10,7 @@ import { movieToLibraryMedia } from '../../utils/library'
 import { libraryToListMedia } from '../../utils/lists'
 import { useTmdbLanguage } from '../../shared/hooks/useTmdbLanguage'
 import { languageName } from '../../utils/filters'
-import { fromMovie, overviewOf, pickTrailer, tmdbStatusLabel } from '../../utils/media'
+import { fromMovie, mediaKey, overviewOf, pickTrailer, tmdbStatusLabel } from '../../utils/media'
 import AddToListButton from '../AddToList/AddToListButton'
 import BackButton from '../../shared/ui/BackButton/BackButton'
 import ButtonLink from '../../shared/ui/ButtonLink/ButtonLink'
@@ -26,6 +27,10 @@ import MediaGrid from '../MediaGrid/MediaGrid'
 import Section from '../../shared/ui/Section/Section'
 import TitleHero from '../TitleHero/TitleHero'
 import Trailer from '../Trailer/Trailer'
+import Button from '../../shared/ui/Button/Button'
+import WatchPanel from '../WatchPanel/WatchPanel'
+import YourScore from '../YourScore/YourScore'
+import { useLibraryEntry } from '../../hooks/useLibrary'
 import WhereToWatch from '../WhereToWatch/WhereToWatch'
 
 const MAX_RECOMMENDATIONS = 10
@@ -47,6 +52,8 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
     reload,
   } = useFetch<MovieDetailsData>(endpoints.movieDetails(movieId, useTmdbLanguage()))
   const { genresById } = useGenres('movie')
+  const ownScore = useLibraryEntry(mediaKey('movie', Number(movieId)))?.score
+  const kp = useKinopoiskSearch('movie', Number(movieId), movie?.imdb_id)
 
   if (status === 'idle' || status === 'loading') {
     return <DetailsSkeleton label={t('details.loadingMovie')} />
@@ -97,6 +104,7 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
         genreTo={(id) => `/movies?genre=${id}`}
         rating={movie.vote_average}
         votes={movie.vote_count}
+        userScore={ownScore}
         meta={[
           getYear(movie.release_date),
           formatRuntime(movie.runtime),
@@ -114,12 +122,25 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
         ].filter((fact) => fact.value)}
         actions={
           <>
+            <Button
+              variant="primary"
+              icon="play"
+              onClick={() => void kp.watch(movieMedia)}
+              loading={kp.step === 'searching'}
+              disabled={kp.step === 'found'}
+            >
+              {t('details.watchAction')}
+            </Button>
             <PlanMovieButton media={movieMedia} />
             <LibraryButton media={movieMedia} />
             <AddToListButton media={libraryToListMedia(movieMedia)} />
           </>
         }
       />
+
+      <WatchPanel kp={kp} media={movieMedia} />
+
+      <YourScore media={movieMedia} />
 
       <FactTiles
         label={t('details.keyFacts')}

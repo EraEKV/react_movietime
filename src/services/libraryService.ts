@@ -68,6 +68,8 @@ function toEntry(id: string, data: DocumentData): LibraryEntry | null {
     updatedAt: toIso(data.updatedAt) ?? now,
     completedAt: toIso(data.completedAt),
     order: typeof data.order === 'number' ? data.order : null,
+    kpId: typeof data.kpId === 'number' ? data.kpId : null,
+    stoppedAt: typeof data.stoppedAt === 'number' ? data.stoppedAt : null,
   }
 }
 
@@ -95,6 +97,8 @@ function toDocument(
     // Only written once the title has been moved, so ordinary saves keep working with
     // rules that predate the field.
     ...(entry.order !== null && { order: entry.order }),
+    ...(entry.kpId !== null && { kpId: entry.kpId }),
+    ...(entry.stoppedAt !== null && { stoppedAt: entry.stoppedAt }),
     ...dates,
   }
 }
