@@ -31,25 +31,23 @@ export function useKinopoiskSearch(tmdbId: number, imdbId?: string | null): Kino
   const [step, setStep] = useState<Step>(cached ? 'found' : 'idle')
   const [kpId, setKpId] = useState<number | null>(cached)
 
-  function found(id: number) {
-    writeCache(tmdbId, id)
-    setKpId(id)
-    setStep('found')
-  }
-
   const search = useCallback(async () => {
     setStep('searching')
 
     const wdId = await searchWikidata(tmdbId)
     if (wdId) {
-      found(wdId)
+      writeCache(tmdbId, wdId)
+      setKpId(wdId)
+      setStep('found')
       return
     }
 
     if (imdbId) {
       const apiId = await searchKpApi(imdbId)
       if (apiId) {
-        found(apiId)
+        writeCache(tmdbId, apiId)
+        setKpId(apiId)
+        setStep('found')
         return
       }
     }
@@ -58,7 +56,9 @@ export function useKinopoiskSearch(tmdbId: number, imdbId?: string | null): Kino
   }, [tmdbId, imdbId])
 
   const submitManual = useCallback((id: number) => {
-    found(id)
+    writeCache(tmdbId, id)
+    setKpId(id)
+    setStep('found')
   }, [tmdbId])
 
   return { step, kpId, search, submitManual }

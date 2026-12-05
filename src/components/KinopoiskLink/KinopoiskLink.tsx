@@ -34,7 +34,8 @@ export default function KinopoiskLink({ tmdbId, imdbId, onFound }: KinopoiskLink
   async function handleSearch() {
     setState({ step: 'loading' })
     const kpId = await searchWikidata(tmdbId)
-    kpId ? setFound(kpId, 'wikidata') : setState({ step: 'notFound' })
+    if (kpId) setFound(kpId, 'wikidata')
+    else setState({ step: 'notFound' })
   }
 
   async function handleRetry() {
@@ -44,7 +45,8 @@ export default function KinopoiskLink({ tmdbId, imdbId, onFound }: KinopoiskLink
     }
     setState({ step: 'retrying' })
     const kpId = await searchKpApi(imdbId)
-    kpId ? setFound(kpId, 'api') : setState({ step: 'manual' })
+    if (kpId) setFound(kpId, 'api')
+    else setState({ step: 'manual' })
   }
 
   function handleManualSubmit() {
