@@ -8,12 +8,10 @@ interface KinopoiskOptions {
 }
 
 async function fromProxy(
-  tmdbId: number,
-  imdbId: string | null | undefined,
+  imdbId: string,
   signal?: AbortSignal,
 ): Promise<number | null> {
-  const param = imdbId ? `imdb=${imdbId}` : `tmdb=${tmdbId}`
-  const res = await fetch(`/api/kinopoisk?${param}`, { signal })
+  const res = await fetch(`/api/kinopoisk?imdb=${imdbId}`, { signal })
   if (!res.ok) return null
   const data = await res.json()
   return data?.kpId ?? null
@@ -52,11 +50,13 @@ export async function getKinopoiskId({
   imdbId,
   signal,
 }: KinopoiskOptions): Promise<number | null> {
-  try {
-    const fromKp = await fromProxy(tmdbId, imdbId, signal)
-    if (fromKp) return fromKp
-  } catch {
-    // proxy unavailable or KP_TOKEN not set
+  if (imdbId) {
+    try {
+      const fromKp = await fromProxy(imdbId, signal)
+      if (fromKp) return fromKp
+    } catch {
+      // proxy unavailable or KP_TOKEN not set
+    }
   }
 
   try {

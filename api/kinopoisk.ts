@@ -12,7 +12,7 @@ export async function GET(request: Request): Promise<Response> {
   let upstream: Response
   try {
     upstream = await fetch(target.upstream, {
-      headers: { 'X-API-KEY': token, Accept: 'application/json' },
+      headers: { 'X-API-KEY': token, 'Content-Type': 'application/json' },
     })
   } catch {
     return json({ error: 'Kinopoisk API is not reachable.' }, 502)
@@ -23,7 +23,7 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   const data = await upstream.json()
-  const kpId: number | null = data?.docs?.[0]?.id ?? null
+  const kpId: number | null = data?.items?.[0]?.kinopoiskId ?? null
 
   return new Response(JSON.stringify({ kpId }), {
     headers: {

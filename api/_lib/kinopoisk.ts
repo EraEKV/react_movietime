@@ -1,4 +1,4 @@
-const KP_UPSTREAM = 'https://api.kinopoisk.dev/v1.4/movie'
+const KP_UPSTREAM = 'https://kinopoiskapiunofficial.tech/api/v2.2/films'
 
 export const kpToken = (): string | undefined => process.env.KP_TOKEN
 
@@ -6,7 +6,6 @@ export interface KpRequest {
   upstream: string
 }
 
-const DIGITS = /^\d{1,9}$/
 const IMDB = /^tt\d{1,8}$/
 
 export function parseKpRequest(pathname: string, search: string): KpRequest | null {
@@ -14,19 +13,8 @@ export function parseKpRequest(pathname: string, search: string): KpRequest | nu
 
   const input = new URLSearchParams(search)
   const imdbId = input.get('imdb')
-  const tmdbId = input.get('tmdb')
 
-  if (!imdbId && !tmdbId) return null
-  if (imdbId && !IMDB.test(imdbId)) return null
-  if (tmdbId && !DIGITS.test(tmdbId)) return null
+  if (!imdbId || !IMDB.test(imdbId)) return null
 
-  const params = new URLSearchParams()
-  params.set('limit', '1')
-  params.set('page', '1')
-  params.append('selectFields', 'id')
-
-  if (imdbId) params.append('externalId.imdb', imdbId)
-  else if (tmdbId) params.append('externalId.tmdb', tmdbId)
-
-  return { upstream: `${KP_UPSTREAM}?${params.toString()}` }
+  return { upstream: `${KP_UPSTREAM}?imdbId=${imdbId}` }
 }
