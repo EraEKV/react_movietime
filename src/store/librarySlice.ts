@@ -204,7 +204,16 @@ export const updateLibraryEntry =
     return dispatch(
       persist(
         () => dispatch(guestEntrySaved(next)),
-        (service, uid) => service.updateEntry(uid, entry, changes, completed),
+        // applyChanges may clear more than was asked (stoppedAt once completed): write that too.
+        (service, uid) =>
+          service.updateEntry(
+            uid,
+            entry,
+            next.stoppedAt === entry.stoppedAt
+              ? changes
+              : { ...changes, stoppedAt: next.stoppedAt },
+            completed,
+          ),
       ),
     )
   }

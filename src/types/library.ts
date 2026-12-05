@@ -48,7 +48,9 @@ export interface LibraryEntry extends LibraryMedia {
   order: number | null
   /** Kinopoisk id the user chose for the player (typed in or corrected); null = look it up. */
   kpId: number | null
+  /** Minute where the user stopped the movie in the player; null once watched or not set. */
+  stoppedAt: number | null
 }
 
 /** What the user can change on an entry. */
-export type LibraryChanges = Partial<Pick<LibraryEntry, 'status' | 'score' | 'notes' | 'progress' | 'kpId'>>
+export type LibraryChanges = Partial<Pick<LibraryEntry, 'status' | 'score' | 'notes' | 'progress' | 'kpId' | 'stoppedAt'>>

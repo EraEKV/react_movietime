@@ -35,11 +35,12 @@ function readJson(key: string): unknown {
 export function loadGuestLibrary(): LibraryEntry[] {
   const parsed = readJson(LIBRARY_KEY)
   if (!Array.isArray(parsed)) return []
-  // Entries saved before manual ordering (or the player) existed have no `order` (`kpId`).
+  // Entries saved before manual ordering (or the player) existed lack those fields.
   return parsed.filter(isEntry).map((entry) => ({
     ...entry,
     order: typeof entry.order === 'number' ? entry.order : null,
     kpId: typeof entry.kpId === 'number' ? entry.kpId : null,
+    stoppedAt: typeof entry.stoppedAt === 'number' ? entry.stoppedAt : null,
   }))
 }
 
@@ -88,6 +89,7 @@ function fromLegacy(value: unknown): LibraryEntry | null {
     completedAt: status === 'completed' ? addedAt : null,
     order: null,
     kpId: null,
+    stoppedAt: null,
   }
 }
 

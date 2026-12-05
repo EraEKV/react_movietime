@@ -161,7 +161,13 @@
     "manualInvalid": "That doesn't look like a Kinopoisk ID or link.",
     "markWatched": "Mark as watched",
     "watched": "Watched",
-    "watchedOn": "Watched {{date}}"
+    "watchedOn": "Watched {{date}}",
+    "rememberStop": "Remember where I stopped",
+    "changeStop": "Change time",
+    "stoppedAt": "You stopped at {{time}}. Move the player to this time to continue.",
+    "stopLabel": "Where you stopped",
+    "stopHint": "As the player shows it: 1:23, or minutes (83). Leave empty to forget it.",
+    "stopInvalid": "Enter a time like 1:23."
   },
   "rate": {
     "notInLibrary": "Scoring adds the title to your library as Completed."
