@@ -1,7 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KinopoiskSearch } from '../../hooks/useKinopoiskSearch'
+import { useLibrary, useLibraryEntry } from '../../hooks/useLibrary'
+import { formatDate } from '../../shared/lib/format'
+import type { LibraryMedia } from '../../types/library'
 import { parseKpId } from '../../utils/kinopoisk'
+import { mediaKey } from '../../utils/media'
+import Icon from '../../shared/ui/Icon/Icon'
 import Button from '../../shared/ui/Button/Button'
 import Section from '../../shared/ui/Section/Section'
 import TextField from '../../shared/ui/TextField/TextField'
@@ -11,7 +16,7 @@ import styles from './WatchPanel.module.css'
 
 interface WatchPanelProps {
   kp: KinopoiskSearch
-  title: string
+  media: LibraryMedia
 }
 
 /**
@@ -38,7 +43,42 @@ export default function WatchPanel(props: WatchPanelProps) {
   )
 }
 
-function PlayerSection({ kp, title }: WatchPanelProps) {
+/** Under the player: "Mark as watched", or the date it was marked. */
+function WatchedRow({ media }: { media: LibraryMedia }) {
+  const { t } = useTranslation('catalog')
+  const key = mediaKey(media.mediaType, media.tmdbId)
+  const entry = useLibraryEntry(key)
+  const { status, add, update } = useLibrary()
+
+  if (status === 'loading') return null
+
+  if (entry?.status === 'completed') {
+    const date = formatDate(entry.completedAt)
+    return (
+      <p className={styles.watched}>
+        <Icon name="check" size={18} />
+        {date ? t('player.watchedOn', { date }) : t('player.watched')}
+      </p>
+    )
+  }
+
+  return (
+    <div className={styles.row}>
+      <Button
+        icon="check"
+        onClick={() => {
+          if (entry) void update(key, { status: 'completed' })
+          else void add(media, 'completed')
+        }}
+      >
+        {t('player.markWatched')}
+      </Button>
+    </div>
+  )
+}
+
+function PlayerSection({ kp, media }: WatchPanelProps) {
+  const { title } = media
   const { t } = useTranslation('catalog')
   const [input, setInput] = useState('')
   const [invalid, setInvalid] = useState(false)
@@ -64,6 +104,7 @@ function PlayerSection({ kp, title }: WatchPanelProps) {
         }
       >
         <IframePlayer kpId={kp.kpId} title={title} />
+        <WatchedRow media={media} />
       </Section>
     )
   }

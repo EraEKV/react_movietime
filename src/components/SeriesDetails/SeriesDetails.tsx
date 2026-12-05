@@ -140,7 +140,7 @@ export default function SeriesDetails({ seriesId }: { seriesId: string }) {
         }
       />
 
-      <WatchPanel kp={kp} title={series.name} />
+      <WatchPanel kp={kp} media={seriesMedia} />
 
       <YourScore media={seriesMedia} />
 

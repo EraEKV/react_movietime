@@ -158,7 +158,10 @@
     "manualTitle": "Kinopoisk ID",
     "manualLabel": "Kinopoisk ID or link",
     "manualHint": "We couldn't find this title on Kinopoisk. Open it on kinopoisk.ru and paste the link or the number from it: kinopoisk.ru/film/ID/",
-    "manualInvalid": "That doesn't look like a Kinopoisk ID or link."
+    "manualInvalid": "That doesn't look like a Kinopoisk ID or link.",
+    "markWatched": "Mark as watched",
+    "watched": "Watched",
+    "watchedOn": "Watched {{date}}"
   },
   "rate": {
     "notInLibrary": "Scoring adds the title to your library as Completed."

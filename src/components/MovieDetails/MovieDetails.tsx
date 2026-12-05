@@ -138,7 +138,7 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
         }
       />
 
-      <WatchPanel kp={kp} title={movie.title} />
+      <WatchPanel kp={kp} media={movieMedia} />
 
       <YourScore media={movieMedia} />
 
