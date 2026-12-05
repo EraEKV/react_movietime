@@ -50,20 +50,19 @@ export async function getKinopoiskId({
   imdbId,
   signal,
 }: KinopoiskOptions): Promise<number | null> {
+  try {
+    const wd = await fromWikidata(tmdbId, signal)
+    if (wd) return wd
+  } catch { /* try next */ }
+
   if (imdbId) {
     try {
-      const fromKp = await fromProxy(imdbId, signal)
-      if (fromKp) return fromKp
-    } catch {
-      // proxy unavailable or KP_TOKEN not set
-    }
+      const kp = await fromProxy(imdbId, signal)
+      if (kp) return kp
+    } catch { /* fall through to manual */ }
   }
 
-  try {
-    return await fromWikidata(tmdbId, signal)
-  } catch {
-    return null
-  }
+  return null
 }
 
 export function kinopoiskUrl(kpId: number): string {
