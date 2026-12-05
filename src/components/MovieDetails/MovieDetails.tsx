@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useKinopoiskSearch } from '../../hooks/useKinopoiskSearch'
 import { ApiError, endpoints } from '../../shared/api/tmdb'
 import { useFetch } from '../../shared/hooks/useFetch'
 import { keyCrew } from '../../utils/person'
@@ -27,8 +28,9 @@ import MediaGrid from '../MediaGrid/MediaGrid'
 import Section from '../../shared/ui/Section/Section'
 import TitleHero from '../TitleHero/TitleHero'
 import Trailer from '../Trailer/Trailer'
+import Button from '../../shared/ui/Button/Button'
+import TextField from '../../shared/ui/TextField/TextField'
 import IframePlayer from '../IframePlayer/IframePlayer'
-import KinopoiskLink from '../KinopoiskLink/KinopoiskLink'
 import WhereToWatch from '../WhereToWatch/WhereToWatch'
 
 const MAX_RECOMMENDATIONS = 10
@@ -40,7 +42,7 @@ function directorsOf(crew: CrewMember[]): string | null {
 }
 
 export default function MovieDetails({ movieId }: { movieId: string }) {
-  const [kpId, setKpId] = useState<number | null>(null)
+  const [manualId, setManualId] = useState('')
   const { t } = useTranslation('catalog')
   const { t: tPerson } = useTranslation('person')
   // One request: details + credits + videos + recommendations via append_to_response.
@@ -51,6 +53,7 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
     reload,
   } = useFetch<MovieDetailsData>(endpoints.movieDetails(movieId, useTmdbLanguage()))
   const { genresById } = useGenres('movie')
+  const kp = useKinopoiskSearch(Number(movieId), movie?.imdb_id)
 
   if (status === 'idle' || status === 'loading') {
     return <DetailsSkeleton label={t('details.loadingMovie')} />
@@ -118,6 +121,15 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
         ].filter((fact) => fact.value)}
         actions={
           <>
+            <Button
+              variant="primary"
+              icon="play"
+              onClick={kp.search}
+              loading={kp.step === 'searching'}
+              disabled={kp.step === 'found'}
+            >
+              {t('details.watchAction')}
+            </Button>
             <PlanMovieButton media={movieMedia} />
             <LibraryButton media={movieMedia} />
             <AddToListButton media={libraryToListMedia(movieMedia)} />
@@ -135,11 +147,42 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
         ]}
       />
 
-      <KinopoiskLink tmdbId={movie.id} imdbId={movie.imdb_id} onFound={setKpId} />
+      {kp.step === 'manual' && (
+        <Section title={t('details.enterKpId')}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+            <TextField
+              label={t('details.enterKpId')}
+              hideLabel
+              value={manualId}
+              onChange={setManualId}
+              placeholder="ID"
+              inputMode="numeric"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  const id = Number(manualId.trim())
+                  if (id > 0) kp.submitManual(id)
+                }
+              }}
+            />
+            <Button
+              variant="primary"
+              size="sm"
+              icon="check"
+              onClick={() => {
+                const id = Number(manualId.trim())
+                if (id > 0) kp.submitManual(id)
+              }}
+              disabled={!manualId.trim() || Number(manualId.trim()) <= 0}
+            >
+              OK
+            </Button>
+          </div>
+        </Section>
+      )}
 
-      {kpId && (
+      {kp.kpId && (
         <Section title={t('details.player')}>
-          <IframePlayer kpId={kpId} title={movie.title} />
+          <IframePlayer kpId={kp.kpId} title={movie.title} />
         </Section>
       )}
 

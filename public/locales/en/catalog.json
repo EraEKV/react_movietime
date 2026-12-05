@@ -107,6 +107,8 @@
     "network": "Network",
     "trailer": "Trailer",
     "player": "Player",
+    "watchAction": "Watch",
+    "enterKpId": "Enter Kinopoisk ID",
     "cast": "Cast",
     "recommended": "You might also like",
     "recommendations": "Recommendations",

@@ -107,6 +107,8 @@
     "network": "Арна",
     "trailer": "Трейлер",
     "player": "Плеер",
+    "watchAction": "Көру",
+    "enterKpId": "Кинопоиск ID енгізіңіз",
     "cast": "Рөлдерде",
     "recommended": "Сізге ұнауы мүмкін",
     "recommendations": "Ұсыныстар",

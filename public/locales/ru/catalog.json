@@ -109,6 +109,8 @@
     "network": "Канал",
     "trailer": "Трейлер",
     "player": "Плеер",
+    "watchAction": "Смотреть",
+    "enterKpId": "Введите ID Кинопоиска",
     "cast": "В ролях",
     "recommended": "Вам может понравиться",
     "recommendations": "Рекомендации",
