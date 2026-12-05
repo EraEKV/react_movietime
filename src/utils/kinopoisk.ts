@@ -38,7 +38,3 @@ export async function searchKpApi(imdbId: string, signal?: AbortSignal): Promise
     return null
   }
 }
-
-export function kinopoiskUrl(kpId: number): string {
-  return `https://www.kinopoisk.ru/film/${kpId}/`
-}
