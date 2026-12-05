@@ -175,9 +175,10 @@ function persist(
 }
 
 export const addToLibrary =
-  (media: LibraryMedia, status: LibraryStatus = 'plan'): AppThunk =>
+  (media: LibraryMedia, status: LibraryStatus = 'plan', extra: LibraryChanges = {}): AppThunk =>
   (dispatch) => {
-    const entry = createEntry(media, status, new Date().toISOString())
+    // `extra` saves e.g. a score in the same write, instead of an add and then an update.
+    const entry = { ...createEntry(media, status, new Date().toISOString()), ...extra }
     return dispatch(
       persist(
         () => dispatch(guestEntrySaved(entry)),

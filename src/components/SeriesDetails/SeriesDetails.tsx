@@ -7,7 +7,7 @@ import { keyCrew } from '../../utils/person'
 import { useGenres } from '../../hooks/useGenres'
 import type { SeriesDetails as SeriesDetailsData } from '../../types/tmdb'
 import { useTmdbLanguage } from '../../shared/hooks/useTmdbLanguage'
-import { fromSeries, overviewOf, pickTrailer, tmdbStatusLabel } from '../../utils/media'
+import { fromSeries, mediaKey, overviewOf, pickTrailer, tmdbStatusLabel } from '../../utils/media'
 import { formatYearRange } from '../../shared/lib/format'
 import { seriesToLibraryMedia } from '../../utils/library'
 import { libraryToListMedia } from '../../utils/lists'
@@ -28,6 +28,8 @@ import Section from '../../shared/ui/Section/Section'
 import TitleHero from '../TitleHero/TitleHero'
 import Trailer from '../Trailer/Trailer'
 import WatchPanel from '../WatchPanel/WatchPanel'
+import YourScore from '../YourScore/YourScore'
+import { useLibraryEntry } from '../../hooks/useLibrary'
 import WhereToWatch from '../WhereToWatch/WhereToWatch'
 import LibraryButton from '../LibraryButton/LibraryButton'
 import PlanWatchingButton from '../Planner/PlanWatchingButton'
@@ -46,6 +48,7 @@ export default function SeriesDetails({ seriesId }: { seriesId: string }) {
     reload,
   } = useFetch<SeriesDetailsData>(endpoints.seriesDetails(seriesId, useTmdbLanguage()))
   const { genresById } = useGenres('tv')
+  const ownScore = useLibraryEntry(mediaKey('tv', Number(seriesId)))?.score
   const kp = useKinopoiskSearch('tv', Number(seriesId), series?.external_ids?.imdb_id)
 
   if (status === 'idle' || status === 'loading') {
@@ -105,6 +108,7 @@ export default function SeriesDetails({ seriesId }: { seriesId: string }) {
         genreTo={(id) => `/series?genre=${id}`}
         rating={series.vote_average}
         votes={series.vote_count}
+        userScore={ownScore}
         meta={[
           formatYearRange(series.first_air_date, series.last_air_date, series.in_production),
           series.number_of_seasons > 0 &&
@@ -137,6 +141,8 @@ export default function SeriesDetails({ seriesId }: { seriesId: string }) {
       />
 
       <WatchPanel kp={kp} title={series.name} />
+
+      <YourScore media={seriesMedia} />
 
       {regularSeasons.length > 0 && (
         <Section title={t('details.episodeRatings')}>

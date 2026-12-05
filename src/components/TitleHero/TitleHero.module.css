@@ -214,3 +214,9 @@
 .facts dd {
   margin: var(--space-1) 0 0;
 }
+
+.userScore {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
