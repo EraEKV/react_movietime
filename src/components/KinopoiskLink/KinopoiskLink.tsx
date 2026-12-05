@@ -11,22 +11,24 @@ interface KinopoiskLinkProps {
   imdbId?: string | null
 }
 
+type Source = 'wikidata' | 'api' | 'manual'
+
 type State =
   | { step: 'idle' }
   | { step: 'loading' }
   | { step: 'notFound' }
   | { step: 'retrying' }
-  | { step: 'found'; kpId: number }
+  | { step: 'found'; kpId: number; source: Source }
   | { step: 'manual' }
 
-export default function KinopoiskLink({ tmdbId, imdbId, mediaType }: KinopoiskLinkProps) {
+export default function KinopoiskLink({ tmdbId, imdbId }: KinopoiskLinkProps) {
   const [state, setState] = useState<State>({ step: 'idle' })
   const [manualId, setManualId] = useState('')
 
   async function handleSearch() {
     setState({ step: 'loading' })
     const kpId = await searchWikidata(tmdbId)
-    setState(kpId ? { step: 'found', kpId } : { step: 'notFound' })
+    setState(kpId ? { step: 'found', kpId, source: 'wikidata' } : { step: 'notFound' })
   }
 
   async function handleRetry() {
@@ -36,12 +38,20 @@ export default function KinopoiskLink({ tmdbId, imdbId, mediaType }: KinopoiskLi
     }
     setState({ step: 'retrying' })
     const kpId = await searchKpApi(imdbId)
-    setState(kpId ? { step: 'found', kpId } : { step: 'manual' })
+    setState(kpId ? { step: 'found', kpId, source: 'api' } : { step: 'manual' })
   }
 
   function handleManualSubmit() {
     const id = Number(manualId.trim())
-    if (id > 0) setState({ step: 'found', kpId: id })
+    if (id > 0) setState({ step: 'found', kpId: id, source: 'manual' })
+  }
+
+  function handleWrong() {
+    if (state.step === 'found' && state.source === 'wikidata') {
+      handleRetry()
+    } else {
+      setState({ step: 'manual' })
+    }
   }
 
   if (state.step === 'idle') {
@@ -96,7 +106,7 @@ export default function KinopoiskLink({ tmdbId, imdbId, mediaType }: KinopoiskLi
           <Icon name="link" size={16} />
           Кинопоиск
         </a>
-        <Button variant="ghost" size="sm" onClick={() => setState({ step: 'manual' })}>
+        <Button variant="ghost" size="sm" onClick={handleWrong}>
           Не тот?
         </Button>
       </div>
