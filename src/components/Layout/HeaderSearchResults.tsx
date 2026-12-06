@@ -14,7 +14,7 @@ import styles from './Layout.module.css'
 
 interface HeaderSearchResultsProps {
   query: string
-  /** The catalog "All results" opens: movies on a movies page, series elsewhere. */
+  /** The catalog "All results" opens when there is no title hit to follow. */
   catalog: '/movies' | '/series'
   /** `popover` hangs under the field in the bar; `sheet` spans the width under the header. */
   variant: 'popover' | 'sheet'
@@ -79,6 +79,10 @@ export default function HeaderSearchResults({
     body = <p className={styles.resultsHint}>{t('header.noResults', { query: query.trim() })}</p>
   } else if (search.status === 'success') {
     const { titles, people, collections } = search.data
+    // "All results" (and Enter, which follows this link) opens the catalog of the best hit:
+    // searching "Legend" from the home page should land among movies, not series.
+    const top = titles[0]
+    const allCatalog = top ? (top.mediaType === 'movie' ? '/movies' : '/series') : catalog
     body = (
       <>
         {titles.length > 0 && (
@@ -159,8 +163,9 @@ export default function HeaderSearchResults({
           </ResultGroup>
         )}
         <Link
-          to={{ pathname: catalog, search: `?${createSearchParams({ q: query.trim() })}` }}
+          to={{ pathname: allCatalog, search: `?${createSearchParams({ q: query.trim() })}` }}
           className={styles.resultsAll}
+          data-all-results
           onClick={onPick}
         >
           {t('header.allResults')}

@@ -21,9 +21,12 @@ export interface Paginated<T> {
 export interface SeriesListItem {
   id: number
   name: string
+  /** Not in every list response (search and discover have them). */
+  original_name?: string
   poster_path: string | null
   first_air_date: string
   vote_average: number
+  vote_count?: number
   genre_ids: number[]
 }
 
@@ -31,9 +34,12 @@ export interface SeriesListItem {
 export interface MovieListItem {
   id: number
   title: string
+  /** Not in every list response (search and discover have them). */
+  original_title?: string
   poster_path: string | null
   release_date: string
   vote_average: number
+  vote_count?: number
   genre_ids: number[]
 }
 

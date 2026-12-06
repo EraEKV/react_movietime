@@ -8,8 +8,9 @@ import HeaderSearchResults from './HeaderSearchResults'
 import styles from './Layout.module.css'
 
 /**
- * Header search: submitting opens a catalog with ?q=…, where the catalog does the searching.
- * On movie pages it searches movies, everywhere else series (the app's main focus).
+ * Header search: submitting opens a catalog with ?q=…, where the catalog does the searching:
+ * the kind of the best hit in the results panel, or movies on movie pages and series
+ * elsewhere while the panel has nothing yet.
  */
 function useHeaderSearch(onDone?: () => void) {
   const { t } = useTranslation()
@@ -23,7 +24,12 @@ function useHeaderSearch(onDone?: () => void) {
     event.preventDefault()
     const query = text.trim()
     if (!query) return
-    navigate({ pathname: catalog, search: `?${createSearchParams({ q: query })}` })
+    // The results panel already knows the best hit for this text: follow its "All results".
+    const all = event.currentTarget.querySelector<HTMLAnchorElement>('a[data-all-results]')
+    const url = all ? new URL(all.href) : null
+    if (url?.searchParams.get('q') === query)
+      navigate({ pathname: url.pathname, search: url.search })
+    else navigate({ pathname: catalog, search: `?${createSearchParams({ q: query })}` })
     setText('')
     onDone?.()
   }

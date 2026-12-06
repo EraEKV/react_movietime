@@ -130,10 +130,11 @@ describe('HeaderSearchResults', () => {
     expect(screen.queryByText(/Nothing found/)).not.toBeInTheDocument()
   })
 
-  it('links to the full catalog search and tells the caller a result was picked', async () => {
+  it('links to the full search in the catalog of the best hit, and reports a pick', async () => {
     const { onPick } = setup()
     const all = screen.getByRole('link', { name: /All results/ })
-    expect(all).toHaveAttribute('href', '/series?q=dune')
+    // The first title is a movie, so the movies catalog, whatever page the header is on.
+    expect(all).toHaveAttribute('href', '/movies?q=dune')
     await userEvent.click(screen.getByRole('link', { name: /Dune/ }))
     expect(onPick).toHaveBeenCalled()
   })
