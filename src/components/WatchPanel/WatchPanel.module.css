@@ -34,3 +34,7 @@
   max-width: 420px;
   margin-top: var(--space-3);
 }
+
+.finished {
+  margin-top: var(--space-3);
+}

@@ -8,6 +8,8 @@ import AvatarSetting from '../components/Settings/AvatarSetting'
 import CalendarFeed from '../components/Settings/CalendarFeed'
 import PushSettings from '../components/Settings/PushSettings'
 import ResendVerification from '../components/Settings/ResendVerification'
+import { buttonClass } from '../shared/ui/Button/variants'
+import Icon from '../shared/ui/Icon/Icon'
 import RadioCards from '../shared/ui/RadioCards/RadioCards'
 import SegmentedControl from '../shared/ui/SegmentedControl/SegmentedControl'
 import DisplayNameForm from '../components/Settings/DisplayNameForm'
@@ -151,6 +153,22 @@ export default function SettingsPage() {
           </div>
         </Card>
       </div>
+
+      <Card as="section" aria-labelledby="reset-title">
+        <div className={styles.section}>
+          <h2 id="reset-title" className={styles.sectionTitle}>
+            {t('settings.reset.title')}
+          </h2>
+          <p className={styles.note}>{t('settings.reset.note')}</p>
+          <div className={styles.actions}>
+            {/* A plain link: reset.html is a static page outside the router. */}
+            <a href="/reset.html" className={buttonClass('secondary', 'md')}>
+              <Icon name="refresh" size={18} />
+              {t('settings.reset.action')}
+            </a>
+          </div>
+        </div>
+      </Card>
 
       <div className={styles.footer}>
         <span className={styles.version}>{t('settings.footer')}</span>

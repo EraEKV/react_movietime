@@ -126,6 +126,8 @@ Rules of thumb:
   rewrite or interrupt that path.
 - **Block, do not challenge, XHR to `/api/`.** A challenge page cannot be shown to a `fetch`,
   so the app would just fail.
+- **Never challenge what the service worker precaches** (`globPatterns` in `vite.config.ts`). The
+  worker cannot pass a challenge, its install fails, and the device stays on the old version.
 - **Do not challenge crawlers you want** (search engines, link previews). Use `cf.client.bot`
   to exclude verified bots; on the free plan the Bot Management fields are not available.
 - Redirect `www.avleron.com` to `avleron.com`: the OAuth redirect URI is registered for the

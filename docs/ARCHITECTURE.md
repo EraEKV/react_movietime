@@ -527,7 +527,7 @@ the results for the current query.
 | What                        | Where                          | Rule                                                                                 |
 | --------------------------- | ------------------------------ | ------------------------------------------------------------------------------------ |
 | JS/CSS/HTML, icons, locales | Workbox precache (`src/sw.ts`) | Revisioned by the build; `cleanupOutdatedCaches()` drops old entries on activate     |
-| Navigations                 | `NavigationRoute`              | Answered with the cached `/index.html`; falls back to `/offline`                     |
+| Navigations                 | `NavigationRoute`              | Answered with the cached `/assets/shell.html`; falls back to `/offline`              |
 | `/api/tmdb/*` (same origin) | `tmdb-api`, NetworkFirst       | 5 s network timeout, 200 entries, max age 1 day                                      |
 | `image.tmdb.org`            | `tmdb-images`, CacheFirst      | 300 entries, 30 days, opaque responses accepted                                      |
 | `/assets/*` (chunks, fonts) | `app-chunks`, CacheFirst       | Hashed file names; fonts are self-hosted (`@fontsource-variable`), no Google Fonts   |
@@ -538,6 +538,14 @@ the results for the current query.
 _waits_; `UpdatePrompt` (`useRegisterSW`) shows a toast, and "Reload" sends `SKIP_WAITING`, then
 the page reloads under the new worker. A reload never swaps assets under a page the user is
 working in. The old caches are removed when the new worker activates.
+
+An install fails as a whole if one precached file fails, so every precached address must be
+outside the Cloudflare challenge (`docs/PROTECTION.md`). That is why the worker uses
+`/assets/shell.html`, a copy of `index.html` made by the build: `/index.html` itself is challenged.
+
+**Reset.** `/reset.html` (`public/reset.html`, also `/reset` and a button in Settings) removes the
+service worker, all caches, IndexedDB and the session and local storage, then opens the app. The
+user is signed out; only a guest's library is kept, because it exists nowhere else.
 
 ### Hosting and the Worker
 

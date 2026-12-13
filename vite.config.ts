@@ -1,9 +1,10 @@
 import { promises as dnsPromises } from 'node:dns'
 import { lookup as systemLookup } from 'node:dns'
+import { copyFile } from 'node:fs/promises'
 import { Agent } from 'node:https'
 import type { LookupFunction } from 'node:net'
 import react from '@vitejs/plugin-react'
-import { defineConfig, loadEnv, type ProxyOptions } from 'vite'
+import { defineConfig, loadEnv, type Plugin, type ProxyOptions } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import devApi from './vite.dev-api.ts'
 
@@ -37,6 +38,21 @@ function tmdbProxy(token: string | undefined): Record<string, ProxyOptions> {
   }
 }
 
+/**
+ * Copies the built index.html to assets/shell.html for the service worker. Cloudflare's bot
+ * challenge covers page addresses but not /assets/, so only the copy can always be downloaded
+ * by an installing worker.
+ */
+function appShell(): Plugin {
+  return {
+    name: 'app-shell',
+    apply: 'build',
+    async writeBundle({ dir = 'dist' }) {
+      await copyFile(`${dir}/index.html`, `${dir}/assets/shell.html`)
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
@@ -47,6 +63,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       devApi(mode),
+      appShell(),
       VitePWA({
         // Own worker (src/sw.ts) with the precache list injected into it at build time.
         strategies: 'injectManifest',
@@ -62,12 +79,15 @@ export default defineConfig(({ mode }) => {
           // script and stylesheet, the icons and the `common` dictionary of each language.
           // Chunks and the other dictionaries are cached on first use, see src/sw.ts.
           globPatterns: [
-            'index.html',
+            'assets/shell.html',
             'favicon.svg',
             'icons/*.png',
             'assets/index-*.{js,css}',
             'locales/*/common.json',
           ],
+          // By default everything in assets/ counts as versioned by its name. shell.html is not:
+          // without a revision the worker would keep the first copy it ever downloaded.
+          dontCacheBustURLsMatching: /^assets\/(?!shell\.html$)/,
           // Everything the app loads at start fits; the Firestore chunk (~540 kB) must too.
           maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
         },

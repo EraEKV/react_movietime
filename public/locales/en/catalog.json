@@ -167,7 +167,8 @@
     "stoppedAt": "You stopped at {{time}}. Move the player to this time to continue.",
     "stopLabel": "Where you stopped",
     "stopHint": "As the player shows it: 1:23, or minutes (83). Leave empty to forget it.",
-    "stopInvalid": "Enter a time like 1:23."
+    "stopInvalid": "Enter a time like 1:23.",
+    "finished": "Finished watching? Mark the movie as watched."
   },
   "rate": {
     "notInLibrary": "Scoring adds the title to your library as Completed."

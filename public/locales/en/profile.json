@@ -97,6 +97,11 @@
       "removeConfirm": "Turn off the link",
       "cancel": "Cancel",
       "failed": "Couldn’t change this. Check your connection and try again."
+    },
+    "reset": {
+      "title": "App data",
+      "note": "If the app looks outdated or behaves oddly, clear everything it keeps on this device and load the latest version. You’ll need to sign in again; your library and lists stay in your account.",
+      "action": "Clear data and reload"
     }
   },
   "name": {

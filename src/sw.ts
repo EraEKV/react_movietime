@@ -19,9 +19,12 @@ const DAY = 24 * 60 * 60
 cleanupOutdatedCaches()
 precacheAndRoute(self.__WB_MANIFEST, { ignoreURLParametersMatching: [/^v$/, /^utm_/, /^fbclid$/] })
 
-// App shell: any navigation is answered with the cached index.html (the router renders the
-// page). If even that is unavailable the browser gets /offline from the precache.
-const shell = createHandlerBoundToURL('/index.html')
+// App shell: any navigation is answered with the cached copy of index.html (the router renders
+// the page). If even that is unavailable the browser gets /offline from the precache.
+// The copy lives in /assets/ because Cloudflare answers page addresses, /index.html included,
+// with a bot challenge. The install cannot pass it, and one failed file cancels the whole
+// update, so a device would stay on its old version for good (see vite.config.ts).
+const shell = createHandlerBoundToURL('/assets/shell.html')
 registerRoute(
   new NavigationRoute(
     async (options) => {
@@ -35,8 +38,9 @@ registerRoute(
           : Response.redirect('/offline')
       }
     },
-    // Firebase auth helper pages and static files with an extension are not routes.
-    { denylist: [/^\/__\//, /\/[^/?]+\.[^/]+$/] },
+    // Firebase auth helper pages, /reset (a redirect to reset.html) and static files with an
+    // extension are not routes.
+    { denylist: [/^\/__\//, /^\/reset$/, /\/[^/?]+\.[^/]+$/] },
   ),
 )
 
