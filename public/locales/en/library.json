@@ -45,7 +45,8 @@
     "remove": "Remove from library",
     "removed": "Removed from library",
     "status": "Library status: {{status}}",
-    "addedWatching": "Added to library as Watching"
+    "addedWatching": "Added to library as Watching",
+    "movedWatching": "Moved to Watching"
   },
   "movie": "Movie",
   "series": "Series",

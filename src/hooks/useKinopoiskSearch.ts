@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useTimedState } from '../shared/hooks/useTimedState'
 import { useAppSelector } from '../store/hooks'
-import type { LibraryMedia } from '../types/library'
+import type { LibraryMedia, LibraryStatus } from '../types/library'
 import type { MediaKey, MediaType } from '../types/media'
 import { searchKpApi, searchWikidata } from '../utils/kinopoisk'
 import { mediaKey } from '../utils/media'
@@ -12,14 +12,16 @@ type Step = 'idle' | 'searching' | 'found' | 'manual'
 export interface KinopoiskSearch {
   step: Step
   kpId: number | null
+  /** "Watch": finds the id (see the order below) and opens the player. */
+  watch: () => Promise<void>
   /**
-   * "Watch": adds the title to the library as watching when it isn't there yet,
-   * then finds the id (see the order below) and opens the player.
+   * The video is playing: a title that is new, planned or dropped becomes "watching". A
+   * completed one stays completed. Returns false when the library is still loading: ask again.
    */
-  watch: (media: LibraryMedia) => Promise<void>
-  /** True for a few seconds after "Watch" added the title, for an Undo toast. */
-  added: boolean
-  undoAdd: () => void
+  markWatching: (media: LibraryMedia) => boolean
+  /** For an Undo toast: what markWatching did, for a few seconds after it. */
+  marked: 'added' | 'moved' | null
+  undoMark: () => void
   /** An id typed in by the user: kept on their library entry. */
   submitManual: (id: number) => void
   /** "Wrong film?": asks for the id by hand. */
@@ -62,25 +64,31 @@ export function useKinopoiskSearch(
   const entry = useLibraryEntry(key)
   const library = useLibrary()
   const { update } = library
-  const [addedKey, showAdded, hideAdded] = useTimedState<MediaKey>(UNDO_MS)
+  const [mark, showMark, hideMark] = useTimedState<{
+    key: MediaKey
+    /** The status to go back to; null when the title wasn't in the library. */
+    previous: LibraryStatus | null
+  }>(UNDO_MS)
   const signedIn = useAppSelector((state) => state.auth.user !== null)
   // Keyed by title: the details page stays mounted when a recommendation opens another one.
-  const [state, setState] = useState<{ key: MediaKey; step: Step; kpId: number | null }>({
-    key,
-    step: 'idle',
-    kpId: null,
-  })
-  const current = state.key === key ? state : { key, step: 'idle' as const, kpId: null }
+  const [state, setState] = useState<{
+    key: MediaKey
+    step: Step
+    kpId: number | null
+    /** The id was typed in, so it belongs on the library entry once there is one. */
+    typed?: boolean
+  }>({ key, step: 'idle', kpId: null })
+  const current: typeof state = state.key === key ? state : { key, step: 'idle', kpId: null }
 
   const found = useCallback(
-    (kpId: number) => {
+    (kpId: number, typed = false) => {
       writeCache(key, kpId)
-      setState({ key, step: 'found', kpId })
+      setState({ key, step: 'found', kpId, typed })
     },
     [key],
   )
 
-  const search = useCallback(async () => {
+  const watch = useCallback(async () => {
     const known = entry?.kpId ?? readCache()[key]
     if (known) {
       found(known)
@@ -110,7 +118,7 @@ export function useKinopoiskSearch(
   const submitManual = useCallback(
     (id: number) => {
       if (entry) void update(key, { kpId: id })
-      found(id)
+      found(id, true)
     },
     [entry, key, update, found],
   )
@@ -119,30 +127,33 @@ export function useKinopoiskSearch(
     setState((prev) => ({ ...prev, key, step: 'manual' }))
   }, [key])
 
-  const watch = useCallback(
-    async (media: LibraryMedia) => {
-      // While the account library is loading, "not in the library" can't be told apart from
-      // "not loaded yet", and adding would overwrite the entry's score and notes.
-      if (!entry && library.status !== 'loading') {
-        void library.add(media, 'watching')
-        showAdded(key)
-      }
-      await search()
-    },
-    [entry, library, key, showAdded, search],
-  )
+  function markWatching(media: LibraryMedia): boolean {
+    // While the account library is loading, "not in the library" can't be told apart from
+    // "not loaded yet", and adding would overwrite the entry's score and notes.
+    if (library.status === 'loading') return false
+    if (!entry) {
+      void library.add(media, 'watching', current.typed ? { kpId: current.kpId } : {})
+      showMark({ key, previous: null })
+    } else if (entry.status === 'plan' || entry.status === 'dropped') {
+      void update(key, { status: 'watching' })
+      showMark({ key, previous: entry.status })
+    }
+    return true
+  }
 
-  const undoAdd = useCallback(() => {
-    if (addedKey) void library.remove(addedKey)
-    hideAdded()
-  }, [addedKey, library, hideAdded])
+  function undoMark() {
+    if (mark?.previous) void update(mark.key, { status: mark.previous })
+    else if (mark) void library.remove(mark.key)
+    hideMark()
+  }
 
   return {
     step: current.step,
     kpId: current.kpId,
     watch,
-    added: addedKey === key,
-    undoAdd,
+    markWatching,
+    marked: mark?.key === key ? (mark.previous ? 'moved' : 'added') : null,
+    undoMark,
     submitManual,
     correct,
   }

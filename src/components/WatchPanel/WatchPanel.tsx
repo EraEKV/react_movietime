@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KinopoiskSearch } from '../../hooks/useKinopoiskSearch'
 import { useLibrary, useLibraryEntry } from '../../hooks/useLibrary'
@@ -8,6 +8,7 @@ import { parseKpId } from '../../utils/kinopoisk'
 import { formatStopTime, parseStopTime } from '../../utils/stopTime'
 import { mediaKey } from '../../utils/media'
 import Icon from '../../shared/ui/Icon/Icon'
+import Banner from '../../shared/ui/Banner/Banner'
 import Button from '../../shared/ui/Button/Button'
 import Section from '../../shared/ui/Section/Section'
 import TextField from '../../shared/ui/TextField/TextField'
@@ -20,6 +21,11 @@ interface WatchPanelProps {
   media: LibraryMedia
 }
 
+/** Playing this long means watching, not a look at the wrong film or a player that is stuck. */
+const STARTED_SECONDS = 30
+/** The rest is usually the credits. */
+const FINISHED_SHARE = 0.9
+
 /**
  * The player under the hero, once "Watch" was pressed: the iframe when the Kinopoisk id
  * is known, otherwise a field for typing it in (a number or a kinopoisk.ru link).
@@ -30,22 +36,28 @@ export default function WatchPanel(props: WatchPanelProps) {
   return (
     <>
       <PlayerSection {...props} />
-      {kp.added && (
+      {kp.marked && (
         <Toast
           icon="check"
           actionLabel={t('common:actions.undo')}
           actionIcon="undo"
-          onAction={kp.undoAdd}
+          onAction={kp.undoMark}
         >
-          {t('button.addedWatching')}
+          {t(kp.marked === 'added' ? 'button.addedWatching' : 'button.movedWatching')}
         </Toast>
       )}
     </>
   )
 }
 
+interface WatchedRowProps {
+  media: LibraryMedia
+  /** The movie should be over by now: ask instead of waiting for the button to be noticed. */
+  finished: boolean
+}
+
 /** Under the player: "Mark as watched", or the date it was marked. */
-function WatchedRow({ media }: { media: LibraryMedia }) {
+function WatchedRow({ media, finished }: WatchedRowProps) {
   const { t } = useTranslation(['catalog', 'common'])
   const key = mediaKey(media.mediaType, media.tmdbId)
   const entry = useLibraryEntry(key)
@@ -84,6 +96,11 @@ function WatchedRow({ media }: { media: LibraryMedia }) {
 
   return (
     <>
+      {finished && (
+        <div className={styles.finished} role="status">
+          <Banner icon="check">{t('player.finished')}</Banner>
+        </div>
+      )}
       {stoppedAt !== null && !editing && (
         <p className={styles.note}>
           <Icon name="clock" size={18} />
@@ -145,8 +162,34 @@ function WatchedRow({ media }: { media: LibraryMedia }) {
   )
 }
 
+/**
+ * The player and what follows from watching it: the title becomes "watching" once the video has
+ * played for a while. The end can't be detected (a paused movie looks the same as a playing
+ * one), so when a movie's running time has passed the user is asked; it is never marked for them.
+ */
+function Playback({ kp, kpId, media }: WatchPanelProps & { kpId: number }) {
+  const entry = useLibraryEntry(mediaKey(media.mediaType, media.tmdbId))
+  const marked = useRef(false)
+  const [finished, setFinished] = useState(false)
+
+  function handlePlaying(seconds: number) {
+    // Once per player: a status the user changes afterwards (or an Undo) is left alone.
+    if (!marked.current && seconds >= STARTED_SECONDS) marked.current = kp.markWatching(media)
+    if (media.mediaType === 'movie' && media.runtime) {
+      const minutes = (entry?.stoppedAt ?? 0) + seconds / 60
+      if (minutes >= media.runtime * FINISHED_SHARE) setFinished(true)
+    }
+  }
+
+  return (
+    <>
+      <IframePlayer kpId={kpId} title={media.title} onPlaying={handlePlaying} />
+      <WatchedRow media={media} finished={finished} />
+    </>
+  )
+}
+
 function PlayerSection({ kp, media }: WatchPanelProps) {
-  const { title } = media
   const { t } = useTranslation('catalog')
   const [input, setInput] = useState('')
   const [invalid, setInvalid] = useState(false)
@@ -171,8 +214,7 @@ function PlayerSection({ kp, media }: WatchPanelProps) {
           </Button>
         }
       >
-        <IframePlayer kpId={kp.kpId} title={title} />
-        <WatchedRow media={media} />
+        <Playback key={kp.kpId} kp={kp} kpId={kp.kpId} media={media} />
       </Section>
     )
   }

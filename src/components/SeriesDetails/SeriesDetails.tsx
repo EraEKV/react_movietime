@@ -127,7 +127,7 @@ export default function SeriesDetails({ seriesId }: { seriesId: string }) {
             <Button
               variant="primary"
               icon="play"
-              onClick={() => void kp.watch(seriesMedia)}
+              onClick={() => void kp.watch()}
               loading={kp.step === 'searching'}
               disabled={kp.step === 'found'}
             >
