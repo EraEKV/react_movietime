@@ -27,5 +27,10 @@
 /index.html
   Cache-Control: no-cache
 
+# The worker's copy of the page: not versioned by name, unlike the rest of /assets/.
+/assets/shell.html
+  ! Cache-Control
+  Cache-Control: no-cache
+
 /sw.js
   Cache-Control: no-cache
