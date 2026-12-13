@@ -543,6 +543,10 @@ An install fails as a whole if one precached file fails, so every precached addr
 outside the Cloudflare challenge (`docs/PROTECTION.md`). That is why the worker uses
 `/assets/shell.html`, a copy of `index.html` made by the build: `/index.html` itself is challenged.
 
+**Reset.** `/reset.html` (`public/reset.html`, also `/reset` and a button in Settings) removes the
+service worker, all caches, IndexedDB and the session and local storage, then opens the app. The
+user is signed out; only a guest's library is kept, because it exists nowhere else.
+
 ### Hosting and the Worker
 
 The site is served by one Cloudflare Worker (`wrangler.jsonc`). The built `dist/` is its static

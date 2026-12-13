@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0b0c0f" />
+    <title>Avleron</title>
+    <style>
+      body {
+        display: grid;
+        place-content: center;
+        gap: 16px;
+        min-height: 100vh;
+        margin: 0;
+        padding: 24px;
+        box-sizing: border-box;
+        background: #0b0c0f;
+        color: #e8eaed;
+        font:
+          16px/24px system-ui,
+          sans-serif;
+        text-align: center;
+      }
+      p {
+        margin: 0;
+      }
+      a {
+        color: #3cc6ea;
+      }
+    </style>
+  </head>
+  <body>
+    <p id="status" role="status">Clearing the app data…</p>
+    <p><a id="home" href="/">Open Avleron</a></p>
+    <script>
+      // Opening this page wipes what the site keeps on the device (service worker, caches,
+      // IndexedDB, session and local storage) and then opens the current version of the app.
+      // It is a plain file that needs nothing from the app, so it works when the app does not.
+      // Its address ends in .html because the service worker leaves such addresses alone.
+      ;(function () {
+        // A guest's library exists only on this device, so it is the one thing that stays.
+        // Must stay in sync with LIBRARY_KEY in src/storage/libraryStorage.ts.
+        var KEEP = 'movietime.library.v1'
+        var TEXT = {
+          ru: ['Очищаем данные приложения…', 'Открыть Avleron'],
+          kk: ['Қолданба деректері тазартылуда…', 'Avleron ашу'],
+        }[(navigator.language || '').slice(0, 2)]
+        if (TEXT) {
+          document.documentElement.lang = navigator.language.slice(0, 2)
+          document.getElementById('status').textContent = TEXT[0]
+          document.getElementById('home').textContent = TEXT[1]
+        }
+
+        // A step that fails or hangs (another tab may hold a database) must not stop the rest.
+        function step(run) {
+          return new Promise(function (resolve) {
+            setTimeout(resolve, 4000)
+            Promise.resolve().then(run).then(resolve, resolve)
+          })
+        }
+        function each(list, run) {
+          return Promise.all(Array.from(list, run))
+        }
+        function deleteDatabase(name) {
+          return new Promise(function (resolve) {
+            var request = indexedDB.deleteDatabase(name)
+            request.onsuccess = request.onerror = resolve
+          })
+        }
+
+        // The worker goes first, so it cannot fill the caches again.
+        step(function () {
+          return navigator.serviceWorker.getRegistrations().then(function (registrations) {
+            return each(registrations, function (registration) {
+              return registration.unregister()
+            })
+          })
+        })
+          .then(function () {
+            return Promise.all([
+              step(function () {
+                return caches.keys().then(function (keys) {
+                  return each(keys, function (key) {
+                    return caches.delete(key)
+                  })
+                })
+              }),
+              step(function () {
+                return indexedDB.databases().then(function (databases) {
+                  return each(databases, function (database) {
+                    return deleteDatabase(database.name)
+                  })
+                })
+              }),
+              step(function () {
+                sessionStorage.clear()
+              }),
+              step(function () {
+                Object.keys(localStorage).forEach(function (key) {
+                  if (key !== KEEP) localStorage.removeItem(key)
+                })
+              }),
+            ])
+          })
+          .then(function () {
+            location.replace('/')
+          })
+      })()
+    </script>
+  </body>
+</html>

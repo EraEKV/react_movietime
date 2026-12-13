@@ -32,5 +32,8 @@
   ! Cache-Control
   Cache-Control: no-cache
 
+/reset.html
+  Cache-Control: no-store
+
 /sw.js
   Cache-Control: no-cache

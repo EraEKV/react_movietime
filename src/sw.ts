@@ -38,8 +38,9 @@ registerRoute(
           : Response.redirect('/offline')
       }
     },
-    // Firebase auth helper pages and static files with an extension are not routes.
-    { denylist: [/^\/__\//, /\/[^/?]+\.[^/]+$/] },
+    // Firebase auth helper pages, /reset (a redirect to reset.html) and static files with an
+    // extension are not routes.
+    { denylist: [/^\/__\//, /^\/reset$/, /\/[^/?]+\.[^/]+$/] },
   ),
 )
 
