@@ -22,7 +22,7 @@ const context = () => {
   }
 }
 
-const origin = 'https://avleron.com'
+const origin = 'https://react-movietime.kokenaoerasyl.workers.dev'
 const ok = () =>
   new Response('{"id":550}', {
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600' },

@@ -4,14 +4,14 @@
 
 Plan what to watch, and watch it together.
 
-Movietime (the product is called **Avleron**) is a React single-page application for movies and
+Movietime is a React single-page application for movies and
 TV series. You discover titles from [TMDB](https://developer.themoviedb.org/docs), see how every
 episode of a series is rated, keep a personal library, collect titles into lists, and turn a
 series, a film, a franchise or a director's filmography into a **watch schedule** on a
 calendar. Lists and schedules can be shared with friends by link or with an editor / viewer
 role, and a shared movie marathon lets friends like and suggest films.
 
-**Live demo:** https://avleron.com
+**Live demo:** https://react-movietime.kokenaoerasyl.workers.dev
 
 > React end-term project (KBTU), built on top of the midterm version.
 > **Status:** all planned features are implemented, deployed and covered by tests; see the
@@ -83,9 +83,8 @@ role, and a shared movie marathon lets friends like and suggest films.
   person gets a bell notification (unread counter, live) with _Open_, _Mark as read_ and
   _Decline_ (leave). For people who may not have an account, the share dialog gives an invite
   link (copy, the phone's share sheet, or a prefilled email) that opens sign-up with the email
-  filled in and then the list or plan, or can be emailed from the dialog (Resend, a Worker
-  endpoint in `api/`). A role change is emailed to the member as well, and a new account gets
-  a one-time welcome email. Push notifications (Settings → Notifications, Web Push) tell a friend
+  filled in and then the list or plan. Emails from the server (invite, role change, welcome;
+  Resend) are built but switched off, because they need a domain of our own. Push notifications (Settings → Notifications, Web Push) tell a friend
   about a share or a role change even when the app is closed. The app never checks whether an
   account exists: the notification waits for the verified email.
 - ✅ **Calendar link**: Settings → Calendar creates one secret address with every session of all
@@ -151,7 +150,7 @@ signed-in user (logo, Tonight, search, notifications).
 - **Firebase**: Authentication (email/password, Google), Cloud Firestore
 - **TMDB API** for movies and series, through our own proxy (token on the server, allow-list, edge cache)
 - **Cloudflare Workers** (`wrangler.jsonc`, `worker/index.ts`): static assets, the `/api/*` endpoints
-  (TMDB proxy, mail through Resend, Web Push, calendar feed) and the Firebase sign-in proxy `/__/*`
+  (TMDB proxy, Web Push, mail through Resend (off), calendar feed) and the Firebase sign-in proxy `/__/*`
 - **Recharts** and **@number-flow/react** for the dashboard, **@dnd-kit** for drag and drop (reorder
   films, move a session in the preview)
 - **CSS Modules** on design tokens (`shared/styles/tokens.css`), dark and light themes via `data-theme`
@@ -233,7 +232,7 @@ project, which is handy for trying security rules without touching production da
 | Name                                                          | Required | Description                                                |
 | ------------------------------------------------------------- | :------: | ---------------------------------------------------------- |
 | `TMDB_TOKEN`                                                  |   yes    | TMDB read access token, server only (secret)               |
-| `SITE_URL`                                                    |   yes    | Address of the app, used in email and calendar links       |
+| `SITE_URL`                                                    |   yes    | Address of the app, used in calendar links                 |
 | `VITE_FIREBASE_API_KEY`                                       |   yes    | Firebase web app config                                    |
 | `VITE_FIREBASE_AUTH_DOMAIN`                                   |   yes    | `<project-id>.firebaseapp.com` (off the production domain) |
 | `VITE_FIREBASE_PROJECT_ID`                                    |   yes    |                                                            |
@@ -242,7 +241,7 @@ project, which is handy for trying security rules without touching production da
 | `VITE_FIREBASE_APP_ID`                                        |   yes    |                                                            |
 | `VITE_FIREBASE_MEASUREMENT_ID`                                |    no    | Only for Google Analytics, not used by the app             |
 | `VITE_USE_EMULATORS`                                          |    no    | `true` connects to the local emulators (dev)               |
-| `RESEND_API_KEY`, `RESEND_FROM`                               |    no    | Invite, role-change and welcome emails (secret)            |
+| `VITE_EMAILS_ENABLED`, `RESEND_API_KEY`, `RESEND_FROM`        |    no    | Emails; off, they need a domain of your own                |
 | `VITE_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` |    no    | Web Push keys (the private key is a secret)                |
 | `FIREBASE_SERVICE_ACCOUNT`                                    |    no    | Firebase Admin JSON for the push endpoints (secret)        |
 | `FIREBASE_AUTH_HOST`                                          |   prod   | Host that `/__/*` is proxied to (set in `wrangler.jsonc`)  |
@@ -374,12 +373,12 @@ How it fits together, where each piece of state lives and why, and the React pat
 
 ## Deployment
 
-Deployed on **Cloudflare Workers** from `main`: https://avleron.com
+Deployed on **Cloudflare Workers** from `main`: https://react-movietime.kokenaoerasyl.workers.dev
 
 - `wrangler.jsonc` points at the built `dist/` as static assets, with the single-page fallback
   (`not_found_handling`), so deep links work on refresh. Only `/api/*` and `/__/*` run code
   (`run_worker_first`, `worker/index.ts`); everything else is served by Cloudflare itself.
-- Plain settings are `vars` in `wrangler.jsonc`; secrets (`TMDB_TOKEN`, `RESEND_API_KEY`,
+- Plain settings are `vars` in `wrangler.jsonc`; secrets (`TMDB_TOKEN`,
   `VAPID_PRIVATE_KEY`, `FIREBASE_SERVICE_ACCOUNT`) are set in the Cloudflare dashboard, because a
   deploy replaces any variable set there.
 - `public/_headers` sets the cache lifetimes of the static files.

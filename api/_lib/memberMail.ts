@@ -1,5 +1,5 @@
 import { Resend } from 'resend'
-import { bearer, json, readEnv, readDoc, readJson, verifyToken, type MailEnv } from './firebase.js'
+import { bearer, json, readEnv, readDoc, readJson, readMailEnv, verifyToken } from './firebase.js'
 import { isLocale, type Locale } from './layout.js'
 import { siteOrigin } from './site.js'
 import type { Role } from './templates.js'
@@ -30,7 +30,7 @@ export interface MemberContext {
  */
 export async function resolveMember(
   request: Request,
-): Promise<{ env: MailEnv; context: MemberContext } | Response> {
+): Promise<{ context: MemberContext } | Response> {
   const env = readEnv()
   if (!env) return json({ error: 'not-configured' }, 503)
 
@@ -75,7 +75,6 @@ export async function resolveMember(
   const open = new URL(collection === 'lists' ? `/lists/${id}` : `/planner/${id}`, origin)
 
   return {
-    env,
     context: {
       locale: isLocale(input.locale) ? input.locale : 'en',
       owner: fields.ownerName?.stringValue || '',
@@ -92,11 +91,13 @@ export async function sendMemberMail(
   request: Request,
   build: (context: MemberContext) => { subject: string; text: string; html: string },
 ): Promise<Response> {
+  const mail = readMailEnv()
+  if (!mail) return json({ error: 'not-configured' }, 503)
   const resolved = await resolveMember(request)
   if (resolved instanceof Response) return resolved
-  const { env, context } = resolved
-  const { error } = await new Resend(env.resendKey).emails.send({
-    from: env.from,
+  const { context } = resolved
+  const { error } = await new Resend(mail.resendKey).emails.send({
+    from: mail.from,
     to: [context.email],
     ...build(context),
   })

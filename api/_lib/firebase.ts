@@ -22,28 +22,29 @@ export interface FirestoreDoc {
   updateTime: string
 }
 
-export interface MailEnv {
-  resendKey: string
-  from: string
+export interface FirebaseEnv {
   apiKey: string
   projectId: string
 }
 
+export interface MailEnv {
+  resendKey: string
+  from: string
+}
+
 export const json = (body: object, status = 200) => Response.json(body, { status })
 
-/** The env the endpoints need, or null when something is missing (→ 503). */
-export function readEnv(): MailEnv | null {
-  const { RESEND_API_KEY, RESEND_FROM, VITE_FIREBASE_API_KEY, VITE_FIREBASE_PROJECT_ID } =
-    process.env
-  if (!RESEND_API_KEY || !RESEND_FROM || !VITE_FIREBASE_API_KEY || !VITE_FIREBASE_PROJECT_ID) {
-    return null
-  }
-  return {
-    resendKey: RESEND_API_KEY,
-    from: RESEND_FROM,
-    apiKey: VITE_FIREBASE_API_KEY,
-    projectId: VITE_FIREBASE_PROJECT_ID,
-  }
+/** The Firebase config every endpoint needs, or null when something is missing (→ 503). */
+export function readEnv(): FirebaseEnv | null {
+  const { VITE_FIREBASE_API_KEY, VITE_FIREBASE_PROJECT_ID } = process.env
+  if (!VITE_FIREBASE_API_KEY || !VITE_FIREBASE_PROJECT_ID) return null
+  return { apiKey: VITE_FIREBASE_API_KEY, projectId: VITE_FIREBASE_PROJECT_ID }
+}
+
+/** What the mail endpoints need on top, or null while emails are off. Push must not ask for it. */
+export function readMailEnv(): MailEnv | null {
+  const { RESEND_API_KEY, RESEND_FROM } = process.env
+  return RESEND_API_KEY && RESEND_FROM ? { resendKey: RESEND_API_KEY, from: RESEND_FROM } : null
 }
 
 export const bearer = (request: Request) =>
@@ -68,7 +69,7 @@ export async function readJson(request: Request, maxBytes = 8192): Promise<unkno
 }
 
 /** Who is calling: Firebase checks the token's signature and expiry. */
-export async function verifyToken(env: MailEnv, idToken: string): Promise<Caller | null> {
+export async function verifyToken(env: FirebaseEnv, idToken: string): Promise<Caller | null> {
   if (!ID_TOKEN.test(idToken)) return null
   const response = await fetch(
     `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${env.apiKey}`,
@@ -92,12 +93,12 @@ export async function verifyToken(env: MailEnv, idToken: string): Promise<Caller
   }
 }
 
-const documentsUrl = (env: MailEnv) =>
+const documentsUrl = (env: FirebaseEnv) =>
   `https://firestore.googleapis.com/v1/projects/${env.projectId}/databases/(default)/documents`
 
 /** A document read as the caller; null when missing or not readable for them. */
 export async function readDoc(
-  env: MailEnv,
+  env: FirebaseEnv,
   idToken: string,
   path: string,
 ): Promise<FirestoreDoc | null> {
@@ -115,7 +116,7 @@ export async function readDoc(
  * precondition and nothing is sent twice. Returns whether the write happened.
  */
 export async function markWelcomed(
-  env: MailEnv,
+  env: FirebaseEnv,
   idToken: string,
   uid: string,
   doc: FirestoreDoc,

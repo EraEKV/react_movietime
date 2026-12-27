@@ -37,7 +37,7 @@ anyway. Data is protected by the security rules (step 5), not by hiding the key.
 **Authentication → Settings → Authorized domains:** add the production domain:
 
 ```
-avleron.com
+react-movietime.kokenaoerasyl.workers.dev
 ```
 
 `localhost` and `<project-id>.firebaseapp.com` are there by default. Without the production
@@ -52,22 +52,21 @@ installed app use `signInWithRedirect`. Redirect relies on third-party storage b
 domain and `*.firebaseapp.com`, which browsers block unless both are the same site. The fix is
 Firebase's "proxy" option: the Cloudflare Worker (`worker/index.ts`, `run_worker_first` in
 `wrangler.jsonc`) forwards `/__/*` to `FIREBASE_AUTH_HOST` (`<project-id>.firebaseapp.com`), and
-the app uses its own domain as `authDomain`. On `avleron.com` the app takes that value from the
+the app uses its own domain as `authDomain`. On `react-movietime.kokenaoerasyl.workers.dev` the app takes that value from the
 page's own host (`src/utils/authDomain.ts`), so it does not depend on the build variable.
 Setup for production:
 
 1. **Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 Client IDs** (the "Web
    client (auto created by Google Service)"): under **Authorized redirect URIs** add
-   `https://avleron.com/__/auth/handler` (keep the existing
+   `https://react-movietime.kokenaoerasyl.workers.dev/__/auth/handler` (keep the existing
    `https://<project-id>.firebaseapp.com/__/auth/handler`).
-2. **Firebase → Authentication → Settings → Authorized domains** lists `avleron.com`.
+2. **Firebase → Authentication → Settings → Authorized domains** lists `react-movietime.kokenaoerasyl.workers.dev`.
 3. Keep `/__/*` out of any Cloudflare rule that challenges or blocks (Managed Challenge, Bot
    Fight Mode, Rocket Loader, Email Obfuscation, Browser Integrity Check): the handler page must
-   reach the browser untouched. `https://avleron.com/__/auth/handler` should show a plain
+   reach the browser untouched. `https://react-movietime.kokenaoerasyl.workers.dev/__/auth/handler` should show a plain
    Firebase page, not the app.
 4. `VITE_FIREBASE_AUTH_DOMAIN` is only used off the production domain (localhost keeps
-   `<project-id>.firebaseapp.com`). `www.avleron.com` has no redirect URI registered: redirect it to
-   `avleron.com` in Cloudflare.
+   `<project-id>.firebaseapp.com`).
 
 If a phone sign-in ends with "Google sign-in didn't finish", the browser console shows
 `Google redirect returned without a user` with the host and `authDomain` it ran with.
@@ -136,23 +135,30 @@ The site is one Worker with static assets (`wrangler.jsonc`): the build (`npm ru
 `dist/`, and the Worker serves it, runs `/api/*` and proxies `/__/*` to Firebase. The Cloudflare
 project is connected to the repository and builds `main`.
 
-- **Plain settings** are `vars` in `wrangler.jsonc` (`SITE_URL`, `RESEND_FROM`, `VAPID_SUBJECT`,
+- **Plain settings** are `vars` in `wrangler.jsonc` (`SITE_URL`, `VAPID_SUBJECT`,
   `FIREBASE_AUTH_HOST`, and the public `VITE_*` values the endpoints need). A deploy replaces any
   variable that was set in the dashboard, so only secrets live there.
 - **Secrets** (Worker → Settings → Variables and Secrets): `TMDB_TOKEN` (the TMDB read access
   token, server only: `api/tmdb` adds it to requests, so it never reaches the browser),
-  `RESEND_API_KEY`, `VAPID_PRIVATE_KEY`, `FIREBASE_SERVICE_ACCOUNT`.
+  `VAPID_PRIVATE_KEY`, `FIREBASE_SERVICE_ACCOUNT`.
 - **Build variables** (Settings → Build → Variables): every `VITE_FIREBASE_*` value, because Vite
   inlines `VITE_*` variables at build time, so an old build doesn't see new values. Redeploy
   after changing them.
-- **Custom domain**: `avleron.com` is a zone on Cloudflare and a Custom Domain of the Worker.
-  The edge cache for the TMDB proxy works only there, not on `*.workers.dev`.
-- **Rules in front of the Worker** (rate limit, challenge, blocks) are set in the Cloudflare
-  dashboard and are described in [PROTECTION.md](PROTECTION.md). Keep `/__/*` out of them.
+- **Address**: the Worker's own `*.workers.dev` address; there is no custom domain. The edge cache
+  for the TMDB proxy and the zone rules (rate limit, challenge) need a custom domain, so neither
+  applies now; see [PROTECTION.md](PROTECTION.md).
+- **Moving to another address**: change `SITE_URL` and `VAPID_SUBJECT` in `wrangler.jsonc` and
+  `OWN_DOMAINS` in `src/utils/authDomain.ts`, and register the address as described in section 3
+  _before_ deploying, or Google sign-in stops working.
 - Firestore rules and indexes are not part of the Worker deploy: run `firebase deploy --only
 firestore` by hand from an up-to-date `main`.
 
-## 7. Email (Resend)
+## 7. Email (Resend), switched off
+
+Resend sends only from a verified domain of our own, and `*.workers.dev` can't be one, so these
+emails are off: the app doesn't offer or request them, and the endpoints answer `503`. Firebase's
+own emails (address verification, password reset) are not affected. To turn them on again, follow
+the steps below and add the build variable `VITE_EMAILS_ENABLED=true`.
 
 Invitations, role-change notices and the welcome email are sent by Worker endpoints in
 `api/` through [Resend](https://resend.com). The browser never sees the key.
@@ -162,7 +168,7 @@ Invitations, role-change notices and the welcome email are sent by Worker endpoi
    the Resend account.
 2. Create an API key (**API Keys**, sending access).
 3. In Cloudflare add the secret `RESEND_API_KEY`; `RESEND_FROM` (for example
-   `Avleron <invites@avleron.com>`, an address on the verified domain) is a `var` in
+   `Movietime <invites@your-domain.com>`, an address on the verified domain) is a `var` in
    `wrangler.jsonc`. Then redeploy. The
    functions also read `VITE_FIREBASE_API_KEY` and `VITE_FIREBASE_PROJECT_ID`, which are already
    there for the build.
@@ -183,7 +189,7 @@ permission only then.
 
 1. Keys: `npx web-push generate-vapid-keys`. Put the public key in `VITE_VAPID_PUBLIC_KEY` (it is
    inlined into the build, so redeploy) and the private key in `VAPID_PRIVATE_KEY`. Also set
-   `VAPID_SUBJECT` (`mailto:invites@avleron.com`).
+   `VAPID_SUBJECT` (`https://react-movietime.kokenaoerasyl.workers.dev`).
 2. Subscriptions are stored in `pushSubscriptions/{id}`, a collection no client can read (see
    `firestore.rules`): only the server may look up someone else's browsers. The server therefore
    needs **Firebase Admin**: Firebase console → Project settings → Service accounts → _Generate
@@ -201,11 +207,11 @@ subscription that the browser reports as gone (404/410) is deleted on the next p
 - [ ] `.env.local` filled
 - [ ] Email/Password enabled
 - [ ] Google enabled, support email set
-- [ ] `avleron.com` in authorized domains
+- [ ] `react-movietime.kokenaoerasyl.workers.dev` in authorized domains
 - [ ] Firestore created in production mode
 - [ ] Rules and indexes deployed
 - [ ] Build variables and secrets set in Cloudflare, redeployed
 - [ ] VAPID keys and `FIREBASE_SERVICE_ACCOUNT` in Cloudflare (push), rules deployed
-- [ ] Resend domain verified, `RESEND_API_KEY` in Cloudflare, `RESEND_FROM` in `wrangler.jsonc`
+- [ ] Optional, emails: Resend domain verified, `RESEND_API_KEY`, `RESEND_FROM`, `VITE_EMAILS_ENABLED`
 - [ ] `/__/*` and `/api/*` rules in Cloudflare checked ([PROTECTION.md](PROTECTION.md))
 - [ ] Sign up, sign in with Google, sign out on the deployed site

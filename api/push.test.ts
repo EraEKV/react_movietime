@@ -32,7 +32,7 @@ const subscription = (n: number) => ({
 const idOf = (n: number) => createHash('sha256').update(subscription(n).endpoint).digest('hex')
 const post = (body: unknown, raw?: string) =>
   POST(
-    new Request('https://avleron.com/api/push', {
+    new Request('https://react-movietime.kokenaoerasyl.workers.dev/api/push', {
       method: 'POST',
       headers: { authorization: 'Bearer header0000.payload0000.signature00' },
       body: raw ?? JSON.stringify(body),

@@ -92,8 +92,8 @@ export default defineConfig(({ mode }) => {
           maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
         },
         manifest: {
-          name: 'Avleron',
-          short_name: 'Avleron',
+          name: 'Movietime',
+          short_name: 'Movietime',
           description:
             'Discover movies and series, track what you watch and plan watching together.',
           lang: 'en',

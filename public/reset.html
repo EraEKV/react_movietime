@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#0b0c0f" />
-    <title>Avleron</title>
+    <title>Movietime</title>
     <style>
       body {
         display: grid;
@@ -32,7 +32,7 @@
   </head>
   <body>
     <p id="status" role="status">Clearing the app data…</p>
-    <p><a id="home" href="/">Open Avleron</a></p>
+    <p><a id="home" href="/">Open Movietime</a></p>
     <script>
       // Opening this page wipes what the site keeps on the device (service worker, caches,
       // IndexedDB, session and local storage) and then opens the current version of the app.
@@ -43,8 +43,8 @@
         // Must stay in sync with LIBRARY_KEY in src/storage/libraryStorage.ts.
         var KEEP = 'movietime.library.v1'
         var TEXT = {
-          ru: ['Очищаем данные приложения…', 'Открыть Avleron'],
-          kk: ['Қолданба деректері тазартылуда…', 'Avleron ашу'],
+          ru: ['Очищаем данные приложения…', 'Открыть Movietime'],
+          kk: ['Қолданба деректері тазартылуда…', 'Movietime ашу'],
         }[(navigator.language || '').slice(0, 2)]
         if (TEXT) {
           document.documentElement.lang = navigator.language.slice(0, 2)

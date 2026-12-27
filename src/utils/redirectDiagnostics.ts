@@ -32,7 +32,7 @@ export function deviceKind(userAgent: string): string {
   return inApp ? `${os} in-app` : os
 }
 
-/** "avleron.com · auth avleron.com · browser · from accounts.google.com · iOS". */
+/** "react-movietime.kokenaoerasyl.workers.dev · auth react-movietime.kokenaoerasyl.workers.dev · browser · from accounts.google.com · iOS". */
 export function describeRedirect(facts: RedirectFacts): string {
   return [
     facts.host,

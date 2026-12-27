@@ -19,7 +19,7 @@ export interface FeedSession {
   units: { season: number | null; episode: number | null; title: string }[]
 }
 
-export const FEED_NAME = 'Avleron'
+export const FEED_NAME = 'Movietime'
 
 /** 32 URL-safe characters: 192 random bits, written by the app (see firestore.rules). */
 export const TOKEN = /^[A-Za-z0-9_-]{32}$/

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseTmdbRequest, proxyTarget } from './tmdb'
 
-const BASE = 'https://avleron.com'
+const BASE = 'https://react-movietime.kokenaoerasyl.workers.dev'
 describe('parseTmdbRequest', () => {
   it('maps a proxy path and its query onto the TMDB v3 API', () => {
     expect(parseTmdbRequest('/api/tmdb/discover/movie', '?language=en-US&page=2')?.upstream).toBe(

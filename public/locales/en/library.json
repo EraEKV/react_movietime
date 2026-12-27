@@ -1,5 +1,5 @@
 {
-  "pageTitle": "Library · Avleron",
+  "pageTitle": "Library · Movietime",
   "title": "Library",
   "guestBanner": "Saved on this device. Sign in to sync across your phone and laptop.",
   "signIn": "Sign in",
@@ -66,7 +66,7 @@
     "missingTitle": "This title isn’t in your library",
     "missingBody": "It may have been removed, possibly on another device or in another tab.",
     "goLibrary": "Go to library",
-    "pageTitle": "Edit {{title}} · Avleron",
+    "pageTitle": "Edit {{title}} · Movietime",
     "confirmTitle": "Remove “{{title}}”?",
     "confirmBody": "Your status, score, notes and progress for this title will be deleted.",
     "remove": "Remove"

@@ -18,12 +18,11 @@
   },
   // Plain settings live here: a deploy replaces any variable set in the dashboard, so the
   // dashboard only holds secrets (TMDB_TOKEN, RESEND_API_KEY, VAPID_PRIVATE_KEY,
-  // FIREBASE_SERVICE_ACCOUNT).
+  // FIREBASE_SERVICE_ACCOUNT). Emails are off: Resend needs RESEND_FROM on a domain of our own.
   "vars": {
     "FIREBASE_AUTH_HOST": "movietime-c83d7.firebaseapp.com",
-    "RESEND_FROM": "Avleron <invites@avleron.com>",
-    "SITE_URL": "https://avleron.com",
-    "VAPID_SUBJECT": "mailto:invites@avleron.com",
+    "SITE_URL": "https://react-movietime.kokenaoerasyl.workers.dev",
+    "VAPID_SUBJECT": "https://react-movietime.kokenaoerasyl.workers.dev",
     "VITE_VAPID_PUBLIC_KEY": "BBq_YDAnGdUby1_BZ-a37pWCJHIannFkzyCI8V2u9RdxlWIYFXPcDJl_H095IzyWmczZbxVrE6oV8AhDhXqwf1E",
     // Public web config; the mail and push endpoints check the caller's token with it.
     "VITE_FIREBASE_API_KEY": "AIzaSyBjZM9D2P9ieQT1DfJOZGNCwjriJIWCOIg",

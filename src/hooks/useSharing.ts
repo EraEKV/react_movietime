@@ -1,6 +1,7 @@
 import type * as SharingService from '../services/sharingService'
 import type { MemberRole, Shareable, SharedCollection, Visibility } from '../types/sharing'
 import i18n from '../shared/i18n'
+import { EMAILS_ENABLED } from '../utils/emailsEnabled'
 import { inviteUrl } from '../utils/invite'
 import { shareUrl } from '../utils/sharing'
 import { useAuth } from './useAuth'
@@ -52,13 +53,17 @@ export function useSharing(collection: SharedCollection, shared: Shareable | nul
       })
       notifyPush(collection, id, email, 'shared')
     },
-    sendInviteEmail: async (email: string) => {
-      const { sendInviteEmail } = await import('../services/mailService')
-      return sendInviteEmail(collection, id, email, i18n.language)
-    },
+    /** Undefined while emails are off, which hides the button in the dialog. */
+    sendInviteEmail: EMAILS_ENABLED
+      ? async (email: string) => {
+          const { sendInviteEmail } = await import('../services/mailService')
+          return sendInviteEmail(collection, id, email, i18n.language)
+        }
+      : undefined,
     changeRole: async (email: string, role: MemberRole) => {
       await (await loadSharingService()).changeRole(collection, id, email, role)
       notifyPush(collection, id, email, 'role')
+      if (!EMAILS_ENABLED) return
       // The mail is a courtesy: the role is already saved, so a failure is not an error.
       void import('../services/mailService')
         .then(({ sendRoleChangeEmail }) =>

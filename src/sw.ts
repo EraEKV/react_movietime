@@ -119,7 +119,7 @@ self.addEventListener('push', (event) => {
     payload = { title: event.data?.text() }
   }
   event.waitUntil(
-    self.registration.showNotification(payload.title || 'Avleron', {
+    self.registration.showNotification(payload.title || 'Movietime', {
       body: payload.body,
       tag: payload.tag,
       icon: '/icons/icon-192.png',

@@ -34,8 +34,8 @@ export function pushMessage(
 ) {
   return {
     title: TITLE[locale][kind](
-      p.owner.slice(0, 80) || 'Avleron',
-      p.name.slice(0, 120) || 'Avleron',
+      p.owner.slice(0, 80) || 'Movietime',
+      p.name.slice(0, 120) || 'Movietime',
     ),
     body: ROLE[locale][p.role],
     url: p.path,
@@ -81,10 +81,10 @@ export function suggestionMessage(
 ) {
   return {
     title: SUGGESTION_TITLE[locale][kind](
-      p.from.slice(0, 80) || 'Avleron',
-      p.film.slice(0, 120) || 'Avleron',
+      p.from.slice(0, 80) || 'Movietime',
+      p.film.slice(0, 120) || 'Movietime',
     ),
-    body: SUGGESTION_BODY[locale](p.plan.slice(0, 120) || 'Avleron', kind),
+    body: SUGGESTION_BODY[locale](p.plan.slice(0, 120) || 'Movietime', kind),
     url: p.path,
     tag: p.tag,
   }

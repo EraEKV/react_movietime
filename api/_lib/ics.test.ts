@@ -13,7 +13,7 @@ const event = {
 }
 
 describe('toIcs with a time zone', () => {
-  const ics = toIcs('Avleron', [event], now, 'Asia/Almaty')
+  const ics = toIcs('Movietime', [event], now, 'Asia/Almaty')
 
   it('writes wall-clock times in that zone', () => {
     expect(ics).toContain('DTSTART;TZID=Asia/Almaty:20261113T223000')
@@ -26,11 +26,11 @@ describe('toIcs with a time zone', () => {
     expect(ics.replace(/\r\n/g, '')).not.toContain('\n')
   })
   it('does not depend on the zone the code runs in', () => {
-    const other = toIcs('Avleron', [event], now, 'America/New_York')
+    const other = toIcs('Movietime', [event], now, 'America/New_York')
     expect(other).toContain('DTSTART;TZID=America/New_York:20261113T223000')
   })
   it('ignores a zone that is not one, and keeps the line out of the file', () => {
-    const bad = toIcs('Avleron', [event], now, 'Mars/Base\r\nX-EVIL:1')
+    const bad = toIcs('Movietime', [event], now, 'Mars/Base\r\nX-EVIL:1')
     expect(bad).not.toContain('X-EVIL')
     expect(bad).not.toContain('TZID')
     expect(bad).toContain('DTSTART:')
@@ -39,18 +39,18 @@ describe('toIcs with a time zone', () => {
 
 describe('toIcs without a time zone', () => {
   it('names the brand colour for the calendar apps that read it', () => {
-    const ics = toIcs('Avleron', [event], now)
+    const ics = toIcs('Movietime', [event], now)
     expect(ics).toContain('X-APPLE-CALENDAR-COLOR:#01B4E4')
     expect(ics).toContain('COLOR:deepskyblue')
   })
   it('writes UTC moments', () => {
-    const ics = toIcs('Avleron', [event], now)
+    const ics = toIcs('Movietime', [event], now)
     expect(ics).toMatch(/DTSTART:\d{8}T\d{6}Z/)
     expect(ics).toMatch(/DTEND:\d{8}T\d{6}Z/)
     expect(ics).not.toContain('TZID')
   })
   it('folds long lines at 75 octets', () => {
-    const ics = toIcs('Avleron', [{ ...event, summary: 'Ж'.repeat(80) }], now)
+    const ics = toIcs('Movietime', [{ ...event, summary: 'Ж'.repeat(80) }], now)
     expect(ics.split('\r\n').every((line) => new TextEncoder().encode(line).length <= 75)).toBe(
       true,
     )

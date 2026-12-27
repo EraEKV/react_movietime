@@ -2,7 +2,7 @@
 
 ## Branches
 
-`main` is production: every push to it is built and deployed to https://avleron.com by Cloudflare Workers (`wrangler.jsonc`). Branches get no deployment.
+`main` is production: every push to it is built and deployed to https://react-movietime.kokenaoerasyl.workers.dev by Cloudflare Workers (`wrangler.jsonc`). Branches get no deployment.
 
 | Change                                                | Where                         |
 | ----------------------------------------------------- | ----------------------------- |
