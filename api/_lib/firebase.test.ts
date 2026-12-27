@@ -1,13 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { readJson, verifyToken, type MailEnv } from './firebase'
+import { readEnv, readJson, readMailEnv, verifyToken, type FirebaseEnv } from './firebase'
 
-const env: MailEnv = { apiKey: 'k', projectId: 'p', resendKey: 'r', from: 'f' } as MailEnv
+const env: FirebaseEnv = { apiKey: 'k', projectId: 'p' }
 
 afterEach(() => vi.unstubAllGlobals())
 
 describe('readJson', () => {
   const post = (body: string, headers: Record<string, string> = {}) =>
-    new Request('https://avleron.com/api/x', { method: 'POST', body, headers })
+    new Request('https://react-movietime.kokenaoerasyl.workers.dev/api/x', {
+      method: 'POST',
+      body,
+      headers,
+    })
 
   it('parses a small JSON body', async () => {
     expect(await readJson(post('{"a":1}'))).toEqual({ a: 1 })
@@ -49,5 +53,18 @@ describe('verifyToken', () => {
       uid: 'u1',
       email: 'a@x.io',
     })
+  })
+})
+
+describe('readEnv', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
+  it('does not need the mail settings, so push works while emails are off', () => {
+    vi.stubEnv('VITE_FIREBASE_API_KEY', 'k')
+    vi.stubEnv('VITE_FIREBASE_PROJECT_ID', 'p')
+    vi.stubEnv('RESEND_API_KEY', 'r')
+    vi.stubEnv('RESEND_FROM', '')
+    expect(readEnv()).toEqual({ apiKey: 'k', projectId: 'p' })
+    expect(readMailEnv()).toBeNull()
   })
 })

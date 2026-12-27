@@ -6,6 +6,7 @@ import {
   readDoc,
   readEnv,
   readJson,
+  readMailEnv,
   verifyToken,
 } from './_lib/firebase.js'
 import { isLocale } from './_lib/layout.js'
@@ -18,7 +19,8 @@ import { welcomeEmail } from './_lib/templates.js'
 // precondition on the document version, so two tabs can't both send it.
 export async function POST(request: Request): Promise<Response> {
   const env = readEnv()
-  if (!env) return json({ error: 'not-configured' }, 503)
+  const mail = readMailEnv()
+  if (!env || !mail) return json({ error: 'not-configured' }, 503)
 
   const idToken = bearer(request)
   if (!idToken) return json({ error: 'unauthenticated' }, 401)
@@ -40,8 +42,8 @@ export async function POST(request: Request): Promise<Response> {
     name,
     url: `${siteOrigin(request)}/`,
   })
-  const { error } = await new Resend(env.resendKey).emails.send({
-    from: env.from,
+  const { error } = await new Resend(mail.resendKey).emails.send({
+    from: mail.from,
     to: [caller.email],
     ...message,
   })
