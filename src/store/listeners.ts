@@ -3,6 +3,7 @@ import { loadAuthService } from '../services/loadAuthService'
 import { setLanguage } from '../shared/i18n'
 import { savePreferences } from '../storage/preferencesStorage'
 import { authChanged, avatarSynced, completeGoogleRedirect } from './authSlice'
+import { EMAILS_ENABLED } from '../utils/emailsEnabled'
 import { redirectPending } from '../utils/signInMode'
 import { startAppListening } from './listenerMiddleware'
 import {
@@ -124,6 +125,7 @@ export function registerPreferenceListeners(getState: () => RootState) {
     predicate: (_action, current, previous) => {
       const user = current.auth.user
       return (
+        EMAILS_ENABLED &&
         current.auth.status !== 'loading' &&
         user?.emailVerified === true &&
         (previous.auth.user?.uid !== user.uid || previous.auth.user.emailVerified === false)

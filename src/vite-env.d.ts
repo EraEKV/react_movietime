@@ -8,6 +8,8 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_MEASUREMENT_ID?: string
   /** Public VAPID key for Web Push (the private one stays on the server). */
   readonly VITE_VAPID_PUBLIC_KEY?: string
+  /** 'true' turns on the Resend emails (needs a verified domain of our own). */
+  readonly VITE_EMAILS_ENABLED?: string
   /** 'true' connects the dev server to the local Firebase emulators. */
   readonly VITE_USE_EMULATORS?: string
 }
