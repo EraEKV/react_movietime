@@ -18,24 +18,26 @@ describe('redirect diagnostics', () => {
   it('puts the facts on one line, keeping only hosts of the referrer', () => {
     expect(
       describeRedirect({
-        host: 'avleron.com',
-        authDomain: 'avleron.com',
+        host: 'react-movietime.kokenaoerasyl.workers.dev',
+        authDomain: 'react-movietime.kokenaoerasyl.workers.dev',
         standalone: false,
         referrer: 'https://accounts.google.com/o/oauth2/v2/auth?client_id=secret',
         userAgent: IPHONE,
       }),
-    ).toBe('avleron.com · auth avleron.com · browser · from accounts.google.com · iOS')
+    ).toBe(
+      'react-movietime.kokenaoerasyl.workers.dev · auth react-movietime.kokenaoerasyl.workers.dev · browser · from accounts.google.com · iOS',
+    )
   })
 
   it('copes with a missing referrer and auth domain', () => {
     expect(
       describeRedirect({
-        host: 'avleron.com',
+        host: 'react-movietime.kokenaoerasyl.workers.dev',
         authDomain: undefined,
         standalone: true,
         referrer: '',
         userAgent: ANDROID,
       }),
-    ).toBe('avleron.com · auth - · app · from - · Android')
+    ).toBe('react-movietime.kokenaoerasyl.workers.dev · auth - · app · from - · Android')
   })
 })

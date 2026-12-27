@@ -3,11 +3,11 @@
 // *.firebaseapp.com and the result never arrives. The Worker proxies /__/auth/* from the app's
 // own domain (worker/index.ts), so on the production domain that domain is the right value.
 //
-// The build variable stays the answer everywhere else (localhost, previews, workers.dev):
+// The build variable stays the answer everywhere else (localhost, previews):
 // the proxy works there too, but only the production domain has its redirect URI registered
 // with Google.
 
-const OWN_DOMAINS: ReadonlySet<string> = new Set(['avleron.com'])
+const OWN_DOMAINS: ReadonlySet<string> = new Set(['react-movietime.kokenaoerasyl.workers.dev'])
 
 /** `authDomain` for the page at `where`: its own host on a proxied domain, else the configured one. */
 export function resolveAuthDomain(

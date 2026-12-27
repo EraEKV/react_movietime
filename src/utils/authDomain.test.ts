@@ -5,19 +5,25 @@ const CONFIGURED = 'movietime-c83d7.firebaseapp.com'
 
 describe('resolveAuthDomain', () => {
   it('uses the page host on the production domain, whatever the build says', () => {
-    expect(resolveAuthDomain(CONFIGURED, { hostname: 'avleron.com', host: 'avleron.com' })).toBe(
-      'avleron.com',
-    )
-    expect(resolveAuthDomain(undefined, { hostname: 'avleron.com', host: 'avleron.com' })).toBe(
-      'avleron.com',
-    )
+    expect(
+      resolveAuthDomain(CONFIGURED, {
+        hostname: 'react-movietime.kokenaoerasyl.workers.dev',
+        host: 'react-movietime.kokenaoerasyl.workers.dev',
+      }),
+    ).toBe('react-movietime.kokenaoerasyl.workers.dev')
+    expect(
+      resolveAuthDomain(undefined, {
+        hostname: 'react-movietime.kokenaoerasyl.workers.dev',
+        host: 'react-movietime.kokenaoerasyl.workers.dev',
+      }),
+    ).toBe('react-movietime.kokenaoerasyl.workers.dev')
   })
 
-  it('keeps the configured domain on localhost, previews and workers.dev', () => {
+  it('keeps the configured domain on localhost and other hosts', () => {
     for (const host of [
       'localhost:5173',
-      'react-movietime.kokenaoerasyl.workers.dev',
-      'www.avleron.com',
+      'preview-react-movietime.kokenaoerasyl.workers.dev',
+      'www.example.com',
     ]) {
       expect(resolveAuthDomain(CONFIGURED, { hostname: host.split(':')[0] ?? host, host })).toBe(
         CONFIGURED,
