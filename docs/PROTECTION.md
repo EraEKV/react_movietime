@@ -1,6 +1,6 @@
 # Protection against bots and scrapers
 
-Avleron is a public site with a few paths that cost money or a quota every time they are called
+Movietime is a public site with a few paths that cost money or a quota every time they are called
 (the TMDB proxy, mail, push, the calendar feed). This document says what is attacked, which
 layers of defence there are, where each one lives (the repository or the Cloudflare dashboard)
 and what is left open on purpose.
@@ -79,7 +79,7 @@ a time that depends on how fast the data changes (genres 7 days, one title, pers
 6 hours, charts and catalogue pages 1 hour, search 10 minutes). The browser gets its own,
 shorter lifetime, and the response carries `X-Cache: HIT` or `MISS`. A thousand requests for the
 same page cost one call to TMDB. The Cache API stores nothing on `*.workers.dev`, only on a
-custom domain, which is another reason to serve the site from `avleron.com`.
+custom domain. The site has none now, so every proxied call reaches TMDB.
 
 ### 5. Authenticated endpoints
 
@@ -108,9 +108,9 @@ and not protection.
 
 ### 8. Cloudflare rules (dashboard)
 
-These are set under **Security → Security rules** (custom rules and rate limiting) of the
-`avleron.com` zone. They are not stored in the repository, so the list below is the intended
-configuration.
+**Not active now.** Security rules belong to a zone (a domain of our own), and the site is served
+from `*.workers.dev`, which has no zone. The list below is the configuration to restore under
+**Security → Security rules** if the site gets a custom domain again.
 
 | Rule                               | Expression idea                                                                                                 | Action            |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------- |
@@ -130,8 +130,6 @@ Rules of thumb:
   worker cannot pass a challenge, its install fails, and the device stays on the old version.
 - **Do not challenge crawlers you want** (search engines, link previews). Use `cf.client.bot`
   to exclude verified bots; on the free plan the Bot Management fields are not available.
-- Redirect `www.avleron.com` to `avleron.com`: the OAuth redirect URI is registered for the
-  apex domain only.
 
 ## What can still be scraped
 
@@ -145,7 +143,7 @@ Rules of thumb:
 
 ## Watching it
 
-- **Security → Events** in Cloudflare shows what each rule caught; sort by path and by country
+- **Security → Events** (only with a custom domain) in Cloudflare shows what each rule caught; sort by path and by country
   or network before writing a new rule.
 - **Workers & Pages → the Worker → Metrics** shows invocations; a jump there means somebody is
   calling `/api/*` or `/__/*`.

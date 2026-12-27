@@ -236,6 +236,8 @@ next" on Home and the dashboard cover that need.
 
 **Email.** Invitations, role-change notices and a one-time welcome email are sent through Resend
 from Worker endpoints (`api/send-*.ts`), after the endpoint checks the caller's Firebase token.
+They are **switched off** (`VITE_EMAILS_ENABLED`): Resend needs a verified domain of our own, and
+the site now lives on `*.workers.dev`. Invite links, push and the bell do not depend on them.
 
 **Protection against bots and scrapers.** See [PROTECTION.md](PROTECTION.md).
 
@@ -339,7 +341,7 @@ Small fixes between phases go straight to `main`.
 
 | Requirement                              | How                                                                                                  |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Public HTTPS deployment                  | Cloudflare Workers: https://avleron.com                                                              |
+| Public HTTPS deployment                  | Cloudflare Workers: https://react-movietime.kokenaoerasyl.workers.dev                                |
 | Everything works on the deployed version | Firebase is a hosted backend; our domain in Auth authorized domains, `/__/*` proxied                 |
 | Nested routes, shared layout             | `Layout` → `Outlet`; `/lists/*`, `/planner/*`, `/profile/*`, `/library/*`                            |
 | Dynamic routes                           | `/movies/:id`, `/series/:id`, `/person/:id`, `/collection/:id`, `/lists/:listId`, `/planner/:planId` |
@@ -433,7 +435,7 @@ dashboard from 3.8.
 
 ## 7. Defense preparation
 
-Production: https://avleron.com. Two accounts help: A (owner) and B (friend), both
+Production: https://react-movietime.kokenaoerasyl.workers.dev. Two accounts help: A (owner) and B (friend), both
 with verified emails, in two browser profiles or one normal and one private window.
 
 ### 7.1 Demo script (about 7 minutes)
