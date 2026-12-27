@@ -12,7 +12,9 @@ import {
 import { endpoints, withLanguage } from '../shared/api/tmdb'
 
 const parse = (path: string, language = 'en-US') => {
-  const url = new URL(`https://avleron.com/api/tmdb${withLanguage(path, language)}`)
+  const url = new URL(
+    `https://react-movietime.kokenaoerasyl.workers.dev/api/tmdb${withLanguage(path, language)}`,
+  )
   return parseTmdbRequest(url.pathname, url.search)
 }
 

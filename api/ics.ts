@@ -79,7 +79,7 @@ export async function GET(request: Request): Promise<Response> {
   return new Response(body, {
     headers: {
       'content-type': 'text/calendar; charset=utf-8',
-      'content-disposition': 'inline; filename="avleron.ics"',
+      'content-disposition': 'inline; filename="movietime.ics"',
       // A private, secret-addressed file: nobody in between may keep a copy.
       'cache-control': 'private, no-store',
     },

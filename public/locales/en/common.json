@@ -20,9 +20,9 @@
   },
   "layout": {
     "skip": "Skip to content",
-    "about": "About Avleron",
+    "about": "About Movietime",
     "footer": "Movie and series data from <tmdb>TMDB</tmdb>. This product uses the TMDB API but is not endorsed or certified by TMDB.",
-    "homeLink": "Avleron, home"
+    "homeLink": "Movietime, home"
   },
   "header": {
     "search": "Search",
@@ -104,7 +104,7 @@
     "playTrailer": "Play trailer: {{name}}",
     "people": "{{people}}: {{names}}",
     "done": " (done)",
-    "pageTitle": "{{title}} · Avleron"
+    "pageTitle": "{{title}} · Movietime"
   },
   "title": {
     "genres": "Genres",
@@ -213,7 +213,7 @@
     "recentLogin": "Sign in again to continue.",
     "permissionDenied": "You don’t have access to this.",
     "unavailable": "The server can’t be reached. Check your connection and try again.",
-    "googleIncomplete": "Google sign-in didn’t finish. In the installed app, open Avleron in your browser and try again."
+    "googleIncomplete": "Google sign-in didn’t finish. In the installed app, open Movietime in your browser and try again."
   },
   "validation": {
     "emailRequired": "Enter your email.",
@@ -237,10 +237,10 @@
     "text": "The page you’re looking for was moved, deleted, or never existed. Check the link, or head back to something you know.",
     "home": "Go home",
     "library": "Go to library",
-    "pageTitle": "{{title}} · Avleron"
+    "pageTitle": "{{title}} · Movietime"
   },
   "offline": {
-    "pageTitle": "Offline · Avleron",
+    "pageTitle": "Offline · Movietime",
     "title": "The projector’s off for a moment",
     "text": "You’re offline. Your library and planned sessions saved on this device still work — anything you change will sync when you reconnect.",
     "retry": "Retry"
@@ -252,13 +252,13 @@
   "pwa": {
     "status": "Offline",
     "statusLabel": "You’re offline. Saved content is still available.",
-    "updateReady": "A new version of Avleron is ready.",
+    "updateReady": "A new version of Movietime is ready.",
     "reload": "Reload",
     "offlineReady": "Ready to work offline."
   },
   "loadError": {
     "title": "The app was updated",
-    "text": "This page belongs to an older version of Avleron and could not be loaded. Reload to get the latest one.",
+    "text": "This page belongs to an older version of Movietime and could not be loaded. Reload to get the latest one.",
     "reload": "Reload"
   }
 }
