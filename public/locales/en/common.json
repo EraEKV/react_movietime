@@ -144,7 +144,7 @@
     "10": "Masterpiece",
     "legend": "Your score",
     "option": "{{score}}, {{label}}",
-    "none": "Swipe or tap the stars",
+    "none": "Rate it",
     "clear": "Clear"
   },
   "role": {

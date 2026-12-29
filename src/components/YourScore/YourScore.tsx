@@ -4,6 +4,7 @@ import { useLibrary, useLibraryEntry } from '../../hooks/useLibrary'
 import { useTimedState } from '../../shared/hooks/useTimedState'
 import type { LibraryMedia } from '../../types/library'
 import { mediaKey } from '../../utils/media'
+import Icon from '../../shared/ui/Icon/Icon'
 import Toast from '../../shared/ui/Toast/Toast'
 import ScorePicker from '../ScorePicker/ScorePicker'
 import styles from './YourScore.module.css'
@@ -46,10 +47,10 @@ export default function YourScore({ media }: { media: LibraryMedia }) {
 
   return (
     <div className={styles.score}>
-      <p className={styles.legend}>{t('common:score.legend')}</p>
       <ScorePicker value={entry?.score ?? null} onChange={handleChange} />
       {entry?.score ? (
         <Link className={styles.note} to={`/library/${key}/edit`}>
+          <Icon name="edit" size={16} />
           {t(entry.notes ? 'rate.editNote' : 'rate.addNote')}
         </Link>
       ) : null}

@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { scoreWord, type Score } from '../../utils/library'
-import { cx } from '../../shared/lib/cx'
+import IconButton from '../../shared/ui/IconButton/IconButton'
 import styles from './ScorePicker.module.css'
 
 interface ScorePickerProps {
@@ -9,9 +9,13 @@ interface ScorePickerProps {
   onChange: (value: number | null) => void
 }
 
-const STARS = [1, 2, 3, 4, 5]
 const MAX = 10
-const STAR = 'M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4-5.8-3-5.8 3 1.1-6.4L2.6 9.4l6.5-.9z'
+/** The icon set's 24px star, five in a row with a 30px step: one point of the score is 15px. */
+const STAR =
+  'M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z'
+const stars = [3, 33, 63, 93, 123].map((x) => (
+  <path key={x} d={STAR} transform={`translate(${x} 0)`} />
+))
 /** Arrow keys step through the scores; the one the user stops at is saved. */
 const KEY_PAUSE_MS = 600
 /** The new score stays on screen while the library saves it. */
@@ -24,6 +28,7 @@ const SETTLE_MS = 1000
  */
 export default function ScorePicker({ value, onChange }: ScorePickerProps) {
   const { t } = useTranslation()
+  const gradientId = useId()
   const [preview, setPreview] = useState<number | null>(null)
   // The score picked a moment ago, until `value` catches up.
   const [picked, setPicked] = useState<number | null>(null)
@@ -103,49 +108,54 @@ export default function ScorePicker({ value, onChange }: ScorePickerProps) {
         // The finger turned out to be scrolling the page.
         onPointerCancel={endPointer}
       >
-        {STARS.map((star) => {
-          const fill = Math.min(2, Math.max(0, shown - (star - 1) * 2))
-          return (
-            <span
-              // A new key replays the animation of the stars a new score has filled.
-              key={`${star}-${picked !== null && fill > 0 ? picked : ''}`}
-              className={cx(styles.star, picked !== null && fill > 0 && styles.pop)}
-              style={{ animationDelay: `${(star - 1) * 40}ms` }}
-              aria-hidden="true"
-            >
-              <svg viewBox="0 0 24 24" className={styles.empty}>
-                <path d={STAR} />
-              </svg>
-              <span className={styles.fill} style={{ width: `${fill * 50}%` }}>
-                <svg viewBox="0 0 24 24">
-                  <path d={STAR} />
-                </svg>
-              </span>
-            </span>
-          )
-        })}
+        <svg viewBox="0 0 150 24" className={styles.empty} aria-hidden="true">
+          {stars}
+        </svg>
+        {/* One brand gradient across the whole row, uncovered up to the score. */}
+        <svg
+          viewBox="0 0 150 24"
+          className={styles.filled}
+          style={{ clipPath: `inset(0 ${100 - shown * 10}% 0 0)` }}
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1="0" x2="150">
+              <stop offset="0" className={styles.from} />
+              <stop offset="1" className={styles.to} />
+            </linearGradient>
+            <mask id={`${gradientId}-stars`} className={styles.mask}>
+              {stars}
+            </mask>
+          </defs>
+          <rect
+            width="150"
+            height="24"
+            fill={`url(#${gradientId})`}
+            mask={`url(#${gradientId}-stars)`}
+          />
+        </svg>
       </div>
-      <p className={styles.caption}>
+      <div className={styles.caption}>
         {shown ? (
           <>
-            <strong>{shown}/10</strong> {scoreWord(shown as Score)}
+            <strong className={styles.number}>{shown}</strong>
+            <span>{scoreWord(shown as Score)}</span>
           </>
         ) : (
-          t('score.none')
+          <span className={styles.quiet}>{t('score.none')}</span>
         )}
-        {value !== null && (
-          <button
-            type="button"
-            className={styles.clear}
-            onClick={() => {
-              setPicked(null)
-              onChange(null)
-            }}
-          >
-            {t('score.clear')}
-          </button>
-        )}
-      </p>
+      </div>
+      {value !== null && (
+        <IconButton
+          icon="x"
+          label={t('score.clear')}
+          className={styles.clear}
+          onClick={() => {
+            setPicked(null)
+            onChange(null)
+          }}
+        />
+      )}
     </div>
   )
 }

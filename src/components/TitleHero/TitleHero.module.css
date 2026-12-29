@@ -15,8 +15,6 @@
   padding-top: var(--cover-top);
   background: var(--surface-sunken);
   color: var(--text-on-backdrop);
-  /* Always on the dark scrim, so the bright star in both themes. */
-  --star: #f2c14e;
 }
 
 .backdrop {

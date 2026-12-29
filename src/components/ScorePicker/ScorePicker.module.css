@@ -1,15 +1,15 @@
 /* Text inherits its colour: the picker sits both on the page and on the dark hero. */
 .picker {
-  --star-size: 40px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-4);
+  gap: 0 var(--space-3);
 }
 
 .stars {
+  position: relative;
+  height: var(--touch-min);
   display: flex;
-  min-height: var(--touch-min);
   align-items: center;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -19,86 +19,89 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.star {
-  position: relative;
-  width: var(--star-size);
-  height: var(--star-size);
-}
-
-.star svg {
-  display: block;
-  width: var(--star-size);
-  height: var(--star-size);
-  padding: 2px;
+.stars svg {
+  width: 200px;
+  height: 32px;
+  overflow: visible;
   pointer-events: none;
 }
 
+/* The outline of the icon set: 1.75 stroke, no fill. */
 .empty {
-  fill: currentColor;
-  opacity: 0.22;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  opacity: 0.45;
+  transition: opacity var(--dur-fast) var(--ease-out);
 }
 
-.fill {
+.stars:hover .empty {
+  opacity: 0.75;
+}
+
+.filled {
   position: absolute;
-  inset: 0 auto 0 0;
-  overflow: hidden;
-  color: var(--star);
+  left: 0;
+  transition: clip-path var(--dur-base) var(--ease-out);
 }
 
-.fill svg {
-  fill: currentColor;
+/* With the stroke, so the filled star covers its outline. */
+.mask {
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
 }
 
-.pop {
-  animation: pop var(--dur-slow) var(--ease-out) backwards;
+.from {
+  stop-color: var(--brand-teal);
 }
 
+.to {
+  stop-color: var(--brand-lime);
+}
+
+/* Room for the longest word, so nothing moves while the pointer runs over the stars. */
 .caption {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 24px;
-  margin: 0;
-  font-size: 14px;
-  line-height: 20px;
+  min-width: 10em;
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.number {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.clear {
-  min-height: 32px;
-  padding: 0 var(--space-2);
-  border: 0;
-  background: none;
-  color: inherit;
-  font-size: 13px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.quiet {
   opacity: 0.75;
-  cursor: pointer;
 }
 
-.clear:hover {
+.picker .clear {
+  color: inherit;
+  opacity: 0.7;
+}
+
+.picker .clear:hover {
+  background: rgba(127, 127, 127, 0.2);
   opacity: 1;
 }
 
-@media (pointer: coarse) {
-  .picker {
-    --star-size: 44px;
+/* Phones: the row of stars is what the thumb swipes, so it gets the width. */
+@media (max-width: 480px) {
+  .stars {
+    height: 52px;
   }
 
-  .clear {
-    min-height: var(--touch-min);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pop {
-    animation: none;
-  }
-}
-
-@keyframes pop {
-  40% {
-    transform: scale(1.25);
+  .stars svg {
+    width: 260px;
+    height: 42px;
   }
 }

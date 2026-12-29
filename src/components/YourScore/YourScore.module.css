@@ -1,18 +1,32 @@
+/* One quiet block for the stars and what belongs to them. The grey tint works on the dark
+   hero and on the page in both themes. */
 .score {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.legend {
-  margin: 0;
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 600;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  gap: 0 var(--space-4);
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  border-radius: var(--radius-lg);
+  background: rgba(127, 127, 127, 0.14);
 }
 
 .note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
   color: inherit;
-  font-size: 13px;
-  line-height: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.note:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

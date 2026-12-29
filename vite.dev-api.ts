@@ -45,8 +45,15 @@ export default function devApi(mode: string): Plugin {
     configureServer(server) {
       // The functions read process.env like on Vercel; the server-only keys (no VITE_
       // prefix) come from .env.local, and anything already exported in the shell wins.
+      // Editing .env.local restarts Vite in the same process, so the keys set here last time
+      // are cleared first: otherwise the old value would stay until the server is stopped.
+      const ownKeys = ((globalThis as { devApiKeys?: Set<string> }).devApiKeys ??= new Set())
+      for (const key of ownKeys) delete process.env[key]
+      ownKeys.clear()
       for (const [key, value] of Object.entries(loadEnv(mode, process.cwd(), ''))) {
-        process.env[key] ??= value
+        if (process.env[key] !== undefined) continue
+        process.env[key] = value
+        ownKeys.add(key)
       }
 
       server.middlewares.use(async (req, res, next) => {
