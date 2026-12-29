@@ -54,6 +54,7 @@ export default function AboutPage() {
           />
         </p>
       </Card>
+      <p className={styles.muted}>{t('about.analytics')}</p>
     </div>
   )
 }
