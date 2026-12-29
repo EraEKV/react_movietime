@@ -36,6 +36,8 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const ProfileLayout = lazy(() => import('./components/Layout/ProfileLayout'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
+const TvPage = lazy(() => import('./pages/TvPage'))
+const TvLinkPage = lazy(() => import('./pages/TvLinkPage'))
 const OfflinePage = lazy(() => import('./pages/OfflinePage'))
 
 export default function App() {
@@ -61,6 +63,16 @@ export default function App() {
             <Route path="verify-email" element={<VerifyEmailPage />} />
           </Route>
         </Route>
+
+        {/* The TV's own screen: no header, no account (see pages/TvPage.tsx). */}
+        <Route
+          path="tv"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <TvPage />
+            </Suspense>
+          }
+        />
 
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
@@ -108,6 +120,7 @@ export default function App() {
               <Route index element={<PlannerPage />} />
               <Route path="new" element={<CreatePlanPage />} />
             </Route>
+            <Route path="tv/link" element={<TvLinkPage />} />
             <Route path="profile" element={<ProfileLayout />}>
               <Route index element={<ProfilePage />} />
               <Route path="settings" element={<SettingsPage />} />
