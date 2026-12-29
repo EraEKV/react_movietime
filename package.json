@@ -28,6 +28,7 @@
     "@reduxjs/toolkit": "^2.14.0",
     "firebase": "^13.2.0",
     "i18next": "^26.7.2",
+    "qrcode.react": "^4.2.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-i18next": "^17.1.13",

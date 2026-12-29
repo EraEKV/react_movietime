@@ -1,0 +1,56 @@
+import { act, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type { LinkedTv } from '../types/tv'
+import TvPage from './TvPage'
+
+type Listener = (tv: LinkedTv | null) => void
+const { watchTv } = vi.hoisted(() => ({
+  watchTv: vi.fn<(code: string, onData: (tv: LinkedTv | null) => void) => () => void>(
+    () => () => {},
+  ),
+}))
+vi.mock('../services/tvService', () => ({ watchTv }))
+
+/** What the server says about the code the TV shows now. */
+const server = (now: LinkedTv['now'] | 'unlinked') => {
+  const [code, onData] = watchTv.mock.lastCall as [string, Listener]
+  act(() => onData(now === 'unlinked' ? null : { code, now }))
+}
+const film = { mediaKey: 'movie_603', title: 'The Matrix', kpId: 301 } as const
+const shownCode = () => screen.getByText(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/).textContent
+
+async function open() {
+  render(<TvPage />)
+  await vi.waitFor(() => expect(watchTv).toHaveBeenCalled())
+}
+
+beforeEach(() => localStorage.clear())
+afterEach(() => watchTv.mockClear())
+
+it('shows a code, then waits, then opens what the phone sends', async () => {
+  await open()
+  server('unlinked')
+  expect(shownCode()?.replace('-', '')).toBe(watchTv.mock.lastCall?.[0])
+
+  server(null)
+  expect(screen.getByRole('heading', { name: 'The TV is ready' })).toBeInTheDocument()
+
+  server({ ...film, sentAt: Date.now() })
+  expect(screen.getByTitle('The Matrix')).toHaveAttribute('src', 'https://iframe.cloud/iframe/301')
+})
+
+it('does not start what was sent yesterday', async () => {
+  await open()
+  server({ ...film, sentAt: Date.now() - 24 * 60 * 60 * 1000 })
+  expect(screen.queryByTitle('The Matrix')).not.toBeInTheDocument()
+})
+
+it('takes a new code once it is unlinked', async () => {
+  await open()
+  server('unlinked')
+  const first = shownCode()
+  server(null)
+  server('unlinked')
+  expect(shownCode()).not.toBe(first)
+  await vi.waitFor(() => expect(watchTv).toHaveBeenCalledTimes(2))
+})

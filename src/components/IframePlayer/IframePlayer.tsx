@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef } from 'react'
+import { cx } from '../../shared/lib/cx'
 import styles from './IframePlayer.module.css'
 
 interface IframePlayerProps {
@@ -6,6 +7,8 @@ interface IframePlayerProps {
   title?: string
   /** Called every second once the player was started, with the seconds it has been on screen. */
   onPlaying?: (seconds: number) => void
+  /** The TV page: fills its container and takes the remote's focus once loaded. */
+  fullPage?: boolean
 }
 
 const TICK_MS = 1000
@@ -32,7 +35,12 @@ const SANDBOX = [
  * iframe moves the page's focus to it. So focus on the iframe means "started". Pausing and
  * seeking can't be seen: the time is how long the player was on screen, not a position.
  */
-export default function IframePlayer({ kpId, title = 'Player', onPlaying }: IframePlayerProps) {
+export default function IframePlayer({
+  kpId,
+  title = 'Player',
+  onPlaying,
+  fullPage = false,
+}: IframePlayerProps) {
   const frame = useRef<HTMLIFrameElement>(null)
   const report = useEffectEvent((seconds: number) => onPlaying?.(seconds))
 
@@ -47,7 +55,7 @@ export default function IframePlayer({ kpId, title = 'Player', onPlaying }: Ifra
   }, [])
 
   return (
-    <div className={styles.wrapper}>
+    <div className={cx(styles.wrapper, fullPage && styles.fullPage)}>
       <iframe
         ref={frame}
         src={`https://iframe.cloud/iframe/${kpId}`}
@@ -57,7 +65,8 @@ export default function IframePlayer({ kpId, title = 'Player', onPlaying }: Ifra
         allowFullScreen
         allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
         referrerPolicy="no-referrer"
-        loading="lazy"
+        loading={fullPage ? 'eager' : 'lazy'}
+        onLoad={fullPage ? () => frame.current?.focus() : undefined}
       />
     </div>
   )
