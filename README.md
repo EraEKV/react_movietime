@@ -241,7 +241,7 @@ project, which is handy for trying security rules without touching production da
 | `VITE_FIREBASE_STORAGE_BUCKET`                                |   yes    |                                                            |
 | `VITE_FIREBASE_MESSAGING_SENDER_ID`                           |   yes    |                                                            |
 | `VITE_FIREBASE_APP_ID`                                        |   yes    |                                                            |
-| `VITE_FIREBASE_MEASUREMENT_ID`                                |    no    | Only for Google Analytics, not used by the app             |
+| `VITE_FIREBASE_MEASUREMENT_ID`                                |    no    | Google Analytics, only on the production site              |
 | `VITE_USE_EMULATORS`                                          |    no    | `true` connects to the local emulators (dev)               |
 | `VITE_EMAILS_ENABLED`, `RESEND_API_KEY`, `RESEND_FROM`        |    no    | Emails; off, they need a domain of your own                |
 | `VITE_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` |    no    | Web Push keys (the private key is a secret)                |

@@ -53,6 +53,7 @@ import {
   unitsLabel,
 } from '../utils/schedule'
 import { addActivity } from './activityService'
+import { track } from './analytics'
 import { db } from './firestore'
 
 // plans/{planId} and plans/{planId}/sessions/{sessionId} (docs/DATA_MODEL.md).
@@ -586,6 +587,7 @@ export async function createPlan(
   for (const s of sessions) writes.push((b) => b.set(doc(sessionsCol(ref.id)), sessionDoc(s)))
 
   await commitInChunks(writes)
+  track('create_plan', { kind: draft.kind })
   return ref.id
 }
 

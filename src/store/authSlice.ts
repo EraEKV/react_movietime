@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import type { User } from 'firebase/auth'
 import type { AuthError, AuthStatus, AuthUser, UserAvatar } from '../types/auth'
+import { track } from '../services/analytics'
 import { loadAuthService } from '../services/loadAuthService'
 import { toAuthError } from '../utils/firebaseErrors'
 import { describeRedirect } from '../utils/redirectDiagnostics'
@@ -73,6 +74,7 @@ export const signUp = createAuthThunk(
     try {
       const authService = await loadAuthService()
       const user = await authService.signUpWithEmail(form.displayName, form.email, form.password)
+      track('sign_up', { method: 'email' })
       await syncProfile(user, getState())
       // updateProfile doesn't change the token, so the auth listener never sees the new
       // name; the fulfilled payload carries it into the store instead.

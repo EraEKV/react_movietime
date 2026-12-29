@@ -6,7 +6,7 @@ is enough: Authentication, Firestore and security rules don't need billing.
 ## 1. Create the project
 
 1. Open https://console.firebase.google.com → **Add project**.
-2. Name it (for example `movietime`). Google Analytics is optional; the app doesn't use it.
+2. Name it (for example `movietime`). Google Analytics is optional (see section 9).
 
 ## 2. Register the web app
 
@@ -21,7 +21,7 @@ is enough: Authentication, Firestore and security rules don't need billing.
    VITE_FIREBASE_STORAGE_BUCKET=
    VITE_FIREBASE_MESSAGING_SENDER_ID=
    VITE_FIREBASE_APP_ID=
-   VITE_FIREBASE_MEASUREMENT_ID=     # optional, only for Google Analytics (not used)
+   VITE_FIREBASE_MEASUREMENT_ID=     # optional, Google Analytics
    ```
 
 The web config is **not a secret**: it identifies the project and ends up in the client bundle
@@ -201,7 +201,19 @@ Notes: it works only on the deployed site (https) with the service worker regist
 `npm run dev`. On iPhone and iPad push needs the app added to the Home Screen (iOS 16.4+). A
 subscription that the browser reports as gone (404/410) is deleted on the next push.
 
-## 9. Checklist
+## 9. Google Analytics
+
+`src/services/analytics.ts` counts page views and a few actions (`watch`, `watch_on_tv`,
+`tv_linked`, `sign_up`, `create_plan`), only on the production address. The id is in
+`.env.production`. Addresses are cleaned first (`src/utils/analyticsPath.ts`): ours can carry an
+email, a TV code or the id of a shared list.
+
+**Required:** Google Analytics → Admin → Data streams → the web stream → Enhanced measurement →
+gear → Page views → Show advanced settings → turn off _Page changes based on browser history
+events_. Otherwise every page is counted twice, the second time with its full address. Turn off
+_Site search_ and _Form interactions_ there too.
+
+## 10. Checklist
 
 - [ ] Project created, web app registered
 - [ ] `.env.local` filled

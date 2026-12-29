@@ -9,10 +9,12 @@
 
 const OWN_DOMAINS: ReadonlySet<string> = new Set(['react-movietime.kokenaoerasyl.workers.dev'])
 
+export const isOwnDomain = (hostname: string) => OWN_DOMAINS.has(hostname)
+
 /** `authDomain` for the page at `where`: its own host on a proxied domain, else the configured one. */
 export function resolveAuthDomain(
   configured: string | undefined,
   where: Pick<Location, 'hostname' | 'host'> | undefined,
 ): string | undefined {
-  return where && OWN_DOMAINS.has(where.hostname) ? where.host : configured
+  return where && isOwnDomain(where.hostname) ? where.host : configured
 }
