@@ -1,6 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { Provider } from 'react-redux'
-import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useKinopoiskSearch } from '../../hooks/useKinopoiskSearch'
 import { guestLibraryLoaded, selectLibraryEntry } from '../../store/librarySlice'
@@ -40,9 +39,7 @@ async function openPlayer(saved?: LibraryStatus) {
   )
   render(
     <Provider store={store}>
-      <MemoryRouter>
-        <Page />
-      </MemoryRouter>
+      <Page />
     </Provider>,
   )
   fireEvent.click(screen.getByText('Watch'))

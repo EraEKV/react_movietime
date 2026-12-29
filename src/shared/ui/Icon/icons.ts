@@ -37,6 +37,7 @@ export const ICON_PATHS = {
   filter: 'M4 5h16M7 12h10M10 19h4',
   grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   rows: 'M4 5h16v5H4zM4 14h16v5H4z',
+  columns: 'M5 4h5v16H5zM14 4h5v16h-5z',
   undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
   download: 'M12 3v12M7 10l5 5 5-5M5 21h14',
   users:

@@ -134,7 +134,11 @@
     "votes_one": "{{count, number}} vote",
     "votes_other": "{{count, number}} votes",
     "noOverview": "No overview available.",
-    "close": "Close episode"
+    "close": "Close episode",
+    "layout": "How to show seasons",
+    "columns": "Columns",
+    "rows": "Rows",
+    "season": "Season"
   },
   "watch": {
     "title": "Where to watch",
@@ -173,8 +177,6 @@
   "rate": {
     "added": "Added to your library as Completed",
     "moved": "Moved to Completed",
-    "cleared": "Score removed",
-    "addNote": "Add a note",
-    "editNote": "Edit your note"
+    "cleared": "Score removed"
   }
 }

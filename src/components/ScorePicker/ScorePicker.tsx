@@ -10,11 +10,11 @@ interface ScorePickerProps {
 }
 
 const MAX = 10
-/** The icon set's 24px star, five in a row with a 30px step: one point of the score is 15px. */
+/** The icon set's 24px star, ten in a row with a 30px step. */
 const STAR =
   'M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z'
-const stars = [3, 33, 63, 93, 123].map((x) => (
-  <path key={x} d={STAR} transform={`translate(${x} 0)`} />
+const stars = Array.from({ length: MAX }, (_, i) => (
+  <path key={i} d={STAR} transform={`translate(${3 + i * 30} 0)`} />
 ))
 /** Arrow keys step through the scores; the one the user stops at is saved. */
 const KEY_PAUSE_MS = 600
@@ -22,9 +22,8 @@ const KEY_PAUSE_MS = 600
 const SETTLE_MS = 1000
 
 /**
- * Five stars in halves, so the stored score is still 1–10. The stars fill under the pointer;
- * a click, a tap or the end of a swipe sets the score. For the keyboard and screen readers it
- * is one slider.
+ * Ten stars, one per point. They fill under the pointer; a click, a tap or the end of a swipe
+ * sets the score. For the keyboard and screen readers it is one slider.
  */
 export default function ScorePicker({ value, onChange }: ScorePickerProps) {
   const { t } = useTranslation()
@@ -108,18 +107,18 @@ export default function ScorePicker({ value, onChange }: ScorePickerProps) {
         // The finger turned out to be scrolling the page.
         onPointerCancel={endPointer}
       >
-        <svg viewBox="0 0 150 24" className={styles.empty} aria-hidden="true">
+        <svg viewBox="0 0 300 24" className={styles.empty} aria-hidden="true">
           {stars}
         </svg>
         {/* One brand gradient across the whole row, uncovered up to the score. */}
         <svg
-          viewBox="0 0 150 24"
+          viewBox="0 0 300 24"
           className={styles.filled}
           style={{ clipPath: `inset(0 ${100 - shown * 10}% 0 0)` }}
           aria-hidden="true"
         >
           <defs>
-            <linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1="0" x2="150">
+            <linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1="0" x2="300">
               <stop offset="0" className={styles.from} />
               <stop offset="1" className={styles.to} />
             </linearGradient>
@@ -128,7 +127,7 @@ export default function ScorePicker({ value, onChange }: ScorePickerProps) {
             </mask>
           </defs>
           <rect
-            width="150"
+            width="300"
             height="24"
             fill={`url(#${gradientId})`}
             mask={`url(#${gradientId}-stars)`}

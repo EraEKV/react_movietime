@@ -19,7 +19,7 @@ afterEach(() => {
 })
 
 describe('ScorePicker', () => {
-  it('sets a half star with one click', () => {
+  it('sets the score with one click', () => {
     const stars = setup()
     fireEvent.pointerDown(stars, { clientX: 130, button: 0 })
     fireEvent.pointerUp(stars, { clientX: 130, button: 0 })
