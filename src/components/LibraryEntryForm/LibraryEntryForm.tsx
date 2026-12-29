@@ -64,7 +64,10 @@ export default function LibraryEntryForm({
         options={LIBRARY_STATUSES.map((s) => ({ ...s, icon: STATUS_ICON[s.value] }))}
       />
 
-      <ScorePicker value={score} onChange={setScore} />
+      <div>
+        <p className={styles.legend}>{t('common:score.legend')}</p>
+        <ScorePicker value={score} onChange={setScore} />
+      </div>
 
       {entry.mediaType === 'tv' && (
         <SeriesProgressFields

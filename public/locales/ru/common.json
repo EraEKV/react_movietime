@@ -112,15 +112,11 @@
   },
   "title": {
     "genres": "Жанры",
-    "votes_one": "{{count, number}} оценка на TMDB",
-    "votes_few": "{{count, number}} оценки на TMDB",
-    "votes_many": "{{count, number}} оценок на TMDB",
-    "votes_other": "{{count, number}} оценок на TMDB",
     "noVotes": "Пока нет оценок",
     "noOverview": "Описания пока нет.",
     "poster": "Постер: {{title}}",
     "withYear": "{{title}}, {{year}}",
-    "yourScore": "ваша оценка"
+    "ratings": "Оценки"
   },
   "rating": {
     "0": "Нет оценки",
@@ -154,8 +150,8 @@
     "10": "Шедевр",
     "legend": "Ваша оценка",
     "option": "{{score}}, {{label}}",
-    "hint": "{{value}} — {{word}}. Нажмите ещё раз, чтобы сбросить.",
-    "none": "Оценки пока нет."
+    "none": "Проведите по звёздам или нажмите",
+    "clear": "Сбросить"
   },
   "role": {
     "owner": "Владелец",

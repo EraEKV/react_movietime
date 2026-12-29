@@ -1,6 +1,18 @@
-.note {
-  margin-top: 2px;
-  color: var(--text-muted);
+.score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.legend {
+  margin: 0;
   font-size: 13px;
   line-height: 18px;
+  font-weight: 600;
+}
+
+.note {
+  color: inherit;
+  font-size: 13px;
+  line-height: 24px;
 }

@@ -108,13 +108,11 @@
   },
   "title": {
     "genres": "Жанрлар",
-    "votes_one": "TMDB-де {{count, number}} баға",
-    "votes_other": "TMDB-де {{count, number}} баға",
     "noVotes": "Әзірге баға жоқ",
     "noOverview": "Сипаттама әзірге жоқ.",
     "poster": "{{title}} постері",
     "withYear": "{{title}}, {{year}}",
-    "yourScore": "сіздің бағаңыз"
+    "ratings": "Бағалар"
   },
   "rating": {
     "0": "Бағаланбаған",
@@ -146,8 +144,8 @@
     "10": "Жауһар",
     "legend": "Сіздің бағаңыз",
     "option": "{{score}}, {{label}}",
-    "hint": "{{value}} — {{word}}. Тазалау үшін қайта басыңыз.",
-    "none": "Әзірге бағаланбаған."
+    "none": "Жұлдыздарды басыңыз не сырғытыңыз",
+    "clear": "Тазалау"
   },
   "role": {
     "owner": "Иесі",

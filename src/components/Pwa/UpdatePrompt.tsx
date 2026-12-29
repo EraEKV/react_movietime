@@ -1,7 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { useTranslation } from 'react-i18next'
+import { useTimedState } from '../../shared/hooks/useTimedState'
 import Toast from '../../shared/ui/Toast/Toast'
+
+const OFFLINE_MS = 5000
+/** Longer: it has a button. Missing it is fine, the next opening gets the new version. */
+const UPDATED_MS = 10_000
 
 /**
  * Registers the service worker and tells the user when a new version has arrived. The worker
@@ -28,15 +33,21 @@ export default function UpdatePrompt() {
     },
   })
 
-  const [updated, setUpdated] = useState(false)
+  useEffect(() => {
+    if (!offlineReady) return
+    const timerId = setTimeout(() => setOfflineReady(false), OFFLINE_MS)
+    return () => clearTimeout(timerId)
+  }, [offlineReady, setOfflineReady])
+
+  const [updated, showUpdated] = useTimedState<true>(UPDATED_MS)
   useEffect(() => {
     const workers = navigator.serviceWorker
     // On the first visit a worker takes over too, but that is not an update.
     if (!workers?.controller) return
-    const onChange = () => setUpdated(true)
+    const onChange = () => showUpdated(true)
     workers.addEventListener('controllerchange', onChange)
     return () => workers.removeEventListener('controllerchange', onChange)
-  }, [])
+  }, [showUpdated])
 
   if (updated) {
     return (

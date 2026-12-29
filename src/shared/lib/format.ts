@@ -18,6 +18,11 @@ export function formatNumber(value: number, locale = currentLocale()): string {
   return formatNumberWith(value, locale)
 }
 
+/** "2.1M" in English, "2,1 млн" in Russian. */
+export function formatCompact(value: number, locale = currentLocale()): string {
+  return formatNumberWith(value, locale, { notation: 'compact', maximumFractionDigits: 1 })
+}
+
 /** Parses a positive integer from a URL param, falling back when invalid. */
 export function parsePage(value: string | null, max: number): number {
   const page = Number.parseInt(value ?? '', 10)

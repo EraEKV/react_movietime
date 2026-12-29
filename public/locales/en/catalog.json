@@ -171,6 +171,10 @@
     "finished": "Finished watching? Mark the movie as watched."
   },
   "rate": {
-    "notInLibrary": "Scoring adds the title to your library as Completed."
+    "added": "Added to your library as Completed",
+    "moved": "Moved to Completed",
+    "cleared": "Score removed",
+    "addNote": "Add a note",
+    "editNote": "Edit your note"
   }
 }

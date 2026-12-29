@@ -1,37 +1,104 @@
-.group {
-  margin: 0;
-  padding: 0;
-  border: 0;
+/* Text inherits its colour: the picker sits both on the page and on the dark hero. */
+.picker {
+  --star-size: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
 }
 
-.legend {
-  margin-bottom: var(--space-2);
-  padding: 0;
+.stars {
+  display: flex;
+  min-height: var(--touch-min);
+  align-items: center;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  /* A sideways swipe picks the score, an up-down one still scrolls the page. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.star {
+  position: relative;
+  width: var(--star-size);
+  height: var(--star-size);
+}
+
+.star svg {
+  display: block;
+  width: var(--star-size);
+  height: var(--star-size);
+  padding: 2px;
+  pointer-events: none;
+}
+
+.empty {
+  fill: currentColor;
+  opacity: 0.22;
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  color: var(--star);
+}
+
+.fill svg {
+  fill: currentColor;
+}
+
+.pop {
+  animation: pop var(--dur-slow) var(--ease-out) backwards;
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 24px;
+  margin: 0;
   font-size: 14px;
   line-height: 20px;
-  font-weight: 600;
-}
-
-.buttons {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-}
-
-@media (min-width: 768px) {
-  .buttons {
-    grid-template-columns: repeat(10, minmax(0, 1fr));
-  }
-}
-
-.button {
-  padding: 0;
   font-variant-numeric: tabular-nums;
 }
 
-.hint {
-  margin-top: 6px;
-  color: var(--text-muted);
+.clear {
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: inherit;
   font-size: 13px;
-  line-height: 18px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+.clear:hover {
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  .picker {
+    --star-size: 44px;
+  }
+
+  .clear {
+    min-height: var(--touch-min);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop {
+    animation: none;
+  }
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.25);
+  }
 }

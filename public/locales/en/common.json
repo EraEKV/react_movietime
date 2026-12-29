@@ -108,13 +108,11 @@
   },
   "title": {
     "genres": "Genres",
-    "votes_one": "{{count, number}} vote on TMDB",
-    "votes_other": "{{count, number}} votes on TMDB",
     "noVotes": "No votes yet",
     "noOverview": "No overview available yet.",
     "poster": "{{title}} poster",
     "withYear": "{{title}}, {{year}}",
-    "yourScore": "your score"
+    "ratings": "Ratings"
   },
   "rating": {
     "0": "Not rated",
@@ -146,8 +144,8 @@
     "10": "Masterpiece",
     "legend": "Your score",
     "option": "{{score}}, {{label}}",
-    "hint": "{{value}} — {{word}}. Press it again to clear.",
-    "none": "Not scored yet."
+    "none": "Swipe or tap the stars",
+    "clear": "Clear"
   },
   "role": {
     "owner": "Owner",

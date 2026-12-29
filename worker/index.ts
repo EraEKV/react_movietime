@@ -21,6 +21,7 @@ interface Env {
 
 const routes: Record<string, () => Promise<Module>> = {
   tmdb: () => import('../api/tmdb.js'),
+  ratings: () => import('../api/ratings.js'),
   ics: () => import('../api/ics.js'),
   push: () => import('../api/push.js'),
   'push-notify': () => import('../api/push-notify.js'),

@@ -234,6 +234,7 @@ project, which is handy for trying security rules without touching production da
 | Name                                                          | Required | Description                                                |
 | ------------------------------------------------------------- | :------: | ---------------------------------------------------------- |
 | `TMDB_TOKEN`                                                  |   yes    | TMDB read access token, server only (secret)               |
+| `OMDB_API_KEY`                                                |    no    | IMDb, Rotten Tomatoes, Metacritic ratings (secret)         |
 | `SITE_URL`                                                    |   yes    | Address of the app, used in calendar links                 |
 | `VITE_FIREBASE_API_KEY`                                       |   yes    | Firebase web app config                                    |
 | `VITE_FIREBASE_AUTH_DOMAIN`                                   |   yes    | `<project-id>.firebaseapp.com` (off the production domain) |
@@ -380,7 +381,7 @@ Deployed on **Cloudflare Workers** from `main`: https://react-movietime.kokenaoe
 - `wrangler.jsonc` points at the built `dist/` as static assets, with the single-page fallback
   (`not_found_handling`), so deep links work on refresh. Only `/api/*` and `/__/*` run code
   (`run_worker_first`, `worker/index.ts`); everything else is served by Cloudflare itself.
-- Plain settings are `vars` in `wrangler.jsonc`; secrets (`TMDB_TOKEN`,
+- Plain settings are `vars` in `wrangler.jsonc`; secrets (`TMDB_TOKEN`, `OMDB_API_KEY`,
   `VAPID_PRIVATE_KEY`, `FIREBASE_SERVICE_ACCOUNT`) are set in the Cloudflare dashboard, because a
   deploy replaces any variable set there.
 - `public/_headers` sets the cache lifetimes of the static files.
