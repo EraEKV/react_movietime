@@ -131,6 +131,18 @@
     "votes_many": "{{word}} · {{count, number}} оценок",
     "votes_other": "{{word}} · {{count, number}} оценок"
   },
+  "metascore": {
+    "1": "Разгромные отзывы",
+    "2": "В основном ругают",
+    "3": "Смешанные отзывы",
+    "4": "В основном хвалят",
+    "5": "Всеобщее признание",
+    "label": "Metascore {{value}} из 100, {{word}}"
+  },
+  "tomatometer": {
+    "fresh": "Свежий",
+    "rotten": "Гнилой"
+  },
   "status": {
     "plan": "Буду смотреть",
     "watching": "Смотрю",

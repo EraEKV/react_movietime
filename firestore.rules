@@ -53,7 +53,9 @@ service cloud.firestore {
         && mediaKey == d.mediaType + '_' + string(d.tmdbId)
         && d.title is string && d.title.size() > 0 && d.title.size() <= 300
         && d.status in ['plan', 'watching', 'completed', 'dropped']
-        && (d.score == null || (d.score is int && d.score >= 1 && d.score <= 10))
+        && (d.score == null || (d.score is number && d.score >= 1 && d.score <= 10
+            // Whole points and halves only: 9, 9.5.
+            && d.score * 2 == math.floor(d.score * 2)))
         && d.notes is string && d.notes.size() <= 500
         && (d.progress == null || d.progress is map)
         && (d.get('order', null) == null || d.get('order', null) is int)

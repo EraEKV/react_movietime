@@ -21,15 +21,30 @@ afterEach(() => {
 describe('ScorePicker', () => {
   it('sets the score with one click', () => {
     const stars = setup()
-    fireEvent.pointerDown(stars, { clientX: 130, button: 0 })
-    fireEvent.pointerUp(stars, { clientX: 130, button: 0 })
+    fireEvent.pointerDown(stars, { clientX: 135, button: 0 })
+    fireEvent.pointerUp(stars, { clientX: 135, button: 0 })
     expect(onChange).toHaveBeenCalledExactlyOnceWith(7)
     expect(stars).toHaveAttribute('aria-valuenow', '7')
   })
 
+  it('sets half a point on the left half of a star', () => {
+    const stars = setup()
+    fireEvent.pointerDown(stars, { clientX: 185, button: 0 })
+    fireEvent.pointerUp(stars, { clientX: 185, button: 0 })
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(9.5)
+    expect(stars).toHaveAttribute('aria-valuetext', '9.5, Excellent')
+  })
+
+  it('never goes below one point', () => {
+    const stars = setup()
+    fireEvent.pointerDown(stars, { clientX: 5, button: 0 })
+    fireEvent.pointerUp(stars, { clientX: 5, button: 0 })
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(1)
+  })
+
   it('saves nothing when the touch turns into a scroll', () => {
     const stars = setup(4)
-    fireEvent.pointerDown(stars, { clientX: 190, button: 0 })
+    fireEvent.pointerDown(stars, { clientX: 195, button: 0 })
     expect(stars).toHaveAttribute('aria-valuenow', '10')
     fireEvent.pointerCancel(stars)
     expect(onChange).not.toHaveBeenCalled()
@@ -42,7 +57,7 @@ describe('ScorePicker', () => {
     fireEvent.keyDown(stars, { key: 'ArrowRight' })
     expect(onChange).not.toHaveBeenCalled()
     act(() => vi.advanceTimersByTime(700))
-    expect(onChange).toHaveBeenCalledExactlyOnceWith(7)
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(6)
   })
 
   it('clears the score', () => {

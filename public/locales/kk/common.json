@@ -125,6 +125,18 @@
     "votes_one": "{{word}} · {{count, number}} баға",
     "votes_other": "{{word}} · {{count, number}} баға"
   },
+  "metascore": {
+    "1": "Қатты сынға ұшыраған",
+    "2": "Көбіне сынайды",
+    "3": "Пікірлер әртүрлі",
+    "4": "Көбіне мақтайды",
+    "5": "Жалпы мойындалған",
+    "label": "Metascore 100-ден {{value}}, {{word}}"
+  },
+  "tomatometer": {
+    "fresh": "Балғын",
+    "rotten": "Шірік"
+  },
   "status": {
     "plan": "Көремін",
     "watching": "Көріп жүрмін",

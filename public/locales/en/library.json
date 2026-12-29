@@ -50,7 +50,7 @@
   },
   "movie": "Movie",
   "series": "Series",
-  "yourScore": "Your score {{score}}",
+  "yourScore": "Your score {{score, number}}",
   "item": {
     "progress": "Progress of {{title}}",
     "status": "Status of {{title}}",

@@ -125,6 +125,18 @@
     "votes_one": "{{word}} · {{count, number}} vote",
     "votes_other": "{{word}} · {{count, number}} votes"
   },
+  "metascore": {
+    "1": "Overwhelming dislike",
+    "2": "Generally unfavorable",
+    "3": "Mixed or average",
+    "4": "Generally favorable",
+    "5": "Universal acclaim",
+    "label": "Metascore {{value}} of 100, {{word}}"
+  },
+  "tomatometer": {
+    "fresh": "Fresh",
+    "rotten": "Rotten"
+  },
   "status": {
     "plan": "Plan to watch",
     "watching": "Watching",

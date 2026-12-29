@@ -46,7 +46,7 @@ role, and a shared movie marathon lets friends like and suggest films.
 
 - ✅ **Authentication**: email/password with validation and email verification, Google
   sign-in, persistent session, protected routes.
-- ✅ **Library** (the midterm watchlist, now for movies and series): status, score 1–10, notes
+- ✅ **Library** (the midterm watchlist, now for movies and series): status, score 1–10 in halves, notes
   and episode progress for each title; status tabs with counts, search, type, genre and sort in
   the URL, rows or poster grid, undo for changes and removals. Guests keep it in `localStorage`
   (synced across tabs), signed-in users in Firestore in real time. On sign-in the guest library

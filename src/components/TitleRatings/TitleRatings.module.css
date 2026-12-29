@@ -14,9 +14,50 @@
   gap: var(--space-2);
 }
 
-.value {
+.percent {
   font-family: var(--font-display);
   font-size: 16px;
+}
+
+/* As tall as the IMDb badge next to it. The colours are the rating scale's own. */
+.metascore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--on-rating);
+}
+
+.good {
+  background: var(--rating-4);
+}
+
+.mixed {
+  background: var(--rating-3);
+}
+
+.bad {
+  background: var(--rating-1);
+  color: var(--on-rating-1);
+}
+
+.tomato {
+  width: 28px;
+  height: 28px;
+}
+
+.red {
+  fill: var(--rating-1);
+}
+
+.green {
+  fill: var(--rating-5);
 }
 
 .source {

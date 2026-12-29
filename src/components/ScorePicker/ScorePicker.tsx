@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { scoreWord, type Score } from '../../utils/library'
+import { formatNumber } from '../../shared/lib/format'
+import { scoreWord } from '../../utils/library'
 import IconButton from '../../shared/ui/IconButton/IconButton'
 import styles from './ScorePicker.module.css'
 
@@ -9,7 +10,10 @@ interface ScorePickerProps {
   onChange: (value: number | null) => void
 }
 
+const MIN = 1
 const MAX = 10
+const STEP = 0.5
+const clamp = (score: number) => Math.min(MAX, Math.max(MIN, score))
 /** The icon set's 24px star, ten in a row with a 30px step. */
 const STAR =
   'M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z'
@@ -22,7 +26,7 @@ const KEY_PAUSE_MS = 600
 const SETTLE_MS = 1000
 
 /**
- * Ten stars, one per point. They fill under the pointer; a click, a tap or the end of a swipe
+ * Ten stars, one per point, set in halves. They fill under the pointer; a click, a tap or the end of a swipe
  * sets the score. For the keyboard and screen readers it is one slider.
  */
 export default function ScorePicker({ value, onChange }: ScorePickerProps) {
@@ -48,8 +52,8 @@ export default function ScorePicker({ value, onChange }: ScorePickerProps) {
 
   function scoreAt(event: PointerEvent<HTMLElement>): number {
     const { left, width } = event.currentTarget.getBoundingClientRect()
-    const score = Math.ceil(((event.clientX - left) / width) * MAX)
-    return Math.min(MAX, Math.max(1, score))
+    const points = ((event.clientX - left) / width) * MAX
+    return clamp(Math.ceil(points / STEP) * STEP)
   }
 
   function endPointer() {
@@ -59,16 +63,16 @@ export default function ScorePicker({ value, onChange }: ScorePickerProps) {
 
   function handleKeyDown(event: KeyboardEvent) {
     const next = {
-      ArrowRight: shown + 1,
-      ArrowUp: shown + 1,
-      ArrowLeft: shown - 1,
-      ArrowDown: shown - 1,
-      Home: 1,
+      ArrowRight: shown + STEP,
+      ArrowUp: shown + STEP,
+      ArrowLeft: shown - STEP,
+      ArrowDown: shown - STEP,
+      Home: MIN,
       End: MAX,
     }[event.key]
     if (next === undefined) return
     event.preventDefault()
-    const score = Math.min(MAX, Math.max(1, next))
+    const score = clamp(next)
     setTyped(score)
     clearTimeout(timer.current)
     timer.current = setTimeout(() => commit(score), KEY_PAUSE_MS)
@@ -86,7 +90,7 @@ export default function ScorePicker({ value, onChange }: ScorePickerProps) {
         aria-valuenow={shown}
         aria-valuetext={
           shown
-            ? t('score.option', { score: shown, label: scoreWord(shown as Score) })
+            ? t('score.option', { score: formatNumber(shown), label: scoreWord(shown) })
             : t('score.none')
         }
         onKeyDown={handleKeyDown}
@@ -137,8 +141,8 @@ export default function ScorePicker({ value, onChange }: ScorePickerProps) {
       <div className={styles.caption}>
         {shown ? (
           <>
-            <strong className={styles.number}>{shown}</strong>
-            <span>{scoreWord(shown as Score)}</span>
+            <strong className={styles.number}>{formatNumber(shown)}</strong>
+            <span>{scoreWord(shown)}</span>
           </>
         ) : (
           <span className={styles.quiet}>{t('score.none')}</span>

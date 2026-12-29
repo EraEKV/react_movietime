@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { imageUrl } from '../../shared/api/tmdb'
 import type { LibraryEntry, LibraryStatus } from '../../types/library'
 import { cx } from '../../shared/lib/cx'
-import { episodeCode } from '../../shared/lib/format'
+import { episodeCode, formatNumber } from '../../shared/lib/format'
 import { LIBRARY_STATUSES, progressRatio } from '../../utils/library'
 import { mediaHref } from '../../utils/media'
 import { buttonClass } from '../../shared/ui/Button/variants'
@@ -35,7 +35,7 @@ export default function LibraryItem({
   handle,
   position,
 }: LibraryItemProps) {
-  const { t } = useTranslation('library')
+  const { t } = useTranslation(['library', 'common'])
   const href = mediaHref(entry.mediaType, entry.tmdbId)
   const poster = imageUrl(entry.posterPath, 'w185')
   const progress = progressRatio(entry)
@@ -77,10 +77,10 @@ export default function LibraryItem({
           <StatusMarker status={entry.status} />
           {entry.score ? (
             <span className={styles.score}>
-              Your score <strong>{entry.score}/10</strong>
+              {t('common:score.legend')} <strong>{formatNumber(entry.score)}/10</strong>
             </span>
           ) : (
-            <span className={styles.unscored}>Not scored</span>
+            <span className={styles.unscored}>{t('common:rating.0')}</span>
           )}
         </div>
 

@@ -444,7 +444,7 @@ component ──► useLibrary().update(key, changes) ──► updateLibraryEnt
   (also offline), and a rejected write (e.g. `permission-denied`) becomes an error toast.
 - While the account library loads, title pages show a disabled library button: "Add" could
   otherwise overwrite an entry with a score and notes.
-- Firestore rules validate every entry (known fields, status, score 1–10, notes ≤ 500, and the
+- Firestore rules validate every entry (known fields, status, score 1–10 in halves, notes ≤ 500, and the
   document id equals `mediaType_tmdbId`).
 
 ### React concepts in the code
