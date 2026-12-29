@@ -5,6 +5,7 @@ import GuestRoute from './components/auth/GuestRoute'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import Layout from './components/Layout/Layout'
 import PageLoader from './shared/ui/PageLoader/PageLoader'
+import PageViews from './components/Analytics/PageViews'
 import UpdatePrompt from './components/Pwa/UpdatePrompt'
 import HomePage from './pages/HomePage'
 import NotFoundPage from './pages/NotFoundPage'
@@ -44,6 +45,7 @@ export default function App() {
   return (
     <>
       <UpdatePrompt />
+      <PageViews />
       <Routes>
         {/* Auth screens have their own split layout, without the app header. */}
         <Route
