@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useTimedState } from '../shared/hooks/useTimedState'
+import { track } from '../services/analytics'
 import { useAppSelector } from '../store/hooks'
 import type { LibraryMedia, LibraryStatus } from '../types/library'
 import type { MediaKey, MediaType } from '../types/media'
@@ -120,7 +121,9 @@ export function useKinopoiskSearch(
   const watch = useCallback(async () => {
     setState({ key, step: 'searching', kpId: null })
     const kpId = await find()
-    if (kpId) found(kpId)
+    if (!kpId) return
+    found(kpId)
+    track('watch', { content_id: key })
   }, [key, find, found])
 
   const submitManual = useCallback(

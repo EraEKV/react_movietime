@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KinopoiskSearch } from '../../hooks/useKinopoiskSearch'
 import { useLinkedTv } from '../../hooks/useLinkedTv'
+import { track } from '../../services/analytics'
 import { useTimedState } from '../../shared/hooks/useTimedState'
 import Button from '../../shared/ui/Button/Button'
 import Toast from '../../shared/ui/Toast/Toast'
@@ -31,12 +32,14 @@ export default function WatchOnTvButton({ kp, media }: WatchOnTvButtonProps) {
       // Unknown title: `find` has opened the field for typing the id in.
       if (!kpId) return
       const { sendToTv } = await import('../../services/tvService')
+      const key = mediaKey(media.mediaType, media.tmdbId)
       await sendToTv(code, {
-        mediaKey: mediaKey(media.mediaType, media.tmdbId),
+        mediaKey: key,
         title: media.title,
         kpId,
       })
       showResult('sent')
+      track('watch_on_tv', { content_id: key })
     } catch {
       showResult('failed')
     } finally {

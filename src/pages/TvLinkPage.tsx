@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { useAuth } from '../hooks/useAuth'
+import { track } from '../services/analytics'
 import Banner from '../shared/ui/Banner/Banner'
 import Button from '../shared/ui/Button/Button'
 import ButtonLink from '../shared/ui/ButtonLink/ButtonLink'
@@ -33,6 +34,7 @@ export default function TvLinkPage() {
       const { linkTv } = await import('../services/tvService')
       await linkTv(user.uid, code)
       setState('done')
+      track('tv_linked')
     } catch {
       setError(t('phone.failed'))
       setState('form')
