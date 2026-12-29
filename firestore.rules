@@ -230,6 +230,29 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
     }
 
+    // ---------- linked TV ----------
+    // The id is the random code the TV shows. The TV isn't signed in, so knowing the code is
+    // what lets it read (get only, codes can't be listed). Only the owner writes: a linked TV
+    // can't be taken over, and nobody else can start anything on it.
+    function validTv() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['ownerUid', 'linkedAt', 'now'])
+        && d.linkedAt is timestamp
+        && (d.now == null
+            || (d.now is map && d.now.keys().hasOnly(['mediaKey', 'title', 'kpId', 'sentAt'])
+                && d.now.mediaKey is string && d.now.mediaKey.matches('(movie|tv)_[0-9]+')
+                && d.now.title is string && d.now.title.size() >= 1 && d.now.title.size() <= 300
+                && validKpId(d.now.kpId)
+                && d.now.sentAt == request.time));
+    }
+    match /tvs/{code} {
+      allow get: if true;
+      allow list, delete: if isOwner(resource.data);
+      allow create: if isOwner(request.resource.data) && validTv()
+        && code.matches('[A-HJ-NP-Z2-9]{8}');
+      allow update: if isOwner(resource.data) && isOwner(request.resource.data) && validTv();
+    }
+
     // ---------- notifications ----------
     // Keyed by the recipient's lowercase email (readable only with that verified email) or,
     // for marathon suggestions, by the recipient's uid.
