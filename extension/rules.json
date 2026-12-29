@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "/rmp-vast.",
+      "resourceTypes": ["script"],
+      "topDomains": ["react-movietime.kokenaoerasyl.workers.dev", "localhost"]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "requestDomains": [
+        "mbt-8.com",
+        "adstag0102.xyz",
+        "franecki.net",
+        "alloviewroll.com",
+        "distribrey.com",
+        "getaim.org",
+        "myangular.life"
+      ],
+      "topDomains": ["react-movietime.kokenaoerasyl.workers.dev", "localhost"]
+    }
+  }
+]

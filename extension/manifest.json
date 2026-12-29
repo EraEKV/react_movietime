@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Movietime: player without ads",
+  "version": "1.0.0",
+  "description": "Blocks the video ads of the embedded players, only on Movietime pages.",
+  "minimum_chrome_version": "145",
+  "permissions": ["declarativeNetRequest"],
+  "declarative_net_request": {
+    "rule_resources": [{ "id": "player_ads", "enabled": true, "path": "rules.json" }]
+  }
+}
