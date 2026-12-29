@@ -1,20 +1,20 @@
+import { useEffect, useState } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { useTranslation } from 'react-i18next'
-import { recoverOnce } from '../../shared/lib/staleApp'
 import Toast from '../../shared/ui/Toast/Toast'
 
 /**
- * Registers the service worker and tells the user when a new version is waiting.
- * Reloading is the user's call: updateServiceWorker(true) asks the waiting worker to take
- * over (SKIP_WAITING in src/sw.ts) and reloads the page when it has.
+ * Registers the service worker and tells the user when a new version has arrived. The worker
+ * takes over by itself (src/sw.ts), so the next opening shows the new version in any case; the
+ * open page is reloaded only by the user, who may be watching or typing.
  */
 export default function UpdatePrompt() {
   const { t } = useTranslation()
   const {
     offlineReady: [offlineReady, setOfflineReady],
-    needRefresh: [needRefresh, setNeedRefresh],
-    updateServiceWorker,
   } = useRegisterSW({
+    // Without this the plugin reloads the page by itself when an update comes to a long-open tab.
+    onNeedReload() {},
     onRegisteredSW(_url, registration) {
       if (!registration) return
       const check = () => void registration.update().catch(() => undefined)
@@ -25,34 +25,29 @@ export default function UpdatePrompt() {
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') check()
       })
-      // A worker already waiting when the app opens was downloaded earlier and never
-      // accepted. Nothing is being edited yet, so take it now instead of showing an old
-      // version until someone taps the toast.
-      if (registration.waiting) recoverOnce()
     },
   })
 
-  if (needRefresh) {
+  const [updated, setUpdated] = useState(false)
+  useEffect(() => {
+    const workers = navigator.serviceWorker
+    // On the first visit a worker takes over too, but that is not an update.
+    if (!workers?.controller) return
+    const onChange = () => setUpdated(true)
+    workers.addEventListener('controllerchange', onChange)
+    return () => workers.removeEventListener('controllerchange', onChange)
+  }, [])
+
+  if (updated) {
     return (
-      <Toast
-        icon="refresh"
-        actionLabel={t('pwa.reload')}
-        onAction={() => void updateServiceWorker(true)}
-      >
+      <Toast icon="refresh" actionLabel={t('pwa.reload')} onAction={() => window.location.reload()}>
         {t('pwa.updateReady')}
       </Toast>
     )
   }
   if (offlineReady) {
     return (
-      <Toast
-        icon="check"
-        actionLabel={t('actions.close')}
-        onAction={() => {
-          setOfflineReady(false)
-          setNeedRefresh(false)
-        }}
-      >
+      <Toast icon="check" actionLabel={t('actions.close')} onAction={() => setOfflineReady(false)}>
         {t('pwa.offlineReady')}
       </Toast>
     )

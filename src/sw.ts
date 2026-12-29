@@ -2,6 +2,7 @@
 import { ExpirationPlugin } from 'workbox-expiration'
 import { CacheableResponsePlugin } from 'workbox-cacheable-response'
 import {
+  addPlugins,
   cleanupOutdatedCaches,
   createHandlerBoundToURL,
   precacheAndRoute,
@@ -13,11 +14,42 @@ declare const self: ServiceWorkerGlobalScope
 
 const DAY = 24 * 60 * 60
 
-// Precache: the build's JS/CSS/HTML, icons and /locales/* dictionaries (they live in public/,
-// so the plugin lists them too). Dictionaries are requested as /locales/xx/ns.json?v=<build>:
-// the `v` parameter is ignored when matching, the precache revision already tracks the build.
+const manifest = self.__WB_MANIFEST
+const precached = new Set(
+  manifest.map((entry) => `/${typeof entry === 'string' ? entry : entry.url}`),
+)
+
+/**
+ * The host answers a missing file with the page: status 200, cacheable for a year. That happens
+ * to files a deploy has removed, and to new ones while the deploy is still spreading. Stored as
+ * a script, such an answer keeps the app from starting, so it must never get into a cache.
+ */
+async function isRightFile(request: Request, response: Response): Promise<boolean> {
+  if (response.status !== 200) return false
+  const isPage = response.headers.get('content-type')?.includes('text/html') ?? false
+  if (!new URL(request.url).pathname.endsWith('.html')) return !isPage
+  // The shell must belong to this very build: every file it starts with is in the precache.
+  const files = (await response.clone().text()).match(/\/assets\/[\w.-]+\.(?:js|css)/g) ?? []
+  return files.length > 0 && files.every((file) => precached.has(file))
+}
+
+const rightFileOnly = {
+  // The browser's own cache may hold a wrong answer too: always check with the server.
+  requestWillFetch: ({ request }: { request: Request }) =>
+    Promise.resolve(
+      request.cache === 'default' ? new Request(request, { cache: 'no-cache' }) : request,
+    ),
+  cacheWillUpdate: async ({ request, response }: { request: Request; response: Response }) =>
+    (await isRightFile(request, response)) ? response : null,
+}
+
+// Precache: everything the app needs to start (vite.config.ts makes the list). One wrong file
+// cancels the install: the device keeps its complete old version and tries again later.
+// Dictionaries are requested as /locales/xx/ns.json?v=<build>: the `v` parameter is ignored
+// when matching, the precache revision already tracks the build.
+addPlugins([rightFileOnly])
 cleanupOutdatedCaches()
-precacheAndRoute(self.__WB_MANIFEST, { ignoreURLParametersMatching: [/^v$/, /^utm_/, /^fbclid$/] })
+precacheAndRoute(manifest, { ignoreURLParametersMatching: [/^v$/, /^utm_/, /^fbclid$/] })
 
 // App shell: any navigation is answered with the cached copy of index.html (the router renders
 // the page). If even that is unavailable the browser gets /offline from the precache.
@@ -50,9 +82,9 @@ registerRoute(
 registerRoute(
   ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/assets/'),
   new CacheFirst({
-    cacheName: 'app-chunks',
+    cacheName: 'app-files',
     plugins: [
-      new CacheableResponsePlugin({ statuses: [200] }),
+      rightFileOnly,
       new ExpirationPlugin({ maxEntries: 120, maxAgeSeconds: 30 * DAY, purgeOnQuotaError: true }),
     ],
   }),
@@ -60,9 +92,9 @@ registerRoute(
 registerRoute(
   ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/locales/'),
   new CacheFirst({
-    cacheName: 'dictionaries',
+    cacheName: 'app-dictionaries',
     plugins: [
-      new CacheableResponsePlugin({ statuses: [200] }),
+      rightFileOnly,
       new ExpirationPlugin({ maxEntries: 60, maxAgeSeconds: 30 * DAY, purgeOnQuotaError: true }),
     ],
   }),
@@ -95,12 +127,15 @@ registerRoute(
   }),
 )
 
-// The update prompt sends this message; until then the new worker waits, so a reload never
-// swaps assets under a page the user is working in.
-self.addEventListener('message', (event) => {
-  if (event.data?.type === 'SKIP_WAITING') void self.skipWaiting()
+// A new worker takes over by itself. It must not wait for a message from the page: when the old
+// version cannot start, nobody would send it and the device would stay broken for good. An open
+// page is not reloaded; if it then needs a file that is gone, src/shared/lib/staleApp.ts does it.
+self.addEventListener('install', () => void self.skipWaiting())
+self.addEventListener('activate', (event) => {
+  // Caches of the versions that could store a page as a script.
+  const old = ['app-chunks', 'dictionaries'].map((name) => caches.delete(name))
+  event.waitUntil(Promise.all([self.clients.claim(), ...old]))
 })
-self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))
 
 // Web Push (api/push-notify). The payload is JSON: { title, body, url, tag }. `tag` makes a
 // newer notice about the same list replace the older one instead of stacking.

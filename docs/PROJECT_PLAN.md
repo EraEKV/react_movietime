@@ -494,8 +494,8 @@ with verified emails, in two browser profiles or one normal and one private wind
   `localStorage` for the guest library and preferences. Details:
   [ARCHITECTURE.md → Caching and invalidation](ARCHITECTURE.md#caching-and-invalidation-as-implemented).
 - **Invalidation:** precache entries are revisioned by the build and old ones are deleted on
-  activate. A new service worker waits until the user presses "Reload" in the update toast
-  (`SKIP_WAITING`), so a page is never swapped under the user. TMDB responses expire after a day.
+  activate. A new service worker takes over by itself, but an open page is reloaded only when the
+  user presses "Reload" in the update toast, so a page is never swapped under the user. TMDB responses expire after a day.
   Firestore listeners keep the cache current by themselves.
 - **Demo:** DevTools → Application: manifest and "installable", service worker status, the cache
   list. Install the app (address bar icon). Network → Offline, then reload: the app opens, visited

@@ -18,8 +18,9 @@ const waitFor = (done: (resolve: () => void) => void, ms: number) =>
   })
 
 /**
- * Asks for the newest service worker, lets it take over and reloads the page. The reload is
- * not enough on its own: the waiting worker would go on serving the old index.html.
+ * Asks for the newest service worker, waits until it has taken over (it does so by itself, see
+ * src/sw.ts) and reloads the page. The reload is not enough on its own: the old worker would go
+ * on serving the old index.html.
  */
 export async function refreshApp(): Promise<void> {
   try {
@@ -30,21 +31,9 @@ export async function refreshApp(): Promise<void> {
       if (installing) {
         await waitFor((resolve) => {
           installing.addEventListener('statechange', () => {
-            if (installing.state === 'installed' || installing.state === 'redundant') resolve()
+            if (installing.state === 'activated' || installing.state === 'redundant') resolve()
           })
-        }, 5000)
-      }
-      const waiting = registration.waiting
-      if (waiting) {
-        const taken = waitFor(
-          (resolve) =>
-            navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), {
-              once: true,
-            }),
-          3000,
-        )
-        waiting.postMessage({ type: 'SKIP_WAITING' })
-        await taken
+        }, 8000)
       }
     }
   } catch {

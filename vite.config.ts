@@ -1,6 +1,6 @@
 import { promises as dnsPromises } from 'node:dns'
 import { lookup as systemLookup } from 'node:dns'
-import { copyFile } from 'node:fs/promises'
+import { copyFile, readFile } from 'node:fs/promises'
 import { Agent } from 'node:https'
 import type { LookupFunction } from 'node:net'
 import react from '@vitejs/plugin-react'
@@ -38,6 +38,8 @@ function tmdbProxy(token: string | undefined): Record<string, ProxyOptions> {
   }
 }
 
+let shellHtml = ''
+
 /**
  * Copies the built index.html to assets/shell.html for the service worker. Cloudflare's bot
  * challenge covers page addresses but not /assets/, so only the copy can always be downloaded
@@ -49,6 +51,7 @@ function appShell(): Plugin {
     apply: 'build',
     async writeBundle({ dir = 'dist' }) {
       await copyFile(`${dir}/index.html`, `${dir}/assets/shell.html`)
+      shellHtml = await readFile(`${dir}/index.html`, 'utf8')
     },
   }
 }
@@ -69,21 +72,30 @@ export default defineConfig(({ mode }) => {
         strategies: 'injectManifest',
         srcDir: 'src',
         filename: 'sw.ts',
-        // The new worker waits until the user accepts the update prompt.
+        // The page is never reloaded by the plugin; the worker takes over by itself (src/sw.ts).
         registerType: 'prompt',
         injectRegister: false,
         injectManifest: {
           // The install downloads everything listed here at once, and a full list was 222
           // requests per install: crawlers and every new visitor paid it, and so did every
-          // returning one after a deploy. So only the shell is listed: the page, the entry
-          // script and stylesheet, the icons and the `common` dictionary of each language.
-          // Chunks and the other dictionaries are cached on first use, see src/sw.ts.
+          // returning one after a deploy. So only the shell is listed: the page, the scripts
+          // and stylesheets it starts with, the icons and the `common` dictionary of each
+          // language. The rest is cached on first use, see src/sw.ts.
           globPatterns: [
             'assets/shell.html',
             'favicon.svg',
             'icons/*.png',
-            'assets/index-*.{js,css}',
+            'assets/*.{js,css}',
             'locales/*/common.json',
+          ],
+          // Of the scripts and stylesheets keep those index.html names: the entry and all its
+          // static imports. Without any one of them the app does not start at all.
+          manifestTransforms: [
+            (entries) => ({
+              manifest: entries.filter(
+                ({ url }) => !/^assets\/.*\.(js|css)$/.test(url) || shellHtml.includes(`/${url}`),
+              ),
+            }),
           ],
           // By default everything in assets/ counts as versioned by its name. shell.html is not:
           // without a revision the worker would keep the first copy it ever downloaded.

@@ -26,6 +26,46 @@
         document.documentElement.dataset.theme = theme
       })()
     </script>
+    <script>
+      // The last net: a script or stylesheet the app starts with did not load (a deploy is still
+      // spreading, or the browser kept a wrong copy), so none of the app's code can help. Download
+      // the files again past the browser's cache, let a newer service worker in and reload, at
+      // most once a minute. The key is shared with src/shared/lib/staleApp.ts.
+      addEventListener(
+        'error',
+        function (event) {
+          var file = event.target && (event.target.src || event.target.href)
+          var root = document.getElementById('root')
+          if (!file || file.indexOf(location.origin + '/assets/') !== 0) return
+          if (!navigator.onLine || (root && root.firstChild)) return
+          try {
+            var KEY = 'movietime.staleReload'
+            if (Date.now() - Number(sessionStorage.getItem(KEY)) < 60000) return
+            sessionStorage.setItem(KEY, String(Date.now()))
+          } catch (e) {
+            return // Without a mark the page could reload forever.
+          }
+          var jobs = Array.from(
+            document.querySelectorAll('script[src], link[href]'),
+            function (el) {
+              return fetch(el.src || el.href, { cache: 'reload' })
+            },
+          )
+          if (navigator.serviceWorker) {
+            jobs.push(
+              navigator.serviceWorker.getRegistration().then(function (registration) {
+                return registration && registration.update()
+              }),
+            )
+          }
+          var reload = function () {
+            location.reload()
+          }
+          Promise.all(jobs).then(reload, reload)
+        },
+        true,
+      )
+    </script>
   </head>
   <body>
     <div id="root"></div>

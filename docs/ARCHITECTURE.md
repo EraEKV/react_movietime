@@ -530,14 +530,22 @@ the results for the current query.
 | Navigations                 | `NavigationRoute`              | Answered with the cached `/assets/shell.html`; falls back to `/offline`              |
 | `/api/tmdb/*` (same origin) | `tmdb-api`, NetworkFirst       | 5 s network timeout, 200 entries, max age 1 day                                      |
 | `image.tmdb.org`            | `tmdb-images`, CacheFirst      | 300 entries, 30 days, opaque responses accepted                                      |
-| `/assets/*` (chunks, fonts) | `app-chunks`, CacheFirst       | Hashed file names; fonts are self-hosted (`@fontsource-variable`), no Google Fonts   |
+| `/assets/*` (chunks, fonts) | `app-files`, CacheFirst        | Hashed file names; fonts are self-hosted (`@fontsource-variable`), no Google Fonts   |
 | Firestore                   | Persistent local cache         | Multi-tab; snapshots come from IndexedDB first, offline writes are queued and synced |
 | Guest library, preferences  | `localStorage`                 | Written on change; `storage` events keep tabs in sync                                |
 
-**Updates.** A new build gets a new precache manifest. The new service worker installs and
-_waits_; `UpdatePrompt` (`useRegisterSW`) shows a toast, and "Reload" sends `SKIP_WAITING`, then
-the page reloads under the new worker. A reload never swaps assets under a page the user is
-working in. The old caches are removed when the new worker activates.
+**Updates.** A new build gets a new precache manifest. The new service worker takes over as soon
+as it is installed, without asking the page: if the old version cannot start, nothing on the page
+could answer. An open page is not reloaded; `UpdatePrompt` shows a toast with "Reload", and the
+next opening gets the new version anyway. If the open page needs a file that is gone,
+`staleApp.ts` reloads it.
+
+**Wrong files.** The host answers a missing `/assets/*` file with `index.html`, status 200 and a
+one-year cache header (a real 404 would cost a Worker request per page view). Such an answer
+stored as a script would break the app until a hard reload, so three things guard against it:
+the worker checks every file before caching it (`isRightFile` in `src/sw.ts`), the precache holds
+every file the app starts with (`manifestTransforms` in `vite.config.ts`), and a small script in
+`index.html` downloads the files again and reloads when one of them did not load.
 
 An install fails as a whole if one precached file fails, so every precached address must be
 outside the Cloudflare challenge (`docs/PROTECTION.md`). That is why the worker uses
