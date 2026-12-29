@@ -28,6 +28,7 @@ import Section from '../../shared/ui/Section/Section'
 import TitleHero from '../TitleHero/TitleHero'
 import Trailer from '../Trailer/Trailer'
 import Button from '../../shared/ui/Button/Button'
+import WatchOnTvButton from '../Tv/WatchOnTvButton'
 import WatchPanel from '../WatchPanel/WatchPanel'
 import YourScore from '../YourScore/YourScore'
 import { useLibraryEntry } from '../../hooks/useLibrary'
@@ -131,6 +132,7 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
             >
               {t('details.watchAction')}
             </Button>
+            <WatchOnTvButton kp={kp} media={movieMedia} />
             <PlanMovieButton media={movieMedia} />
             <LibraryButton media={movieMedia} />
             <AddToListButton media={libraryToListMedia(movieMedia)} />

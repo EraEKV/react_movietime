@@ -1,0 +1,44 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, expect, it, vi } from 'vitest'
+import type { KinopoiskSearch } from '../../hooks/useKinopoiskSearch'
+import { useLinkedTv } from '../../hooks/useLinkedTv'
+import type { LibraryMedia } from '../../types/library'
+import WatchOnTvButton from './WatchOnTvButton'
+
+const { sendToTv } = vi.hoisted(() => ({ sendToTv: vi.fn(() => Promise.resolve()) }))
+vi.mock('../../services/tvService', () => ({ sendToTv }))
+vi.mock('../../hooks/useLinkedTv')
+
+const media = { mediaType: 'movie', tmdbId: 603, title: 'The Matrix' } as LibraryMedia
+const kp = (id: number | null) => ({ find: () => Promise.resolve(id) }) as KinopoiskSearch
+const linked = (tv: { code: string; now: null } | null) =>
+  vi.mocked(useLinkedTv).mockReturnValue({ status: 'success', tv })
+
+beforeEach(() => {
+  sendToTv.mockClear()
+  linked({ code: 'ABCD2345', now: null })
+})
+
+it('is hidden without a linked TV', () => {
+  linked(null)
+  render(<WatchOnTvButton kp={kp(301)} media={media} />)
+  expect(screen.queryByRole('button')).not.toBeInTheDocument()
+})
+
+it('sends the title to the TV', async () => {
+  render(<WatchOnTvButton kp={kp(301)} media={media} />)
+  await userEvent.click(screen.getByRole('button', { name: 'Watch on TV' }))
+  expect(await screen.findByRole('status')).toHaveTextContent('Opening on the TV')
+  expect(sendToTv).toHaveBeenCalledWith('ABCD2345', {
+    mediaKey: 'movie_603',
+    title: 'The Matrix',
+    kpId: 301,
+  })
+})
+
+it('sends nothing when the Kinopoisk id is unknown', async () => {
+  render(<WatchOnTvButton kp={kp(null)} media={media} />)
+  await userEvent.click(screen.getByRole('button', { name: 'Watch on TV' }))
+  expect(sendToTv).not.toHaveBeenCalled()
+})

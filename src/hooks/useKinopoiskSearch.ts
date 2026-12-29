@@ -15,6 +15,11 @@ export interface KinopoiskSearch {
   /** "Watch": finds the id (see the order below) and opens the player. */
   watch: () => Promise<void>
   /**
+   * The id alone, without opening the player here ("Watch on TV"). Null when nobody knows it:
+   * the field for typing it in is shown then.
+   */
+  find: () => Promise<number | null>
+  /**
    * The video is playing: a title that is new, planned or dropped becomes "watching". A
    * completed one stays completed. Returns false when the library is still loading: ask again.
    */
@@ -88,19 +93,15 @@ export function useKinopoiskSearch(
     [key],
   )
 
-  const watch = useCallback(async () => {
+  const find = useCallback(async () => {
     const known = entry?.kpId ?? readCache()[key]
-    if (known) {
-      found(known)
-      return
-    }
-    setState({ key, step: 'searching', kpId: null })
+    if (known) return known
 
     const service = await import('../services/kinopoiskService')
     const shared = await service.getSharedKpId(key)
     if (shared) {
-      found(shared)
-      return
+      writeCache(key, shared)
+      return shared
     }
 
     const fromWikidata = await searchWikidata(mediaType, tmdbId)
@@ -108,12 +109,19 @@ export function useKinopoiskSearch(
     const kpId = fromWikidata ?? fromApi
     if (kpId) {
       if (signedIn) service.shareKpId(key, kpId, fromWikidata ? 'wikidata' : 'api')
-      found(kpId)
-      return
+      writeCache(key, kpId)
+      return kpId
     }
 
     setState({ key, step: 'manual', kpId: null })
-  }, [entry?.kpId, key, mediaType, tmdbId, imdbId, signedIn, found])
+    return null
+  }, [entry?.kpId, key, mediaType, tmdbId, imdbId, signedIn])
+
+  const watch = useCallback(async () => {
+    setState({ key, step: 'searching', kpId: null })
+    const kpId = await find()
+    if (kpId) found(kpId)
+  }, [key, find, found])
 
   const submitManual = useCallback(
     (id: number) => {
@@ -151,6 +159,7 @@ export function useKinopoiskSearch(
     step: current.step,
     kpId: current.kpId,
     watch,
+    find,
     markWatching,
     marked: mark?.key === key ? (mark.previous ? 'moved' : 'added') : null,
     undoMark,
