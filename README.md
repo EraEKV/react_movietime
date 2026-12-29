@@ -87,6 +87,8 @@ role, and a shared movie marathon lets friends like and suggest films.
   Resend) are built but switched off, because they need a domain of our own. Push notifications (Settings → Notifications, Web Push) tell a friend
   about a share or a role change even when the app is closed. The app never checks whether an
   account exists: the notification waits for the verified email.
+- ✅ **Watch on TV**: open `/tv` in the TV’s browser, scan the QR code once, then press _Watch on
+  TV_ on a movie or series: the TV opens it in the player. No typing or signing in on the TV.
 - ✅ **Calendar link**: Settings → Calendar creates one secret address with every session of all
   your plans (and plans shared with you). Paste it into Google Calendar (Other calendars → From
   URL); an endpoint in `api/` serves it, and a new link cancels the old one.

@@ -12,6 +12,7 @@ import type person from '../../../public/locales/en/person.json'
 import type planner from '../../../public/locales/en/planner.json'
 import type profile from '../../../public/locales/en/profile.json'
 import type sharing from '../../../public/locales/en/sharing.json'
+import type tv from '../../../public/locales/en/tv.json'
 
 // English dictionaries describe the shape: t('nav.home') is type-checked, a typo fails the build.
 declare module 'i18next' {
@@ -31,6 +32,7 @@ declare module 'i18next' {
       planner: typeof planner
       profile: typeof profile
       sharing: typeof sharing
+      tv: typeof tv
     }
   }
 }

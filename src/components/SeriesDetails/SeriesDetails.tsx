@@ -27,6 +27,7 @@ import SeasonList from '../SeasonList/SeasonList'
 import Section from '../../shared/ui/Section/Section'
 import TitleHero from '../TitleHero/TitleHero'
 import Trailer from '../Trailer/Trailer'
+import WatchOnTvButton from '../Tv/WatchOnTvButton'
 import WatchPanel from '../WatchPanel/WatchPanel'
 import YourScore from '../YourScore/YourScore'
 import { useLibraryEntry } from '../../hooks/useLibrary'
@@ -133,6 +134,7 @@ export default function SeriesDetails({ seriesId }: { seriesId: string }) {
             >
               {t('details.watchAction')}
             </Button>
+            <WatchOnTvButton kp={kp} media={seriesMedia} />
             <LibraryButton media={seriesMedia} />
             <PlanWatchingButton seriesId={series.id} />
             <AddToListButton media={libraryToListMedia(seriesMedia)} />

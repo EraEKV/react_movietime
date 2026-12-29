@@ -1,0 +1,37 @@
+{
+  "pageTitle": "TV · Movietime",
+  "failed": "Couldn’t connect. Reload the page.",
+  "link": {
+    "title": "Link this TV",
+    "qr": "QR code that links this TV",
+    "scan": "Scan the code with your phone’s camera and sign in to Movietime.",
+    "type": "Or enter the code on your phone: Settings → TV."
+  },
+  "ready": {
+    "title": "The TV is ready",
+    "body": "Open a movie or series on your phone and press “Watch on TV”."
+  },
+  "phone": {
+    "pageTitle": "Link a TV · Movietime",
+    "title": "Link a TV",
+    "code": "Code on the TV screen",
+    "hint": "Open {{address}} in the TV’s browser to see the code. A TV linked before will be unlinked.",
+    "submit": "Link the TV",
+    "invalid": "The code has 8 letters and digits, like ABCD-2345.",
+    "failed": "Couldn’t link the TV. Check the code and try again.",
+    "done": "Linked. The TV should now say it’s ready. If it doesn’t, check the code.",
+    "choose": "Choose what to watch"
+  },
+  "settings": {
+    "intro": "Pick something on your phone and it opens on the TV. To start, open {{address}} in the TV’s browser.",
+    "linked": "Linked TV: {{code}}. Movies and series now have a “Watch on TV” button.",
+    "link": "Link a TV",
+    "unlink": "Unlink the TV",
+    "failed": "Something went wrong. Try again."
+  },
+  "button": {
+    "label": "Watch on TV",
+    "sent": "Opening on the TV. Press OK on the remote to play.",
+    "failed": "Couldn’t reach the TV. Check your connection."
+  }
+}

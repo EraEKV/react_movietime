@@ -8,6 +8,7 @@ import AvatarSetting from '../components/Settings/AvatarSetting'
 import CalendarFeed from '../components/Settings/CalendarFeed'
 import PushSettings from '../components/Settings/PushSettings'
 import ResendVerification from '../components/Settings/ResendVerification'
+import TvSettings from '../components/Settings/TvSettings'
 import { buttonClass } from '../shared/ui/Button/variants'
 import Icon from '../shared/ui/Icon/Icon'
 import RadioCards from '../shared/ui/RadioCards/RadioCards'
@@ -140,6 +141,15 @@ export default function SettingsPage() {
             {t('settings.notifications')}
           </h2>
           <PushSettings />
+        </div>
+      </Card>
+
+      <Card as="section" aria-labelledby="tv-title">
+        <div className={styles.section}>
+          <h2 id="tv-title" className={styles.sectionTitle}>
+            {t('settings.tv')}
+          </h2>
+          <TvSettings />
         </div>
       </Card>
 

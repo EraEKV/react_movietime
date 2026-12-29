@@ -63,6 +63,7 @@
     "languageNote": "Applies at once and is saved to your account.",
     "footer": "Movietime · Data from TMDB",
     "signOut": "Sign out",
+    "tv": "TV",
     "notifications": "Notifications",
     "push": {
       "label": "Push notifications on this device",

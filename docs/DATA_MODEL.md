@@ -165,6 +165,20 @@ Lookup order on the title page: the user's own `kpId` on their library entry →
 device's cache (`movietime.kpIds.v1`) → `kinopoisk/{mediaKey}` → Wikidata → Kinopoisk API →
 typed in by hand.
 
+### `tvs/{code}`: linked TV
+
+"Watch on TV": the TV opens `/tv`, makes up a random 8-character code and listens to the document
+with that id. A signed-in phone creates the document (by QR code or by typing the code in) and
+writes `now`; the TV opens the player. One TV per account; deleting the document unlinks it.
+
+| Field      | Type        | Notes                                                      |
+| ---------- | ----------- | ---------------------------------------------------------- |
+| `ownerUid` | string      | Only the owner writes and can find the document by query   |
+| `linkedAt` | Timestamp   |                                                            |
+| `now`      | map \| null | `{ mediaKey, title, kpId, sentAt }`; ignored after 6 hours |
+
+The TV isn't signed in: `get` is open to whoever knows the code, `list` is not.
+
 ### `users/{uid}/activity/{activityId}`: activity log
 
 Append-only, shown on the profile page (newest 20, `orderBy('createdAt', 'desc')`). Library
@@ -584,6 +598,7 @@ Sessions are queried inside one plan by `date` (single-field index, created auto
 | `movietime.preferences.v1` | `storage/preferencesStorage.ts` | `{ theme, language }`                      |
 | `movietime.watchRegion.v1` | `storage/watchRegionStorage.ts` | Country for "Where to watch" (`US`)        |
 | `movietime.kpIds.v1`       | `hooks/useKinopoiskSearch.ts`   | Kinopoisk ids seen on this device          |
+| `movietime.tv.v1`          | `storage/tvStorage.ts`          | On a TV: its code and whether it is linked |
 | `movietime.watchlist.v1`   | (legacy, midterm)               | Migrated to the library once, then removed |
 
 ### Sessions that overlap

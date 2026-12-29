@@ -14,3 +14,9 @@
   height: 100%;
   border: 0;
 }
+
+.fullPage {
+  height: 100%;
+  padding-top: 0;
+  border-radius: 0;
+}
