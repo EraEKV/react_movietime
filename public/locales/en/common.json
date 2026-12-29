@@ -108,13 +108,11 @@
   },
   "title": {
     "genres": "Genres",
-    "votes_one": "{{count, number}} vote on TMDB",
-    "votes_other": "{{count, number}} votes on TMDB",
     "noVotes": "No votes yet",
     "noOverview": "No overview available yet.",
     "poster": "{{title}} poster",
     "withYear": "{{title}}, {{year}}",
-    "yourScore": "your score"
+    "ratings": "Ratings"
   },
   "rating": {
     "0": "Not rated",
@@ -126,6 +124,18 @@
     "label": "Rated {{value}} of 10, {{word}}",
     "votes_one": "{{word}} · {{count, number}} vote",
     "votes_other": "{{word}} · {{count, number}} votes"
+  },
+  "metascore": {
+    "1": "Overwhelming dislike",
+    "2": "Generally unfavorable",
+    "3": "Mixed or average",
+    "4": "Generally favorable",
+    "5": "Universal acclaim",
+    "label": "Metascore {{value}} of 100, {{word}}"
+  },
+  "tomatometer": {
+    "fresh": "Fresh",
+    "rotten": "Rotten"
   },
   "status": {
     "plan": "Plan to watch",
@@ -146,8 +156,8 @@
     "10": "Masterpiece",
     "legend": "Your score",
     "option": "{{score}}, {{label}}",
-    "hint": "{{value}} — {{word}}. Press it again to clear.",
-    "none": "Not scored yet."
+    "none": "Rate it",
+    "clear": "Clear"
   },
   "role": {
     "owner": "Owner",

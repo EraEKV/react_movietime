@@ -50,7 +50,7 @@
   },
   "movie": "Фильм",
   "series": "Сериал",
-  "yourScore": "Сіздің бағаңыз {{score}}",
+  "yourScore": "Сіздің бағаңыз {{score, number}}",
   "item": {
     "progress": "{{title}} барысы",
     "status": "{{title}} мәртебесі",

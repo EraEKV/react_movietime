@@ -134,7 +134,11 @@
     "votes_one": "{{count, number}} vote",
     "votes_other": "{{count, number}} votes",
     "noOverview": "No overview available.",
-    "close": "Close episode"
+    "close": "Close episode",
+    "layout": "How to show seasons",
+    "columns": "Columns",
+    "rows": "Rows",
+    "season": "Season"
   },
   "watch": {
     "title": "Where to watch",
@@ -171,6 +175,8 @@
     "finished": "Finished watching? Mark the movie as watched."
   },
   "rate": {
-    "notInLibrary": "Scoring adds the title to your library as Completed."
+    "added": "Added to your library as Completed",
+    "moved": "Moved to Completed",
+    "cleared": "Score removed"
   }
 }

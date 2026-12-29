@@ -161,14 +161,6 @@
   font-style: italic;
 }
 
-.rating {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  font-variant-numeric: tabular-nums;
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -213,10 +205,4 @@
 
 .facts dd {
   margin: var(--space-1) 0 0;
-}
-
-.userScore {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
 }

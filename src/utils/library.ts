@@ -19,11 +19,11 @@ export const isLibraryStatus = (value: unknown): value is LibraryStatus =>
 
 export const statusLabel = (value: LibraryStatus): string => i18n.t(`status.${value}`)
 
-export const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const
-export type Score = (typeof SCORES)[number]
+type ScoreStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
 
-/** Word for a 1–10 score button: "Awful" … "Masterpiece". */
-export const scoreWord = (score: Score): string => i18n.t(`score.${score}`)
+/** Word for a 1–10 score: "Awful" … "Masterpiece". A half keeps the lower word: 9.5 isn't a 10. */
+export const scoreWord = (score: number): string =>
+  i18n.t(`score.${Math.floor(score) as ScoreStep}`)
 
 export const NOTES_MAX = 500
 

@@ -1,6 +1,12 @@
-.note {
-  margin-top: 2px;
-  color: var(--text-muted);
-  font-size: 13px;
-  line-height: 18px;
+/* One quiet block for the stars. The grey tint works on the dark
+   hero and on the page in both themes. */
+.score {
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  border-radius: var(--radius-lg);
+  background: rgba(127, 127, 127, 0.14);
 }

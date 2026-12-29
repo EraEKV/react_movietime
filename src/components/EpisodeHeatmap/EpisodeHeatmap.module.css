@@ -136,18 +136,19 @@
   outline-color: var(--focus-ring);
 }
 
-/* ★ best / ▼ worst marker in the corner of the cell. */
+/* ★ best / ▼ worst marker in the corner of the cell. It sticks out by the 4px gap between
+   cells and no more, or the next cell would cover it. */
 .cell[data-mark]::after {
   content: attr(data-mark);
   position: absolute;
-  top: -8px;
-  right: -8px;
-  width: 16px;
+  top: -4px;
+  right: -4px;
+  width: 14px;
   border-radius: 50%;
   background: var(--text);
   color: var(--bg);
-  font-size: 11px;
-  line-height: 16px;
+  font-size: 10px;
+  line-height: 14px;
 }
 
 .cell[data-step='0'],
@@ -183,12 +184,16 @@
 }
 
 .avg {
+  min-width: 44px;
   height: 28px;
-  border-top: 1px solid var(--border);
   color: var(--text);
   font-size: 12px;
   font-weight: 700;
   text-align: center;
+}
+
+.averages .avg {
+  border-top: 1px solid var(--border);
 }
 
 /* ---- legend ---- */

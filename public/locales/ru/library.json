@@ -50,7 +50,7 @@
   },
   "movie": "Фильм",
   "series": "Сериал",
-  "yourScore": "Ваша оценка {{score}}",
+  "yourScore": "Ваша оценка {{score, number}}",
   "item": {
     "progress": "Прогресс: {{title}}",
     "status": "Статус: {{title}}",

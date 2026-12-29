@@ -1,12 +1,18 @@
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
-import { useEpisodeRatings, type Episode } from '../../hooks/useEpisodeRatings'
+import { useEpisodeRatings, type Episode, type Season } from '../../hooks/useEpisodeRatings'
 import { episodeCode } from '../../shared/lib/format'
 import { ratingWord, type RatingStep } from '../../shared/lib/rating'
 import EmptyState from '../../shared/ui/EmptyState/EmptyState'
 import ErrorState from '../../shared/ui/EmptyState/ErrorState'
 import RatingBadge from '../../shared/ui/RatingBadge/RatingBadge'
+import SegmentedControl from '../../shared/ui/SegmentedControl/SegmentedControl'
 import Skeleton from '../../shared/ui/Skeleton/Skeleton'
+import {
+  loadHeatmapLayout,
+  saveHeatmapLayout,
+  type HeatmapLayout,
+} from '../../storage/heatmapStorage'
 import EpisodePanel from './EpisodePanel'
 import HeatmapGrid from './HeatmapGrid'
 import styles from './EpisodeHeatmap.module.css'
@@ -18,6 +24,15 @@ const LEGEND: { step: RatingStep; range: string }[] = [
   { step: 4, range: '7.5–8.4' },
   { step: 5, range: '8.5+' },
 ]
+
+/** A column of more episodes than this doesn't fit the grid's height and has to be scrolled. */
+const FITS_IN_COLUMN = 12
+
+/** Rows when the seasons are long; columns when there are more seasons than episodes in them. */
+function defaultLayout(seasons: Season[]): HeatmapLayout {
+  const longest = Math.max(0, ...seasons.map((season) => season.episodes.length))
+  return longest > Math.max(FITS_IN_COLUMN, seasons.length) ? 'rows' : 'columns'
+}
 
 interface EpisodeHeatmapProps {
   seriesId: number | string
@@ -31,6 +46,10 @@ export default function EpisodeHeatmap({ seriesId, seasonNumbers }: EpisodeHeatm
   // Store only the id; the episode object is derived from loaded data on each render,
   // so it can never get out of sync with it.
   const [selectedId, setSelectedId] = useState<number | null>(null)
+
+  const id = String(seriesId)
+  // Kept with the series it was made for: the page stays mounted when the series changes.
+  const [choice, setChoice] = useState<{ id: string; layout: HeatmapLayout } | null>(null)
 
   if (status === 'idle' || status === 'loading') {
     return (
@@ -70,6 +89,14 @@ export default function EpisodeHeatmap({ seriesId, seasonNumbers }: EpisodeHeatm
   const worst = rated.reduce((a, b) => (b.rating < a.rating ? b : a))
   const selected = episodes.find((e) => e.id === selectedId) ?? null
 
+  const layout =
+    (choice?.id === id ? choice.layout : loadHeatmapLayout(id)) ?? defaultLayout(seasons)
+
+  function handleLayout(next: HeatmapLayout) {
+    setChoice({ id, layout: next })
+    saveHeatmapLayout(id, next)
+  }
+
   // Clicking the selected cell again closes the panel.
   function handleSelect(id: number) {
     setSelectedId((current) => (current === id ? null : id))
@@ -85,9 +112,19 @@ export default function EpisodeHeatmap({ seriesId, seasonNumbers }: EpisodeHeatm
         <p className={styles.stats}>
           {t('heatmap.rated', { rated: rated.length, total: episodes.length })}
         </p>
+        <SegmentedControl
+          label={t('heatmap.layout')}
+          value={layout}
+          onChange={handleLayout}
+          options={[
+            { value: 'columns', label: t('heatmap.columns'), icon: 'columns' },
+            { value: 'rows', label: t('heatmap.rows'), icon: 'rows' },
+          ]}
+        />
       </div>
 
       <HeatmapGrid
+        layout={layout}
         seasons={seasons}
         selectedId={selectedId}
         bestId={best.id}

@@ -112,15 +112,11 @@
   },
   "title": {
     "genres": "Жанры",
-    "votes_one": "{{count, number}} оценка на TMDB",
-    "votes_few": "{{count, number}} оценки на TMDB",
-    "votes_many": "{{count, number}} оценок на TMDB",
-    "votes_other": "{{count, number}} оценок на TMDB",
     "noVotes": "Пока нет оценок",
     "noOverview": "Описания пока нет.",
     "poster": "Постер: {{title}}",
     "withYear": "{{title}}, {{year}}",
-    "yourScore": "ваша оценка"
+    "ratings": "Оценки"
   },
   "rating": {
     "0": "Нет оценки",
@@ -134,6 +130,18 @@
     "votes_few": "{{word}} · {{count, number}} оценки",
     "votes_many": "{{word}} · {{count, number}} оценок",
     "votes_other": "{{word}} · {{count, number}} оценок"
+  },
+  "metascore": {
+    "1": "Разгромные отзывы",
+    "2": "В основном ругают",
+    "3": "Смешанные отзывы",
+    "4": "В основном хвалят",
+    "5": "Всеобщее признание",
+    "label": "Metascore {{value}} из 100, {{word}}"
+  },
+  "tomatometer": {
+    "fresh": "Свежий",
+    "rotten": "Гнилой"
   },
   "status": {
     "plan": "Буду смотреть",
@@ -154,8 +162,8 @@
     "10": "Шедевр",
     "legend": "Ваша оценка",
     "option": "{{score}}, {{label}}",
-    "hint": "{{value}} — {{word}}. Нажмите ещё раз, чтобы сбросить.",
-    "none": "Оценки пока нет."
+    "none": "Оцените",
+    "clear": "Сбросить"
   },
   "role": {
     "owner": "Владелец",

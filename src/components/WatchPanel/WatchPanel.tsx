@@ -13,6 +13,7 @@ import Button from '../../shared/ui/Button/Button'
 import Section from '../../shared/ui/Section/Section'
 import TextField from '../../shared/ui/TextField/TextField'
 import Toast from '../../shared/ui/Toast/Toast'
+import YourScore from '../YourScore/YourScore'
 import IframePlayer from '../IframePlayer/IframePlayer'
 import styles from './WatchPanel.module.css'
 
@@ -56,7 +57,7 @@ interface WatchedRowProps {
   finished: boolean
 }
 
-/** Under the player: "Mark as watched", or the date it was marked. */
+/** Under the player: "Mark as watched", or the date it was marked and the score. */
 function WatchedRow({ media, finished }: WatchedRowProps) {
   const { t } = useTranslation(['catalog', 'common'])
   const key = mediaKey(media.mediaType, media.tmdbId)
@@ -71,10 +72,14 @@ function WatchedRow({ media, finished }: WatchedRowProps) {
   if (entry?.status === 'completed') {
     const date = formatDate(entry.completedAt)
     return (
-      <p className={styles.note}>
-        <Icon name="check" size={18} />
-        {date ? t('player.watchedOn', { date }) : t('player.watched')}
-      </p>
+      <>
+        <p className={styles.note}>
+          <Icon name="check" size={18} />
+          {date ? t('player.watchedOn', { date }) : t('player.watched')}
+        </p>
+        {/* Just watched: the best moment to score it, without scrolling back up. */}
+        <YourScore media={media} />
+      </>
     )
   }
 

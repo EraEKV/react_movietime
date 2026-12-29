@@ -108,13 +108,11 @@
   },
   "title": {
     "genres": "Жанрлар",
-    "votes_one": "TMDB-де {{count, number}} баға",
-    "votes_other": "TMDB-де {{count, number}} баға",
     "noVotes": "Әзірге баға жоқ",
     "noOverview": "Сипаттама әзірге жоқ.",
     "poster": "{{title}} постері",
     "withYear": "{{title}}, {{year}}",
-    "yourScore": "сіздің бағаңыз"
+    "ratings": "Бағалар"
   },
   "rating": {
     "0": "Бағаланбаған",
@@ -126,6 +124,18 @@
     "label": "Бағасы 10-нан {{value}}, {{word}}",
     "votes_one": "{{word}} · {{count, number}} баға",
     "votes_other": "{{word}} · {{count, number}} баға"
+  },
+  "metascore": {
+    "1": "Қатты сынға ұшыраған",
+    "2": "Көбіне сынайды",
+    "3": "Пікірлер әртүрлі",
+    "4": "Көбіне мақтайды",
+    "5": "Жалпы мойындалған",
+    "label": "Metascore 100-ден {{value}}, {{word}}"
+  },
+  "tomatometer": {
+    "fresh": "Балғын",
+    "rotten": "Шірік"
   },
   "status": {
     "plan": "Көремін",
@@ -146,8 +156,8 @@
     "10": "Жауһар",
     "legend": "Сіздің бағаңыз",
     "option": "{{score}}, {{label}}",
-    "hint": "{{value}} — {{word}}. Тазалау үшін қайта басыңыз.",
-    "none": "Әзірге бағаланбаған."
+    "none": "Бағалаңыз",
+    "clear": "Тазалау"
   },
   "role": {
     "owner": "Иесі",

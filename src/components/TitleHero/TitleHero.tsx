@@ -6,7 +6,6 @@ import type { Genre } from '../../types/tmdb'
 import Chip from '../../shared/ui/Chip/Chip'
 import Icon from '../../shared/ui/Icon/Icon'
 import type { IconName } from '../../shared/ui/Icon/icons'
-import RatingBadge from '../../shared/ui/RatingBadge/RatingBadge'
 import styles from './TitleHero.module.css'
 
 export interface TitleFact {
@@ -30,10 +29,10 @@ interface TitleHeroProps {
   genres: Genre[]
   /** Where a genre chip leads: the catalog filtered by that genre. */
   genreTo: (genreId: number) => string
-  rating: number
-  votes: number
-  /** The user's own 1–10 score from their library, shown next to TMDB's. */
-  userScore?: number | null
+  /** What other sites think of it. */
+  ratings: ReactNode
+  /** The user's own score, set right here. */
+  score?: ReactNode
   /** "1999 · 2h 16m · Released" — falsy parts are skipped. */
   meta: (string | null | false | undefined)[]
   overview: string
@@ -52,9 +51,8 @@ export default function TitleHero({
   fallbackIcon,
   genres,
   genreTo,
-  rating,
-  votes,
-  userScore,
+  ratings,
+  score,
   meta,
   overview,
   facts = [],
@@ -111,21 +109,11 @@ export default function TitleHero({
             </div>
             {tagline && <p className={styles.tagline}>{tagline}</p>}
 
-            <div className={styles.rating}>
-              <RatingBadge value={rating} size="lg" votes={votes} />
-              <span className={styles.muted}>
-                {votes > 0 ? t('title.votes', { count: votes }) : t('title.noVotes')}
-              </span>
-              {userScore ? (
-                <span className={styles.userScore}>
-                  <RatingBadge value={userScore} size="lg" />
-                  <span className={styles.muted}>{t('title.yourScore')}</span>
-                </span>
-              ) : null}
-            </div>
+            {ratings}
             {metaLine && <p className={styles.muted}>{metaLine}</p>}
 
             {actions && <div className={styles.actions}>{actions}</div>}
+            {score}
           </div>
         </div>
       </div>

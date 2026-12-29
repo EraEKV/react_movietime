@@ -51,6 +51,13 @@ export default function AboutPage() {
             components={{
               tmdb: <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer" />,
             }}
+          />{' '}
+          <Trans
+            t={t}
+            i18nKey="about.creditRatings"
+            components={{
+              omdb: <a href="https://www.omdbapi.com/" target="_blank" rel="noreferrer" />,
+            }}
           />
         </p>
       </Card>
