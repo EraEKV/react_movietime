@@ -28,6 +28,8 @@ export interface MoodEnv {
 const WEEK_S = 7 * 24 * 60 * 60
 const TWO_DAYS_S = 2 * 24 * 60 * 60
 const AI_TIMEOUT_MS = 40_000
+/** A cached answer is worth a wait: a new one takes ten seconds and a part of the daily limit. */
+const CACHE_TIMEOUT_MS = 3000
 
 async function hash(text: string): Promise<string> {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
@@ -84,8 +86,8 @@ export async function POST(request: Request, env?: MoodEnv): Promise<Response> {
   const wish = readMoodRequest(await readJson(request))
   if (!wish) return json({ error: 'bad-request' }, 400)
 
-  const key = `mood:v3:${await hash(JSON.stringify({ ...wish, query: wish.query.toLowerCase() }))}`
-  const cached = await cacheGet(key)
+  const key = `mood:v4:${await hash(JSON.stringify({ ...wish, query: wish.query.toLowerCase() }))}`
+  const cached = await cacheGet(key, CACHE_TIMEOUT_MS)
   if (isResult(cached)) return json(cached)
 
   if (!(await allowed(request))) {

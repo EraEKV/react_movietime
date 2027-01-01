@@ -231,3 +231,18 @@ it('drops nonsense from the answer of the model', () => {
     picks: [{ title: 'Good' }],
   })
 })
+
+it('asks for ten titles and puts a refinement as a condition with real years', () => {
+  const wish = readMoodRequest({ query: '90s crime', language: 'en', refine: ['newer'] })!
+  const input = moodInput(wish, new Date('2027-01-01')) as {
+    messages: { content: string }[]
+    response_format: {
+      json_schema: { schema: { properties: { picks: { minItems: number; maxItems: number } } } }
+    }
+  }
+  expect(input.messages[1]?.content).toContain('Released in 2017 or later')
+  expect(input.response_format.json_schema.schema.properties.picks).toMatchObject({
+    minItems: 10,
+    maxItems: 10,
+  })
+})
