@@ -61,7 +61,15 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const token = env.TMDB_TOKEN ?? env.VITE_TMDB_TOKEN
   return {
-    server: { proxy: tmdbProxy(token) },
+    // The WebSocket of online status needs the real Worker: `npm run dev:live` starts it.
+    server: {
+      proxy: {
+        ...tmdbProxy(token),
+        ...(env.VITE_LIVE === 'true' && {
+          '/api/live': { target: 'ws://127.0.0.1:8787', ws: true },
+        }),
+      },
+    },
     preview: { proxy: tmdbProxy(token) },
     plugins: [
       react(),

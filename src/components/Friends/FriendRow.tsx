@@ -11,7 +11,7 @@ import styles from './Friends.module.css'
 /** One friend: the whole row opens their page. */
 export default function FriendRow({ friend, now }: { friend: Friend; now: number }) {
   const { t } = useTranslation('friends')
-  const online = isOnline(friend.presence, now)
+  const online = isOnline(friend.presence)
   const name = friend.card?.name || t('someone')
   return (
     <Link to={`/friends/${friend.uid}`} className={cx(styles.row, styles.rowLink)}>
@@ -19,7 +19,7 @@ export default function FriendRow({ friend, now }: { friend: Friend; now: number
       <span className={styles.who}>
         <strong className={styles.name}>{name}</strong>
         <span className={cx(styles.status, online && styles.online)}>
-          {presenceLabel(friend.presence, now) ?? t('notSeen')}
+          {presenceLabel(friend.presence, now)}
         </span>
       </span>
       {friend.closeness === 'close' && (

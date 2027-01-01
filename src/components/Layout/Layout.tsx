@@ -11,7 +11,7 @@ import { useAuth } from '../../hooks/useAuth'
 import TabBar from './TabBar'
 
 // Draws nothing; lazy, because it brings Firestore along.
-const PresenceBeat = lazy(() => import('../Friends/PresenceBeat'))
+const LiveConnection = lazy(() => import('../Friends/LiveConnection'))
 
 export default function Layout() {
   const { t } = useTranslation()
@@ -62,7 +62,7 @@ export default function Layout() {
       <LibraryNotice />
       {user?.emailVerified && (
         <Suspense fallback={null}>
-          <PresenceBeat uid={user.uid} />
+          <LiveConnection uid={user.uid} />
         </Suspense>
       )}
     </div>

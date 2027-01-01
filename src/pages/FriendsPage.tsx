@@ -35,13 +35,15 @@ export default function FriendsPage() {
     passed ? { text: passed } : null,
   )
 
-  const sorted = friends?.toSorted(byPresence(now)) ?? []
+  const sorted = friends?.toSorted(byPresence) ?? []
   const close = sorted.filter((f) => f.closeness === 'close')
   const others = sorted.filter((f) => f.closeness !== 'close')
   // A request from someone who became a friend another way has nothing left to ask.
   const known = new Set(sorted.map((f) => f.uid))
   const incoming = requests.incoming.filter((r) => !known.has(r.fromUid))
-  const online = sorted.filter((f) => isOnline(f.presence, now)).length
+  // Without the live connection nobody's status is known: no "0 online" then.
+  const live = sorted.some((f) => f.presence !== undefined)
+  const online = sorted.filter((f) => isOnline(f.presence)).length
 
   const group = (id: string, title: string, people: Friend[]) =>
     people.length > 0 && (
@@ -79,7 +81,9 @@ export default function FriendsPage() {
           </h1>
           <p className={styles.subtitle}>
             {friends && friends.length > 0
-              ? `${t('count', { count: friends.length })} · ${t('onlineCount', { count: online })}`
+              ? [t('count', { count: friends.length }), live && t('onlineCount', { count: online })]
+                  .filter(Boolean)
+                  .join(' · ')
               : ' '}
           </p>
         </div>

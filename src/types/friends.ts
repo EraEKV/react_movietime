@@ -47,17 +47,18 @@ export interface DirectoryPerson extends PersonCard {
 /** What somebody on the Users page is to me: decides which button they get. */
 export type Relation = 'none' | 'incoming' | 'outgoing' | 'friend'
 
-/** `presence/{uid}`. */
+/** Online status, from the live connection. */
 export interface Presence {
   active: boolean
-  /** When the app was last on screen (ms). */
+  /** When they came or were last here (ms, the server's clock). */
   seenAt: number
 }
 
-/** A friendship joined with the person's card and presence (null until they arrive). */
+/** A friendship joined with the person's card (null until it arrives) and presence. */
 export interface Friend extends Friendship {
   card: PersonCard | null
-  presence: Presence | null
+  /** null: never seen online. undefined: unknown, there is no live connection right now. */
+  presence: Presence | null | undefined
 }
 
 /** `friendInvites/{code}`: a personal link that makes friends at once. */

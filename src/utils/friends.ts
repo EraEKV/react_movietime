@@ -1,14 +1,7 @@
 import i18n from '../shared/i18n'
 import { relativeTime } from '../shared/lib/relativeTime'
 import { validateEmail } from '../shared/lib/validation'
-import type {
-  Closeness,
-  Friend,
-  FriendRequest,
-  Friendship,
-  Presence,
-  Relation,
-} from '../types/friends'
+import type { Closeness, Friend, FriendRequest, Friendship, Relation } from '../types/friends'
 import { offlineMessage } from './listErrors'
 import { normalizeEmail } from './sharing'
 
@@ -35,28 +28,21 @@ export function relationOf(
   return known.outgoing.some((r) => r.toUid === uid) ? 'outgoing' : 'none'
 }
 
-/** The app repeats "I'm here" this often while it is on screen. */
-export const BEAT_MS = 4 * 60 * 1000
-/** A missed beat and a bit: the app was closed without saying goodbye. */
-export const ONLINE_MS = 6 * 60 * 1000
-/** Away for less than this (a look at another tab) is not leaving. */
-export const LEAVE_MS = 20 * 1000
+export const isOnline = (presence: Friend['presence']) => presence?.active === true
 
-export const isOnline = (presence: Presence | null, now: number) =>
-  presence !== null && presence.active && now - presence.seenAt < ONLINE_MS
-
-/** "Online", "Last seen 5 minutes ago", or nothing when they haven't been seen yet. */
-export function presenceLabel(presence: Presence | null, now: number): string | null {
-  if (!presence) return null
-  if (isOnline(presence, now)) return i18n.t('friends:online')
+/** "Online", "Last seen 5 minutes ago"… Empty (but as tall as a line) while it is unknown. */
+export function presenceLabel(presence: Friend['presence'], now: number): string {
+  if (presence === undefined) return '\u00a0'
+  if (presence === null) return i18n.t('friends:notSeen')
+  if (isOnline(presence)) return i18n.t('friends:online')
   if (now - presence.seenAt < 60_000) return i18n.t('friends:justLeft')
   const time = relativeTime(new Date(presence.seenAt).toISOString(), new Date(now))
   return i18n.t('friends:lastSeen', { time })
 }
 
 /** Online first, then by name. */
-export const byPresence = (now: number) => (a: Friend, b: Friend) =>
-  Number(isOnline(b.presence, now)) - Number(isOnline(a.presence, now)) ||
+export const byPresence = (a: Friend, b: Friend) =>
+  Number(isOnline(b.presence)) - Number(isOnline(a.presence)) ||
   (a.card?.name ?? '').localeCompare(b.card?.name ?? '')
 
 /** The error under the email field, or null when the request can be sent. */

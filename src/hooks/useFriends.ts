@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type * as FriendsService from '../services/friendsService'
 import type { ListsReach } from '../services/listsService'
 import type * as MailService from '../services/mailService'
+import type { LivePeople } from '../services/liveService'
 import { useSubscription } from '../shared/hooks/useSubscription'
 import type {
   Friend,
@@ -10,7 +11,6 @@ import type {
   FriendRequest,
   Friendship,
   PersonCard,
-  Presence,
 } from '../types/friends'
 import type { LibraryEntry } from '../types/library'
 import type { TitleList } from '../types/list'
@@ -18,6 +18,7 @@ import { offlineMessage } from '../utils/listErrors'
 import { normalizeEmail } from '../utils/sharing'
 import { useAuth } from './useAuth'
 import { useFriendships } from './useFriendships'
+import { useLivePeople } from './useLivePeople'
 import { loadListsService, useListAuthor } from './useLists'
 
 /** Loaded on first use, like the other services: keeps Firestore out of the main chunk. */
@@ -37,7 +38,7 @@ export function useMe(): FriendsService.Me | null {
   )
 }
 
-/** The current time, refreshed every half a minute: "online" runs out without any new data. */
+/** The current time, refreshed every half a minute, for "last seen 5 minutes ago". */
 export function useNow(ms = 30_000): number {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
@@ -47,45 +48,37 @@ export function useNow(ms = 30_000): number {
   return now
 }
 
-interface Details {
-  cards: Record<string, PersonCard | null>
-  presence: Record<string, Presence | null>
-}
-const NO_DETAILS: Details = { cards: {}, presence: {} }
+type Cards = Record<string, PersonCard | null>
+const NO_CARDS: Cards = {}
 
-/** Names, pictures and presence of several people: one listener each, filled in as they come. */
-function useDetails(uids: string[], withPresence: boolean): Details {
+/** Names and pictures of several people: one listener each, filled in as they come. */
+function useCards(uids: string[]): Cards {
   const key = uids.toSorted().join(',')
-  const state = useSubscription<Details>(
-    key ? `people:${withPresence}:${key}` : null,
-    async (onData) => {
-      const service = await loadFriendsService()
-      let found = NO_DETAILS
-      const put = (part: keyof Details, uid: string, value: PersonCard | Presence | null) => {
-        found = { ...found, [part]: { ...found[part], [uid]: value } }
-        onData(found)
-      }
-      // Someone who has just ended the friendship can't be read any more: simply unknown.
-      const stops = uids.flatMap((uid) => [
-        service.watchPerson(
-          uid,
-          (card) => put('cards', uid, card),
-          () => put('cards', uid, null),
-        ),
-        ...(withPresence
-          ? [
-              service.watchPresence(
-                uid,
-                (presence) => put('presence', uid, presence),
-                () => put('presence', uid, null),
-              ),
-            ]
-          : []),
-      ])
-      return () => stops.forEach((stop) => stop())
-    },
-  )
-  return state.data ?? NO_DETAILS
+  const state = useSubscription<Cards>(key ? `people:${key}` : null, async (onData) => {
+    const service = await loadFriendsService()
+    let found = NO_CARDS
+    const put = (uid: string, card: PersonCard | null) => {
+      found = { ...found, [uid]: card }
+      onData(found)
+    }
+    // Someone who has just ended the friendship can't be read any more: simply unknown.
+    const stops = uids.map((uid) =>
+      service.watchPerson(
+        uid,
+        (card) => put(uid, card),
+        () => put(uid, null),
+      ),
+    )
+    return () => stops.forEach((stop) => stop())
+  })
+  return state.data ?? NO_CARDS
+}
+
+/** What the live connection knows about one person, in the shape the pages use. */
+function presenceOf(people: LivePeople, uid: string): Friend['presence'] {
+  const status = people?.[uid]
+  if (!status) return undefined
+  return status.at > 0 ? { active: status.online, seenAt: status.at } : null
 }
 
 /** My friends with names, pictures and presence, live. `friends` is null until they load. */
@@ -93,15 +86,16 @@ export function useFriends() {
   const me = useMe()
   const friendships = useFriendships(me?.uid ?? null)
   const uids = useMemo(() => friendships.data?.map((f) => f.uid) ?? [], [friendships.data])
-  const details = useDetails(uids, true)
+  const cards = useCards(uids)
+  const people = useLivePeople()
   const friends = useMemo<Friend[] | null>(
     () =>
       friendships.data?.map((f) => ({
         ...f,
-        card: details.cards[f.uid] ?? null,
-        presence: details.presence[f.uid] ?? null,
+        card: cards[f.uid] ?? null,
+        presence: presenceOf(people, f.uid),
       })) ?? null,
-    [friendships.data, details],
+    [friendships.data, cards, people],
   )
   return { status: friendships.status, retry: friendships.retry, friends }
 }
@@ -135,7 +129,7 @@ export function useFriendRequests() {
       .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt))
   }, [incoming.data, fromUsers.data])
   const senders = useMemo(() => received.map((r) => r.fromUid), [received])
-  const { cards } = useDetails(senders, false)
+  const cards = useCards(senders)
   return {
     incoming: received,
     outgoing: outgoing.data ?? NO_REQUESTS,

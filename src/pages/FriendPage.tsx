@@ -52,7 +52,7 @@ function FriendView({ friend }: { friend: Friend }) {
   const tab: Tab = TABS.find((value) => value === params.get('tab')) ?? 'lists'
 
   const name = friend.card?.name || t('someone')
-  const online = isOnline(friend.presence, now)
+  const online = isOnline(friend.presence)
   const view = { uid: friend.uid, name, close: friend.closeness === 'close' }
 
   async function handleRemove() {
@@ -78,7 +78,7 @@ function FriendView({ friend }: { friend: Friend }) {
             {name}
           </h1>
           <p className={online ? styles.online : styles.presence}>
-            {presenceLabel(friend.presence, now) ?? t('notSeen')}
+            {presenceLabel(friend.presence, now)}
           </p>
         </div>
         <Menu
