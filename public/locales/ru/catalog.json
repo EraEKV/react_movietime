@@ -54,6 +54,7 @@
     "status": "Статус",
     "sort": "Сортировка",
     "allGenres": "Все жанры",
+    "anime": "Аниме",
     "ratingChip": "Рейтинг {{value}}+",
     "anyRating": "Любой рейтинг",
     "anyStatus": "Любой статус",

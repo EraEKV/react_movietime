@@ -7,7 +7,7 @@ import {
   type CatalogResult,
   type PageSize,
 } from '../utils/catalog'
-import { catalogPath, type CatalogFilters } from '../utils/filters'
+import { catalogPath, isAnimeQuery, type CatalogFilters } from '../utils/filters'
 import { fromMovie, fromSeries } from '../utils/media'
 import { rankMovies, rankSeries, searchLanguage } from '../utils/search'
 import { useRequest, type FetchState } from '../shared/hooks/useRequest'
@@ -39,7 +39,9 @@ export function useCatalog({
   size,
 }: CatalogRequest): FetchState<CatalogResult> {
   const uiLanguage = useTmdbLanguage()
-  const language = query ? searchLanguage(query, uiLanguage) : uiLanguage
+  // The word "anime" browses a kind of titles: no title to match, so no ranking by it either.
+  const search = query !== '' && !isAnimeQuery(query)
+  const language = search ? searchLanguage(query, uiLanguage) : uiLanguage
   const paths = tmdbPagesFor(page, size).map((tmdbPage) =>
     withLanguage(catalogPath(mediaType, filters, query, tmdbPage), language),
   )
@@ -48,13 +50,13 @@ export function useCatalog({
     // Two branches instead of a cast: TypeScript checks each normalizer against its type.
     if (mediaType === 'movie') {
       const pages = await tmdbGetAll<Paginated<MovieListItem>>(paths, { signal })
-      const ranked = query
+      const ranked = search
         ? pages.map((p) => ({ ...p, results: rankMovies(query, p.results) }))
         : pages
       return mergeCatalogPages(ranked, fromMovie, size)
     }
     const pages = await tmdbGetAll<Paginated<SeriesListItem>>(paths, { signal })
-    const ranked = query
+    const ranked = search
       ? pages.map((p) => ({ ...p, results: rankSeries(query, p.results) }))
       : pages
     return mergeCatalogPages(ranked, fromSeries, size)

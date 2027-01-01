@@ -2,6 +2,7 @@ import { endpoints, tmdbGet, withLanguage } from '../shared/api/tmdb'
 import type { MediaSummary } from '../types/media'
 import type { MovieListItem, Paginated, SeriesListItem } from '../types/tmdb'
 import { fromMovie, fromSeries } from '../utils/media'
+import { animePath, isAnimeQuery } from '../utils/filters'
 import { rankSearchHits, searchLanguage } from '../utils/search'
 import { useDebouncedValue } from '../shared/hooks/useDebouncedValue'
 import { useRequest } from '../shared/hooks/useRequest'
@@ -18,12 +19,15 @@ export async function searchTitles(
   language: string,
   signal?: AbortSignal,
 ): Promise<MediaSummary[]> {
-  const searchIn = searchLanguage(query, language)
+  const anime = isAnimeQuery(query)
+  const searchIn = anime ? language : searchLanguage(query, language)
+  const moviesPath = anime ? animePath('movie') : endpoints.searchMovies({ query })
+  const seriesPath = anime ? animePath('tv') : endpoints.searchSeries({ query })
   const [movies, series] = await Promise.all([
-    tmdbGet<Paginated<MovieListItem>>(withLanguage(endpoints.searchMovies({ query }), searchIn), {
+    tmdbGet<Paginated<MovieListItem>>(withLanguage(moviesPath, searchIn), {
       signal,
     }),
-    tmdbGet<Paginated<SeriesListItem>>(withLanguage(endpoints.searchSeries({ query }), searchIn), {
+    tmdbGet<Paginated<SeriesListItem>>(withLanguage(seriesPath, searchIn), {
       signal,
     }),
   ])
