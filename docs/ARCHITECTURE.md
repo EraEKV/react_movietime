@@ -194,6 +194,9 @@ navigating to a fresh copy starts with fresh state. `ShareDialog` only talks thr
   the visit: coming back from a title shows the same list without a request.
 - The answer has up to ten titles; eight are shown, the rest replace what is refused with "Not this
   one". "Show more" asks again with the known titles in `exclude`.
+- "Seen it" saves the title as watched, and watched titles are never suggested. The first answer is
+  the same for everybody, so it can come from the cache; when fewer than five of it are left for this
+  person, `findUnseen` asks once more with the known titles left out.
 - Ways in: the last row of the header search, and the phone's menu.
 - The server side is in `api/mood.ts` and `api/_lib/mood*.ts`. In development it needs
   `npm run dev:live` and `VITE_LIVE=true`; there the daily limit is off (`MOOD_NO_LIMITS`).

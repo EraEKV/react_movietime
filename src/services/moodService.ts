@@ -1,4 +1,6 @@
 import type { MoodLanguage, MoodResult, Refinement } from '../../api/_lib/mood'
+import type { LibraryEntry } from '../types/library'
+import { moodKey, titlesToSkip, withoutWatched } from '../utils/mood'
 import { loadAuthService } from './loadAuthService'
 
 export interface MoodWish {
@@ -43,5 +45,40 @@ export async function findByMood(wish: MoodWish, signal?: AbortSignal): Promise<
   if (!response.ok || !data) throw new Error(`mood-${response.status}`)
   const result = data as unknown as MoodResult
   answers.set(body, result)
+  return result
+}
+
+/** With fewer left than this after the watched ones, it is worth asking once more. */
+const ENOUGH = 5
+/** Complete answers of this visit, so a title marked as watched doesn't start a new search. */
+const complete = new Map<string, MoodResult>()
+
+/**
+ * The first answer to a wish. It is the same for everybody (and so often comes from the cache);
+ * someone who has seen most of it gets a second helping with those titles left out.
+ */
+export async function findUnseen(
+  wish: MoodWish,
+  entries: LibraryEntry[],
+  signal?: AbortSignal,
+): Promise<MoodResult> {
+  const key = JSON.stringify(wish)
+  const known = complete.get(key)
+  if (known) return known
+  let result = await findByMood(wish, signal)
+  const left = withoutWatched(result.items, entries)
+  if (left.length < ENOUGH && left.length < result.items.length) {
+    try {
+      const exclude = titlesToSkip(result.items, entries)
+      const more = await findByMood({ ...wish, exclude }, signal)
+      const shown = new Set(result.items.map(moodKey))
+      const fresh = more.items.filter((item) => !shown.has(moodKey(item)))
+      result = { ...result, items: [...result.items, ...fresh] }
+    } catch (error) {
+      if (signal?.aborted) throw error
+      // The limit or a failure: what there is, is still an answer.
+    }
+  }
+  complete.set(key, result)
   return result
 }

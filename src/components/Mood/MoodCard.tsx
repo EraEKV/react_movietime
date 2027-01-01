@@ -9,12 +9,20 @@ import Button from '../../shared/ui/Button/Button'
 import Icon from '../../shared/ui/Icon/Icon'
 import RatingBadge from '../../shared/ui/RatingBadge/RatingBadge'
 import Skeleton from '../../shared/ui/Skeleton/Skeleton'
-import { summaryToListMedia } from '../../utils/lists'
 import { mediaHref, mediaKey } from '../../utils/media'
+import { moodMedia } from '../../utils/mood'
 import styles from './Mood.module.css'
 
+interface MoodCardProps {
+  item: MoodItem
+  /** Watched before: goes to the library as such and is never offered again. */
+  onSeen: () => void
+  /** Not for this wish only. */
+  onRefuse: () => void
+}
+
 /** One suggestion: why it fits is the main text after the title. */
-export default function MoodCard({ item, onRefuse }: { item: MoodItem; onRefuse: () => void }) {
+export default function MoodCard({ item, onSeen, onRefuse }: MoodCardProps) {
   const { t } = useTranslation(['mood', 'library'])
   const { status, add } = useLibrary()
   const saved = useLibraryEntry(mediaKey(item.mediaType, item.id)) !== undefined
@@ -26,8 +34,7 @@ export default function MoodCard({ item, onRefuse }: { item: MoodItem; onRefuse:
   ].filter(Boolean)
 
   function save() {
-    const media = { ...summaryToListMedia(item), runtime: item.minutes, totalEpisodes: null }
-    void add(media, 'plan')
+    void add(moodMedia(item), 'plan')
   }
 
   return (
@@ -55,19 +62,22 @@ export default function MoodCard({ item, onRefuse }: { item: MoodItem; onRefuse:
           <RatingBadge value={item.rating} />
           {meta.join(' · ')}
         </p>
-        <div className={styles.actions}>
-          <Button
-            variant="ghost"
-            icon={saved ? 'check' : 'bookmark'}
-            disabled={saved || status !== 'ready'}
-            onClick={save}
-          >
-            {t(saved ? 'saved' : 'save')}
-          </Button>
-          <Button variant="ghost" icon="x" onClick={onRefuse}>
-            {t('notThis')}
-          </Button>
-        </div>
+      </div>
+      <div className={styles.actions}>
+        <Button
+          variant="ghost"
+          icon={saved ? 'check' : 'bookmark'}
+          disabled={saved || status !== 'ready'}
+          onClick={save}
+        >
+          {t(saved ? 'saved' : 'save')}
+        </Button>
+        <Button variant="ghost" icon="eye" disabled={status !== 'ready'} onClick={onSeen}>
+          {t('seen')}
+        </Button>
+        <Button variant="ghost" icon="x" onClick={onRefuse}>
+          {t('notThis')}
+        </Button>
       </div>
     </article>
   )
@@ -86,6 +96,7 @@ export function MoodCardSkeleton() {
         <Skeleton width="80%" height={16} />
         <Skeleton width="45%" height={14} />
       </div>
+      <div className={styles.actions} />
     </div>
   )
 }

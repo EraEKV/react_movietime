@@ -8,7 +8,8 @@ import MoodNote from '../components/Mood/MoodNote'
 import MoodResults from '../components/Mood/MoodResults'
 import styles from '../components/Mood/Mood.module.css'
 import { useAuth } from '../hooks/useAuth'
-import { findByMood, MoodLimitError, type MoodWish } from '../services/moodService'
+import { useLibrary } from '../hooks/useLibrary'
+import { findUnseen, MoodLimitError, type MoodWish } from '../services/moodService'
 import { useOnlineStatus } from '../shared/hooks/useOnlineStatus'
 import { useRequest } from '../shared/hooks/useRequest'
 import { cx } from '../shared/lib/cx'
@@ -17,7 +18,7 @@ import ButtonLink from '../shared/ui/ButtonLink/ButtonLink'
 import Icon from '../shared/ui/Icon/Icon'
 
 const EXAMPLES = ['romance', 'interstellar', 'dinner', 'thriller', 'cozy'] as const
-const REFINE: readonly (Refinement | 'unseen')[] = ['shorter', 'newer', 'series', 'unseen']
+const REFINE: readonly Refinement[] = ['shorter', 'newer', 'series']
 const LONG_WAIT_MS = 12_000
 
 /**
@@ -28,10 +29,10 @@ export default function MoodPage() {
   const { t, i18n } = useTranslation('mood')
   const [params, setParams] = useSearchParams()
   const { status: auth } = useAuth()
+  const library = useLibrary()
   const query = (params.get('q') ?? '').trim()
   const without = params.getAll('without')
   const chosen = params.getAll('refine')
-  const unseen = chosen.includes('unseen')
   const wish: MoodWish = {
     query,
     language: i18n.language as MoodLanguage,
@@ -40,10 +41,11 @@ export default function MoodPage() {
     exclude: [],
   }
   const key = JSON.stringify(wish)
-  // The daily limit depends on who asks, so the session has to be known first.
-  const waiting = query !== '' && auth === 'loading'
+  // The daily limit depends on who asks, and what was watched is not offered: both come first.
+  // A library that failed to load is no reason to refuse the search.
+  const waiting = query !== '' && (auth === 'loading' || library.status === 'loading')
   const request = useRequest(query && !waiting ? key : null, (text, signal) =>
-    findByMood(JSON.parse(text) as MoodWish, signal),
+    findUnseen(JSON.parse(text) as MoodWish, library.entries, signal),
   )
   const loading = waiting || request.status === 'loading'
   const understood = request.status === 'success' && request.data.understood
@@ -151,7 +153,7 @@ export default function MoodPage() {
           )}
           {request.status === 'success' &&
             (request.data.items.length > 0 ? (
-              <MoodResults key={key} wish={wish} result={request.data} unseen={unseen} />
+              <MoodResults key={key} wish={wish} result={request.data} />
             ) : (
               <MoodNote
                 title={t(understood ? 'emptyTitle' : 'confusedTitle')}
