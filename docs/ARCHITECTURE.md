@@ -197,7 +197,10 @@ navigating to a fresh copy starts with fresh state. `ShareDialog` only talks thr
 - "Seen it" saves the title as watched, and watched titles are never suggested. The first answer is
   the same for everybody, so it can come from the cache; when fewer than five of it are left for this
   person, `findUnseen` asks once more with the known titles left out.
-- Ways in: the last row of the header search, and the phone's menu.
+- An experiment: nothing is sent before the person turns it on in Settings → Experiments
+  (`storage/experimentsStorage.ts`, on this device only). Until then `/mood` shows what it is and the
+  way to the switch, and keeps the wish. Once on, Home has a block with the field too.
+- Ways in: Home, the last row of the header search, and the phone's menu.
 - The server side is in `api/mood.ts` and `api/_lib/mood*.ts`. In development it needs
   `npm run dev:live` and `VITE_LIVE=true`; there the daily limit is off (`MOOD_NO_LIMITS`).
 

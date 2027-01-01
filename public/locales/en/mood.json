@@ -45,5 +45,11 @@
   "catalog": "Browse the catalogue",
   "offline": "You’re offline. Your request is kept.",
   "errorTitle": "Couldn’t get results",
-  "errorBody": "Nothing you typed is lost. Try again in a moment."
+  "errorBody": "Nothing you typed is lost. Try again in a moment.",
+  "invite": {
+    "title": "This is an experiment",
+    "body": "A language model picks films from your description. It can be slow or wrong, so you choose whether to try it: turn it on in Settings, and it will also appear on Home.",
+    "action": "Turn on in Settings"
+  },
+  "open": "Open"
 }

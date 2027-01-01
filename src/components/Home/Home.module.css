@@ -116,6 +116,25 @@
   line-height: 18px;
 }
 
+/* ---------- Find by mood ---------- */
+.mood {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* As tall as the block, which arrives with its own file. */
+.moodRoom {
+  height: 384px;
+  margin-top: var(--section-gap);
+}
+
+@media (min-width: 1024px) {
+  .moodRoom {
+    height: 240px;
+  }
+}
+
 /* ---------- Heatmap teaser ---------- */
 /* Not a <Section> (no header row), so it takes the same gap itself. */
 .teaserSection {

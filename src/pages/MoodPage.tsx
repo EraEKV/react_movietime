@@ -3,11 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 import { isRefinement, type MoodLanguage, type Refinement } from '../../api/_lib/mood'
 import { MoodCardSkeleton } from '../components/Mood/MoodCard'
+import MoodExamples from '../components/Mood/MoodExamples'
 import MoodField from '../components/Mood/MoodField'
+import MoodInvite from '../components/Mood/MoodInvite'
 import MoodNote from '../components/Mood/MoodNote'
 import MoodResults from '../components/Mood/MoodResults'
 import styles from '../components/Mood/Mood.module.css'
 import { useAuth } from '../hooks/useAuth'
+import { useExperiment } from '../hooks/useExperiment'
 import { useLibrary } from '../hooks/useLibrary'
 import { findUnseen, MoodLimitError, type MoodWish } from '../services/moodService'
 import { useOnlineStatus } from '../shared/hooks/useOnlineStatus'
@@ -17,15 +20,21 @@ import Button from '../shared/ui/Button/Button'
 import ButtonLink from '../shared/ui/ButtonLink/ButtonLink'
 import Icon from '../shared/ui/Icon/Icon'
 
-const EXAMPLES = ['romance', 'interstellar', 'dinner', 'thriller', 'cozy'] as const
 const REFINE: readonly Refinement[] = ['shorter', 'newer', 'series']
 const LONG_WAIT_MS = 12_000
 
 /**
  * /mood: films and series for a wish in free words. The wish, the removed labels and the
  * refinements live in the address, so Back undoes a step and returns to the same list.
+ * An experiment: it works once turned on in Settings, until then the page says how.
  */
 export default function MoodPage() {
+  const on = useExperiment('mood')
+  const [params] = useSearchParams()
+  return on ? <MoodSearch /> : <MoodInvite query={params.get('q') ?? ''} />
+}
+
+function MoodSearch() {
   const { t, i18n } = useTranslation('mood')
   const [params, setParams] = useSearchParams()
   const { status: auth } = useAuth()
@@ -62,18 +71,6 @@ export default function MoodPage() {
     setParams(next)
   }
 
-  const examples = (
-    <ul className={styles.examples}>
-      {EXAMPLES.map((name) => (
-        <li key={name}>
-          <button type="button" onClick={() => search(t(`example.${name}`))}>
-            {t(`example.${name}`)}
-          </button>
-        </li>
-      ))}
-    </ul>
-  )
-
   return (
     <div className={cx(styles.page, query !== '' && styles.withResults)}>
       <title>{t('pageTitle')}</title>
@@ -88,7 +85,7 @@ export default function MoodPage() {
             <h2 id="mood-examples" className={styles.label}>
               {t('examples')}
             </h2>
-            {examples}
+            <MoodExamples onPick={search} />
           </section>
         )}
         {understood && request.data.labels.length > 0 && (
@@ -159,7 +156,7 @@ export default function MoodPage() {
                 title={t(understood ? 'emptyTitle' : 'confusedTitle')}
                 body={t(understood ? 'emptyBody' : 'confusedBody')}
               >
-                {examples}
+                <MoodExamples onPick={search} />
                 <Link to="/movies" state={{ focusSearch: true }} className={styles.byTitle}>
                   {t('byTitle')}
                 </Link>

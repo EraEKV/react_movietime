@@ -8,6 +8,7 @@ import { initI18n, preloadDictionaries } from './shared/i18n'
 import { registerLibraryListeners } from './store/libraryListeners'
 import { registerPreferenceListeners, startAuthSync } from './store/listeners'
 import { store } from './store/store'
+import { isExperimentOn } from './storage/experimentsStorage'
 import { watchImageLoading } from './shared/lib/imageLoading'
 import { recoverOnce } from './shared/lib/staleApp'
 import '@fontsource-variable/onest'
@@ -33,7 +34,7 @@ if (!root) throw new Error('Missing #root element in index.html')
 // The first render waits for the `common` dictionary (a few kB) so no raw keys flash.
 await initI18n(
   store.getState().preferences.language,
-  window.location.pathname === '/' ? ['home'] : [],
+  window.location.pathname === '/' ? ['home', ...(isExperimentOn('mood') ? ['mood'] : [])] : [],
 )
 
 createRoot(root).render(

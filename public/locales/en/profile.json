@@ -103,6 +103,12 @@
       "title": "App data",
       "note": "If the app looks outdated or behaves oddly, clear everything it keeps on this device and load the latest version. You’ll need to sign in again; your library and lists stay in your account.",
       "action": "Clear data and reload"
+    },
+    "experiments": {
+      "title": "Experiments",
+      "mood": "Find by mood",
+      "moodNote": "Describe in your own words what you feel like watching, and a language model picks films and series. The text you type is sent to Cloudflare’s AI service. It can take up to half a minute, and the picks can be wrong. Applies on this device.",
+      "moodOpen": "Try it"
     }
   },
   "name": {
