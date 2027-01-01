@@ -4,6 +4,7 @@ import type catalog from '../../../public/locales/en/catalog.json'
 import type collection from '../../../public/locales/en/collection.json'
 import type common from '../../../public/locales/en/common.json'
 import type dashboard from '../../../public/locales/en/dashboard.json'
+import type friends from '../../../public/locales/en/friends.json'
 import type home from '../../../public/locales/en/home.json'
 import type library from '../../../public/locales/en/library.json'
 import type lists from '../../../public/locales/en/lists.json'
@@ -24,6 +25,7 @@ declare module 'i18next' {
       auth: typeof auth
       catalog: typeof catalog
       dashboard: typeof dashboard
+      friends: typeof friends
       home: typeof home
       library: typeof library
       lists: typeof lists

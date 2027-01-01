@@ -1,15 +1,19 @@
+import type { FriendEvent } from './friends'
 import type { MemberRole, SharedCollection } from './sharing'
 
-interface NotificationBase {
+interface NoticeBase {
   id: string
-  collection: SharedCollection
-  targetId: string
-  /** The list or plan name when the notification was written. */
-  targetTitle: string
   fromName: string
   /** ISO string. */
   createdAt: string
   read: boolean
+}
+
+interface NotificationBase extends NoticeBase {
+  collection: SharedCollection
+  targetId: string
+  /** The list or plan name when the notification was written. */
+  targetTitle: string
 }
 
 /** "You were given access" (`notifications/{id}`, docs/DATA_MODEL.md), addressed by email. */
@@ -31,5 +35,12 @@ export interface SuggestionNotification extends NotificationBase {
   decision: 'accepted' | 'rejected' | null
 }
 
+/** About friends: a request (addressed by email), or an answer or a wish to be close (by uid). */
+export interface FriendNotification extends NoticeBase {
+  type: 'friend'
+  event: FriendEvent
+  fromUid: string
+}
+
 /** One in-app notification as the app reads it. */
-export type AppNotification = SharedNotification | SuggestionNotification
+export type AppNotification = SharedNotification | SuggestionNotification | FriendNotification

@@ -18,6 +18,7 @@ import {
   type Unsubscribe,
   type WriteBatch,
 } from 'firebase/firestore'
+import type { FriendEvent } from '../types/friends'
 import type { AppNotification } from '../types/notifications'
 import type { MemberRole, SharedCollection } from '../types/sharing'
 import { normalizeEmail } from '../utils/sharing'
@@ -90,17 +91,41 @@ export function addSuggestionNotice(batch: WriteBatch, notice: SuggestionNotice)
   })
 }
 
+const FRIEND_EVENTS: readonly FriendEvent[] = ['request', 'accepted', 'close', 'closeBoth']
+
+export type FriendNotice = { fromUid: string; fromName: string } & (
+  { event: 'request'; toEmail: string } | { event: Exclude<FriendEvent, 'request'>; toUid: string }
+)
+
+/** Adds a friends notice to the batch that makes the change it is about (the rules check it). */
+export function addFriendNotice(batch: WriteBatch, notice: FriendNotice): void {
+  batch.set(doc(notificationsCol), {
+    ...notice,
+    type: 'friend',
+    fromName: notice.fromName.slice(0, 80),
+    createdAt: serverTimestamp(),
+    readAt: null,
+  })
+}
+
 function toNotification(id: string, data: DocumentData): AppNotification | null {
-  const base = {
+  const notice = {
     id,
-    targetId: String(data.targetId ?? ''),
-    targetTitle: String(data.targetTitle ?? ''),
     fromName: String(data.fromName ?? ''),
     createdAt:
       data.createdAt instanceof Timestamp
         ? data.createdAt.toDate().toISOString()
         : new Date().toISOString(),
     read: data.readAt != null,
+  }
+  if (data.type === 'friend') {
+    const event = FRIEND_EVENTS.find((e) => e === data.event)
+    return event ? { ...notice, type: 'friend', event, fromUid: String(data.fromUid ?? '') } : null
+  }
+  const base = {
+    ...notice,
+    targetId: String(data.targetId ?? ''),
+    targetTitle: String(data.targetTitle ?? ''),
   }
   if (data.type === 'proposal' || data.type === 'answer') {
     if (data.collection !== 'plans') return null
@@ -180,7 +205,7 @@ export async function markAllRead(ids: string[]): Promise<void> {
  */
 export async function decline(notification: AppNotification, ownEmail: string): Promise<void> {
   if (notification.type !== 'shared') {
-    // A suggestion notice has no access to give up: it is only removed.
+    // Nothing to give up here (a friend request is answered on the Friends page): only removed.
     return deleteDoc(doc(db, 'notifications', notification.id))
   }
   const email = normalizeEmail(ownEmail)

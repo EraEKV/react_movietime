@@ -8,6 +8,7 @@ import type {
   SessionProposal,
 } from '../types/plan'
 import { offlineMessage } from '../utils/listErrors'
+import { isVisitor } from '../utils/sharing'
 import { useSubscription } from '../shared/hooks/useSubscription'
 import { useListAuthor } from './useLists'
 
@@ -35,7 +36,7 @@ export const canVote = (plan: Pick<Plan, 'kind'>, role: PlanRole) =>
  */
 export function useMarathonVotes(plan: Plan | null, role: PlanRole | null) {
   const marathon = plan?.kind === 'list' && role !== null
-  const members = marathon && role !== 'link'
+  const members = marathon && !isVisitor(role)
   const likes = useSubscription<SessionLike[]>(
     marathon && plan ? `likes:${plan.id}:${role}` : null,
     async (onData, onError) =>

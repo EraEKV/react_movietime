@@ -1,6 +1,6 @@
 // What Google Analytics is told about an address. Ours carry things that are nobody else's
-// business: a friend's email (/signup?email=), a TV code (/tv/link?code=), and the ids of lists
-// and plans, which are all it takes to open a shared one. So only known routes get through, ids
+// business: a friend's email (/signup?email=), a TV code (/tv/link?code=), a friend's invite code, and the ids of
+// lists and plans, which are all it takes to open a shared one. So only known routes get through, ids
 // that work as keys are cut, and of the query only the campaign tags (utm_*) stay.
 
 const PUBLIC = /^\/(movies|series|person|collection)\/\d+$/
@@ -14,6 +14,7 @@ const PLAIN = new Set([
   '/lists/new',
   '/planner',
   '/planner/new',
+  '/friends',
   '/dashboard',
   '/profile',
   '/profile/settings',
@@ -31,6 +32,8 @@ export function analyticsPath(pathname: string): string {
   if (/^\/(lists|planner)\/[^/]+$/.test(path)) return path.replace(/[^/]+$/, 'id')
   if (/^\/lists\/[^/]+\/edit$/.test(path)) return '/lists/id/edit'
   if (/^\/library\/[^/]+\/edit$/.test(path)) return '/library/id/edit'
+  if (/^\/friends\/[^/]+$/.test(path)) return '/friends/id'
+  if (/^\/friends\/invite\/[^/]+$/.test(path)) return '/friends/invite/code'
   return '/not-found'
 }
 

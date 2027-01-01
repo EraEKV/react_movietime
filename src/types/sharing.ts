@@ -6,8 +6,11 @@ export type Visibility = 'private' | 'link'
 /** Roles stored on a shared document for members (the owner isn't stored there). */
 export type MemberRole = 'editor' | 'viewer'
 
-/** What the current user is on a shared page: decides which actions are shown. */
-export type ShareRole = 'owner' | MemberRole | 'link'
+/**
+ * What the current user is on a shared page: decides which actions are shown. `link` and
+ * `friend` (a close friend, who sees everything of the owner) only look.
+ */
+export type ShareRole = 'owner' | MemberRole | 'link' | 'friend'
 
 /** Firestore collections that can be shared. */
 export type SharedCollection = 'lists' | 'plans'

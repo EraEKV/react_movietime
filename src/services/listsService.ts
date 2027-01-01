@@ -147,6 +147,30 @@ export function watchSharedLists(
   )
 }
 
+/**
+ * A friend's lists, recently changed first: the public ones, or all of them for a close
+ * friend (the rules accept only the query that matches the friendship). Sorted here, so the
+ * visibility filter needs no composite index.
+ */
+export function watchFriendLists(
+  uid: string,
+  close: boolean,
+  onData: (lists: TitleList[]) => void,
+  onError: (error: Error) => void,
+): Unsubscribe {
+  const owned = where('ownerUid', '==', uid)
+  return onSnapshot(
+    close ? query(listsCol, owned) : query(listsCol, owned, where('visibility', '==', 'link')),
+    (snapshot) =>
+      onData(
+        snapshot.docs
+          .map((d) => toList(d.id, d.data(ESTIMATE)))
+          .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+      ),
+    onError,
+  )
+}
+
 /** One list; `null` when it doesn't exist (or was just deleted). */
 export function watchList(
   id: string,

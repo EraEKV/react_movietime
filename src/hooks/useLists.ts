@@ -1,8 +1,9 @@
 import { useMemo } from 'react'
 import type * as ListsService from '../services/listsService'
 import type { ListAuthor, ListItem, ListRole, TitleList } from '../types/list'
-import { normalizeEmail, roleOf } from '../utils/sharing'
+import { normalizeEmail, readerRole } from '../utils/sharing'
 import { useAuth } from './useAuth'
+import { useStillReadable } from './useFriendships'
 import { useSubscription } from '../shared/hooks/useSubscription'
 
 // Lists are loaded per page (not kept in Redux): only the page that shows them needs them,
@@ -91,6 +92,9 @@ export function useList(id: string): ListState {
     async (onData, onError) => (await loadListsService()).watchListItems(id, onData, onError),
   )
 
+  const role = list.data ? readerRole(list.data, user) : null
+  const readable = useStillReadable(role, list.data?.ownerUid ?? '', user?.uid ?? null)
+
   const retry = () => {
     list.retry()
     items.retry()
@@ -104,8 +108,7 @@ export function useList(id: string): ListState {
       ? { status: 'missing', retry }
       : { status: 'error', error: list.error, retry }
   }
-  const role = list.data ? roleOf(list.data, user) : null
-  if (!list.data || !role) return { status: 'missing', retry }
+  if (!list.data || !role || !readable) return { status: 'missing', retry }
 
   return {
     status: 'ready',
