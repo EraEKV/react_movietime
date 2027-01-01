@@ -186,7 +186,7 @@ series, two anime, a new series, a film):
 | 8      | opens that episode, but not every title has a file | the episode                   |
 
 - Player 3 refuses a page that hides its address (`referrerPolicy="origin"` is needed), and
-  `localhost`: on a computer open the site by its IP address.
+  `localhost`: while developing open `http://movietime.localhost:5173`.
 - The API doesn't always answer, and only answers browsers. After three attempts `/see` opens.
 - Some series are numbered through on TMDB (season 2 of One Piece starts with episode 62). The
   players have them as one season (`toPlayerEpisode`).

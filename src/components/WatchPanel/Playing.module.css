@@ -28,11 +28,22 @@
 }
 
 .change {
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
   padding: var(--space-4);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
+}
+
+.local {
+  margin-bottom: var(--space-3);
+  color: var(--warning);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.local a {
+  text-decoration: underline;
 }
 
 .reopens {

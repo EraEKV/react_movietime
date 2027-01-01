@@ -76,7 +76,6 @@ export default function Playing({
   // Player 3 goes on to the next episode by itself: the address stays, this moves.
   const [current, setCurrent] = useState(opened)
   const [season, setSeason] = useState(opened?.season ?? null)
-  const [changing, setChanging] = useState(false)
   const [after, setAfter] = useState<'finished' | 'maybe' | null>(null)
   const [undo, setUndo] = useState<{ run: UndoWatched } | null>(null)
 
@@ -163,6 +162,7 @@ export default function Playing({
   return (
     <div className={shown ? styles.withEpisodes : undefined}>
       <div className={styles.video}>
+        {import.meta.env.DEV && reportsTime(player.number) && <LocalAddress />}
         <IframePlayer
           kpId={kpId}
           source={{
@@ -180,15 +180,19 @@ export default function Playing({
       </div>
 
       <div className={styles.under}>
+        <div className={styles.change}>
+          <PlayerPicker
+            players={players}
+            player={player}
+            translation={translation}
+            onChange={(choice) => onChoose(choice, current)}
+          />
+          <p className={styles.reopens}>
+            <Icon name="refresh" size={16} />
+            {t('pick.reopens')}
+          </p>
+        </div>
         <div className={styles.actions}>
-          <Button
-            variant="ghost"
-            icon="settings"
-            aria-expanded={changing}
-            onClick={() => setChanging(!changing)}
-          >
-            {t('pick.change')}
-          </Button>
           {current &&
             (watched ? (
               <>
@@ -208,20 +212,6 @@ export default function Playing({
               </Button>
             ))}
         </div>
-        {changing && (
-          <div className={styles.change}>
-            <PlayerPicker
-              players={players}
-              player={player}
-              translation={translation}
-              onChange={(choice) => onChoose(choice, current)}
-            />
-            <p className={styles.reopens}>
-              <Icon name="refresh" size={16} />
-              {t('pick.reopens')}
-            </p>
-          </div>
-        )}
         {film && <WatchedRow media={media} />}
 
         {after === 'finished' && (
@@ -288,5 +278,21 @@ function isLast(seasons: Season[], ref: EpisodeRef): boolean {
   const last = seasons[seasons.length - 1]
   return (
     last?.number === ref.season && last.episodes[last.episodes.length - 1]?.number === ref.episode
+  )
+}
+
+/**
+ * Only while developing. Player 3 answers "content not found" to an address without a dot, such
+ * as localhost; the same server under movietime.localhost is fine.
+ */
+function LocalAddress() {
+  const { protocol, hostname, port, pathname } = window.location
+  if (hostname !== 'localhost') return null
+  const address = `movietime.localhost:${port}`
+  return (
+    <p className={styles.local}>
+      Player 3 doesn’t work on localhost. Open{' '}
+      <a href={`${protocol}//${address}${pathname}`}>{address}</a> instead.
+    </p>
   )
 }
