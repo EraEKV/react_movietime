@@ -1,5 +1,7 @@
 {
-  // `npm run dev:live`: the Worker on this computer, for the WebSocket that `vite` can't answer.
+  // `npm run dev:live`: the Worker on this computer, for what `vite` can't answer:
+  // the WebSocket and the language model (that one always runs at Cloudflare and needs
+  // `npx wrangler login`).
   // No built site is needed. Secrets and VITE_* come from .env.local; nothing here is deployed.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "react-movietime-dev",
@@ -7,6 +9,8 @@
   "compatibility_date": "2025-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "dev": { "port": 8787 },
+  "vars": { "MOOD_NO_LIMITS": "true" },
   "durable_objects": { "bindings": [{ "name": "PEOPLE", "class_name": "PersonObject" }] },
+  "ai": { "binding": "AI", "remote": true },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PersonObject"] }],
 }

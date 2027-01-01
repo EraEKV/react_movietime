@@ -42,6 +42,7 @@ describe('MoreMenu', () => {
     await open()
     const links = screen.getAllByRole('menuitem').map((item) => item.getAttribute('href'))
     expect(links).toEqual([
+      '/mood',
       '/lists',
       '/friends',
       '/users',

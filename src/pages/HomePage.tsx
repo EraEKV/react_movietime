@@ -7,6 +7,7 @@ import HomeHero from '../components/Home/HomeHero'
 import TrendingSection from '../components/Home/TrendingSection'
 import UpNextSection from '../components/Home/UpNextSection'
 import { useAuth } from '../hooks/useAuth'
+import { useExperiment } from '../hooks/useExperiment'
 import { loadHomeShape } from '../storage/homeShapeStorage'
 import { useFetch } from '../shared/hooks/useFetch'
 import type { Paginated, SeriesListItem } from '../types/tmdb'
@@ -15,6 +16,8 @@ import styles from '../components/Home/Home.module.css'
 // Lazy: list cards aren't needed for the first paint, and most visitors have no shared
 // lists. Its own Suspense with no fallback, so loading it never blanks the page.
 const SharedWithYou = lazy(() => import('../components/Home/SharedWithYou'))
+// Only for those who turned the experiment on.
+const MoodBlock = lazy(() => import('../components/Home/MoodBlock'))
 
 /**
  * Landing page. Guests get the pitch; signed-in users get their evening first.
@@ -32,6 +35,7 @@ export default function HomePage() {
   // placeholders in place of the data: the page is laid out once and nothing is pushed down.
   // On the very first visit that is unknown, so the hero's room is kept empty for a moment.
   const [last] = useState(loadHomeShape)
+  const mood = useExperiment('mood')
   const signedIn = status === 'loading' ? last.signedIn : Boolean(user)
 
   return (
@@ -45,6 +49,11 @@ export default function HomePage() {
           <h1 className="sr-only">{t('heading')}</h1>
           <UpNextSection />
           <ContinueWatching />
+          {mood && (
+            <Suspense fallback={<div className={styles.moodRoom} />}>
+              <MoodBlock />
+            </Suspense>
+          )}
         </>
       )}
       <TrendingSection series={trendingSeries} />

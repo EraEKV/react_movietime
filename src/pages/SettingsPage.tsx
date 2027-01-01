@@ -6,6 +6,7 @@ import Button from '../shared/ui/Button/Button'
 import Card from '../shared/ui/Card/Card'
 import AvatarSetting from '../components/Settings/AvatarSetting'
 import CalendarFeed from '../components/Settings/CalendarFeed'
+import ExperimentSettings from '../components/Settings/ExperimentSettings'
 import PushSettings from '../components/Settings/PushSettings'
 import ResendVerification from '../components/Settings/ResendVerification'
 import TvSettings from '../components/Settings/TvSettings'
@@ -45,9 +46,11 @@ export default function SettingsPage() {
   const { hash } = useLocation()
   const [verifyNote, setVerifyNote] = useState<string | null>(null)
 
-  // /profile/settings#calendar (the planner's link) lands on the calendar card.
+  // Links from elsewhere land on their card: #calendar (the planner), #experiments (/mood).
   useEffect(() => {
-    if (hash === '#calendar') document.getElementById('calendar')?.scrollIntoView()
+    if (hash === '#calendar' || hash === '#experiments') {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'center' })
+    }
   }, [hash, user])
 
   if (!user) return null // ProtectedRoute guarantees a user here.
@@ -160,6 +163,17 @@ export default function SettingsPage() {
               {t('settings.calendar.title')}
             </h2>
             <CalendarFeed key={user.uid} uid={user.uid} />
+          </div>
+        </Card>
+      </div>
+
+      <div id="experiments">
+        <Card as="section" aria-labelledby="experiments-title">
+          <div className={styles.section}>
+            <h2 id="experiments-title" className={styles.sectionTitle}>
+              {t('settings.experiments.title')}
+            </h2>
+            <ExperimentSettings />
           </div>
         </Card>
       </div>

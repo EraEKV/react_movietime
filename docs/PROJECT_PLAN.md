@@ -314,6 +314,7 @@ Vitest + React Testing Library + jsdom, `npm test`:
 | ----------------------- | ------------------ | --------- | ---- |
 | `/`                     | `HomePage`         | public    |      |
 | `/about`                | `AboutPage`        | public    | ✓    |
+| `/mood`                 | `MoodPage`         | public    | ✓    |
 | `/login`                | `LoginPage`        | guest     |      |
 | `/signup`               | `SignupPage`       | guest     |      |
 | `/movies`, `/series`    | `CatalogPage`      | public    | ✓    |
@@ -424,8 +425,14 @@ Ideas in the order they make sense; what is done is crossed out.
 3. **A room for watching together**: text and voice chat and a shared countdown work with any
    player. Shared play, pause and seek need control of the player, which embedded ones don't give
    (Player 8 only takes a pause).
-4. **Search by mood in free words**: a language model turns the words into TMDB filters and titles,
-   and the results are our own cards.
+4. **Search by mood in free words**: a first version is done: `/mood` and `POST /api/mood`. The look is not final.
+   - Workers AI (`@cf/google/gemma-4-26b-a4b-it`) turns the words into limits, labels and ten titles,
+     each with a reason. It was the best of six models on 18 requests in three languages: it follows
+     the mood well, writes in all three, and costs about 24 of the 10,000 free neurons a day.
+   - It is bad at facts, so `api/_lib/moodTitles.ts` looks every title up on TMDB and checks the
+     running time, years, type and country there. When fewer than six are left, the catalogue adds
+     titles by the same limits; those have no reason (`why: null`).
+   - A new wish takes 4-12 seconds, sometimes longer; a repeated one comes from Redis at once.
 5. **Another database**: Neon (Postgres) with Prisma behind our own server code, instead of
    Firestore. About 4000 lines of services, the rules and the data would have to move, so it waits
    until there is a real need. A cache such as Redis would be a separate service.

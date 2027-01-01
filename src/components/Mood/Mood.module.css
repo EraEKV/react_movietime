@@ -1,0 +1,313 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.controls,
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.title {
+  composes: displayL from '../../shared/styles/typography.module.css';
+}
+
+.subtitle {
+  margin-top: var(--space-2);
+  color: var(--text-muted);
+}
+
+/* ---------- The wish ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunken);
+}
+
+.field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 17px;
+  line-height: 26px;
+  resize: none;
+  field-sizing: content;
+}
+
+.input::placeholder {
+  color: var(--text-subtle);
+}
+
+.fieldFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.hint {
+  color: var(--text-subtle);
+  font-size: 12px;
+}
+
+/* ---------- Examples, labels, refinements ---------- */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.label {
+  composes: overline from '../../shared/styles/typography.module.css';
+}
+
+.examples,
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.examples button,
+.token,
+.refine {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.examples button {
+  border-radius: var(--radius-lg);
+}
+
+.examples button:hover,
+.refine:hover {
+  background: var(--surface-hover);
+}
+
+.token svg {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.token,
+.refine[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.refine {
+  border-color: var(--border-strong);
+}
+
+/* ---------- Results ---------- */
+.count {
+  composes: titleL from '../../shared/styles/typography.module.css';
+}
+
+.waiting {
+  color: var(--text-muted);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li {
+  display: grid;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.card:hover {
+  border-color: var(--border-strong);
+}
+
+.poster {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--text-subtle);
+}
+
+.poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.cardTitle {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* The whole card opens the title; the actions stay above this layer. */
+.cardLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+}
+
+.why {
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-self: end;
+  min-height: var(--touch-min);
+  margin: 0 calc(var(--space-2) * -1) calc(var(--space-2) * -1);
+}
+
+.actions button {
+  padding-inline: var(--space-2);
+}
+
+.more {
+  align-self: center;
+  min-width: min(320px, 100%);
+}
+
+.end {
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ---------- Other states ---------- */
+.note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.noteTitle {
+  composes: titleM from '../../shared/styles/typography.module.css';
+}
+
+.noteBody {
+  color: var(--text-muted);
+}
+
+.byTitle {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* One column: with results the explanation is no longer needed, and they come up sooner. */
+@media (max-width: 1099px) {
+  .withResults .subtitle {
+    display: none;
+  }
+
+  .withResults .title {
+    font-size: 22px;
+    line-height: 28px;
+  }
+
+  .withResults .controls {
+    gap: var(--space-4);
+  }
+}
+
+/* The controls stay in view next to the list. */
+@media (min-width: 1100px) {
+  .withResults {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-8);
+    max-width: none;
+  }
+
+  .withResults .controls {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-6));
+  }
+
+  .withResults .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

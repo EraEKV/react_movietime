@@ -19,6 +19,7 @@ const AuthLayout = lazy(() => import('./components/auth/AuthLayout'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
 const SignupPage = lazy(() => import('./pages/SignupPage'))
 const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'))
+const MoodPage = lazy(() => import('./pages/MoodPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const CatalogPage = lazy(() => import('./pages/CatalogPage'))
 const MoviePage = lazy(() => import('./pages/MoviePage'))
@@ -84,6 +85,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
           <Route path="about" element={<AboutPage />} />
+          <Route path="mood" element={<MoodPage />} />
 
           {/* One CatalogPage for both catalogs. Different keys make React mount a new
               instance on Movies ⇄ Series instead of reusing the old one's state. */}

@@ -7,6 +7,7 @@ const PUBLIC = /^\/(movies|series|person|collection)\/\d+$/
 const PLAIN = new Set([
   '/',
   '/about',
+  '/mood',
   '/movies',
   '/series',
   '/library',

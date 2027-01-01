@@ -6,7 +6,7 @@
 /** A cache that is slower than this is worse than none. */
 const TIMEOUT_MS = 1000
 
-async function command(...parts: (string | number)[]): Promise<unknown> {
+async function command(parts: (string | number)[], timeout = TIMEOUT_MS): Promise<unknown> {
   const { UPSTASH_REDIS_REST_URL: url, UPSTASH_REDIS_REST_TOKEN: token } = process.env
   if (!url || !token) return null
   try {
@@ -14,7 +14,7 @@ async function command(...parts: (string | number)[]): Promise<unknown> {
       method: 'POST',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
       body: JSON.stringify(parts),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeout),
     })
     const { result, error } = (await response.json()) as { result?: unknown; error?: string }
     if (error) throw new Error(error)
@@ -25,9 +25,12 @@ async function command(...parts: (string | number)[]): Promise<unknown> {
   }
 }
 
-/** The stored JSON value, or null when there is none (or no Redis). */
-export async function cacheGet(key: string): Promise<unknown> {
-  const text = await command('GET', key)
+/**
+ * The stored JSON value, or null when there is none (or no Redis). `timeout` can be longer where
+ * the answer takes long to get otherwise.
+ */
+export async function cacheGet(key: string, timeout?: number): Promise<unknown> {
+  const text = await command(['GET', key], timeout)
   if (typeof text !== 'string') return null
   try {
     return JSON.parse(text)
@@ -38,5 +41,13 @@ export async function cacheGet(key: string): Promise<unknown> {
 
 /** Keeps a JSON value for `seconds`. */
 export async function cacheSet(key: string, value: unknown, seconds: number): Promise<void> {
-  await command('SET', key, JSON.stringify(value), 'EX', seconds)
+  await command(['SET', key, JSON.stringify(value), 'EX', seconds])
+}
+
+/** Adds one to a counter that disappears after `seconds`; null without Redis. */
+export async function countUp(key: string, seconds: number): Promise<number | null> {
+  const count = await command(['INCR', key])
+  if (typeof count !== 'number') return null
+  if (count === 1) await command(['EXPIRE', key, seconds])
+  return count
 }

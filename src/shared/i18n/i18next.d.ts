@@ -8,6 +8,7 @@ import type friends from '../../../public/locales/en/friends.json'
 import type home from '../../../public/locales/en/home.json'
 import type library from '../../../public/locales/en/library.json'
 import type lists from '../../../public/locales/en/lists.json'
+import type mood from '../../../public/locales/en/mood.json'
 import type notifications from '../../../public/locales/en/notifications.json'
 import type person from '../../../public/locales/en/person.json'
 import type planner from '../../../public/locales/en/planner.json'
@@ -29,6 +30,7 @@ declare module 'i18next' {
       home: typeof home
       library: typeof library
       lists: typeof lists
+      mood: typeof mood
       notifications: typeof notifications
       person: typeof person
       planner: typeof planner
