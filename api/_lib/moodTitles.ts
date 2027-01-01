@@ -13,6 +13,11 @@ export type TmdbGet = (path: string, params: Params) => Promise<Record<string, u
 /** Fewer than this looks like a failure: the catalogue adds some. */
 const ENOUGH = 6
 const FILL_TO = 8
+/**
+ * TMDB's own filter by length is loose, so some don't pass the check. Not more, though: a free
+ * Worker may make 50 requests per call, and the suggestions have used 20.
+ */
+const CANDIDATES = 14
 /** "An hour and a half" forgives a few minutes. */
 const SPARE_MINUTES = 5
 
@@ -184,7 +189,7 @@ export async function moodItems(
 
   const more = (await browse(get, answer))
     .filter(({ type, id }) => id && !seen.has(keyOf(type, id)))
-    .slice(0, FILL_TO)
+    .slice(0, CANDIDATES)
   const extra = await Promise.all(more.map(({ type, id }) => load(get, type, id, place, null)))
   return [...items, ...extra.filter(wanted)].slice(0, Math.max(items.length, FILL_TO))
 }
