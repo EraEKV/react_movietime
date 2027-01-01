@@ -200,7 +200,8 @@ navigating to a fresh copy starts with fresh state. `ShareDialog` only talks thr
 - `roleOf` gives a close friend the role `friend` on a private list or plan: read-only, like a
   link visitor. When the friendship ends, `useStillReadable` closes the open page.
 - **Presence** is a heartbeat in Firestore (`PresenceBeat` in the layout), not Realtime Database:
-  one small write every 2 minutes from people who have friends, and nothing else to set up.
+  one small write every 4 minutes from people who have friends, and nothing else to set up. A short
+  look at another tab (under 20 seconds) writes nothing.
 - **Users** (`/users`): people who chose to be shown, by name, 12 at a time (`useDirectory`), each
   with their newest public lists. The search matches the beginning of the name, which is all
   Firestore can do. `useKnownPeople` tells whether to offer Add, Cancel, Accept or the friend
