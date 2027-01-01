@@ -16,3 +16,18 @@
   composes: displayL from '../shared/styles/typography.module.css';
   overflow-wrap: anywhere;
 }
+
+/* Where a new page of results scrolls to: clear of the sticky header. Focused only by code. */
+.results {
+  scroll-margin-top: calc(var(--header-height-mobile) + var(--space-4));
+}
+
+.results:focus {
+  outline: none;
+}
+
+@media (min-width: 768px) {
+  .results {
+    scroll-margin-top: calc(var(--header-height) + var(--space-6));
+  }
+}
