@@ -1,8 +1,10 @@
 name: CI
 
+# A branch is checked through its pull request (each new commit there runs this again), and main
+# after a merge or a direct push. Checking every push as well would run the same thing twice.
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
     branches: [main]
 
@@ -24,9 +26,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: npm
+
+      # The installed packages themselves, not only npm's downloads: installing was the longest
+      # step. The key is the lock file, so any change of a dependency installs everything afresh.
+      - name: Restore node_modules
+        id: modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: modules-${{ runner.os }}-${{ hashFiles('.nvmrc', 'package-lock.json') }}
 
       - name: Install dependencies
+        if: steps.modules.outputs.cache-hit != 'true'
         run: npm ci
 
       - name: Typecheck

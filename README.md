@@ -213,7 +213,7 @@ security rules were checked separately against the emulator (not part of `npm te
 
 ### Continuous integration
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every push and on pull requests to `main`,
+GitHub Actions (`.github/workflows/ci.yml`) runs on pull requests to `main` and on pushes to `main` itself,
 on Node 24 (`.nvmrc`). It needs no secrets: the build works without `VITE_*` values, the
 host injects them for the real deployment. Steps, in order:
 
@@ -240,6 +240,7 @@ project, which is handy for trying security rules without touching production da
 | ------------------------------------------------------------- | :------: | ---------------------------------------------------------- |
 | `TMDB_TOKEN`                                                  |   yes    | TMDB read access token, server only (secret)               |
 | `OMDB_API_KEY`                                                |    no    | IMDb, Rotten Tomatoes, Metacritic ratings (secret)         |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`          |    no    | Shared cache of those ratings in Redis (secrets)           |
 | `SITE_URL`                                                    |   yes    | Address of the app, used in calendar links                 |
 | `VITE_FIREBASE_API_KEY`                                       |   yes    | Firebase web app config                                    |
 | `VITE_FIREBASE_AUTH_DOMAIN`                                   |   yes    | `<project-id>.firebaseapp.com` (off the production domain) |
