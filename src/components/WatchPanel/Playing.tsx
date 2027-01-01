@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { Season } from '../../hooks/useEpisodeRatings'
 import { useLibrary, useLibraryEntry } from '../../hooks/useLibrary'
 import { useWatchSettings } from '../../hooks/useWatchSettings'
+import { aboutTitle, track } from '../../services/analytics'
 import { loadWatchTarget } from '../../services/playbackService'
 import { useRequest } from '../../shared/hooks/useRequest'
 import { episodeCode } from '../../shared/lib/format'
@@ -136,6 +137,7 @@ export default function Playing({
   async function openNext() {
     if (!following) return
     if (after === 'maybe') await mark()
+    track('next_episode', aboutTitle(key))
     onOpen(toRef(following))
   }
 

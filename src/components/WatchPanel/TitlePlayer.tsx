@@ -4,6 +4,7 @@ import { useEpisodeRatings } from '../../hooks/useEpisodeRatings'
 import type { KinopoiskSearch } from '../../hooks/useKinopoiskSearch'
 import { useLibrary, useLibraryEntry } from '../../hooks/useLibrary'
 import { useWatchSettings } from '../../hooks/useWatchSettings'
+import { aboutTitle, track } from '../../services/analytics'
 import { loadPlayers } from '../../services/playersService'
 import { useRequest } from '../../shared/hooks/useRequest'
 import { episodeCode } from '../../shared/lib/format'
@@ -50,7 +51,8 @@ const STARTED_SECONDS = 30
  */
 export default function TitlePlayer({ kp, kpId, media, series }: TitlePlayerProps) {
   const { t } = useTranslation('catalog')
-  const entry = useLibraryEntry(mediaKey(media.mediaType, media.tmdbId))
+  const key = mediaKey(media.mediaType, media.tmdbId)
+  const entry = useLibraryEntry(key)
   const { status: libraryStatus } = useLibrary()
   const { hideSpoilers } = useWatchSettings()
   const place = useRef<HTMLDivElement>(null)
@@ -78,6 +80,8 @@ export default function TitlePlayer({ kp, kpId, media, series }: TitlePlayerProp
   function handlePlaying(seconds: number) {
     // Once per visit: a status the user changes afterwards (or an Undo) is left alone.
     if (!marked.current && seconds >= STARTED_SECONDS) marked.current = kp.markWatching(media)
+    // Exactly once for every opened video: the seconds start over with each of them.
+    if (seconds === STARTED_SECONDS) track('watch', aboutTitle(key))
   }
   const open = (episode: EpisodeRef | null) =>
     setOpened((before) => ({ id: (before?.id ?? 0) + 1, episode }))

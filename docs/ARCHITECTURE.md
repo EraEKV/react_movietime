@@ -613,6 +613,25 @@ outside the Cloudflare challenge (`docs/PROTECTION.md`). That is why the worker 
 service worker, all caches, IndexedDB and the session and local storage, then opens the app. The
 user is signed out; only a guest's library is kept, because it exists nowhere else.
 
+### Analytics
+
+Google Analytics 4 through Firebase (`services/analytics.ts`), only on the production host and never
+for a browser that asks not to be tracked. Every route sends a `page_view` with a cleaned address
+(`utils/analyticsPath.ts`) and a `content_group` ("movie page", "planner"…).
+
+| Event                                            | When                                        | Parameters                   |
+| ------------------------------------------------ | ------------------------------------------- | ---------------------------- |
+| `open_picker`                                    | "Watch" was pressed                         | `content_type`, `content_id` |
+| `watch`                                          | A video has been playing for 30 seconds     | `content_type`, `content_id` |
+| `finish`, `next_episode`                         | Watched to the end; went on to the next one | `content_type`, `content_id` |
+| `watch_on_tv`, `tv_linked`                       | Sent to the TV; a TV was linked             | the title for the first one  |
+| `add_to_library`, `rate`                         | A title was added or scored                 | `content_type` only          |
+| `search`, `mood_search`                          | A result was opened; a mood search answered | none, never the words        |
+| `create_list`, `create_plan`, `sign_up`, `login` | As named                                    | `content_type` or `method`   |
+
+Until the episode picker `watch` meant pressing the button; that is `open_picker` now. Standard
+reports are a day or two behind (Realtime is not), and ad blockers cut off part of the visits.
+
 ### Hosting and the Worker
 
 The site is served by one Cloudflare Worker (`wrangler.jsonc`). The built `dist/` is its static

@@ -28,6 +28,7 @@ import type { MediaKey } from '../types/media'
 import { coversAfterAdd } from '../utils/lists'
 import { mediaKey, parseMediaKey } from '../utils/media'
 import { logActivity } from './activityService'
+import { track } from './analytics'
 import { db } from './firestore'
 
 // lists/{listId} and lists/{listId}/items/{mediaKey} (docs/DATA_MODEL.md).
@@ -227,6 +228,7 @@ export async function createList(owner: ListAuthor, draft: ListDraft): Promise<s
   })
   // After the list exists; not awaited, so a failed log never fails the create (or a copy).
   logActivity(owner.uid, { type: 'list.create', title: draft.name, refId: ref.id })
+  track('create_list')
   return ref.id
 }
 

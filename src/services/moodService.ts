@@ -1,5 +1,6 @@
 import type { MoodLanguage, MoodResult, Refinement } from '../../api/_lib/mood'
 import type { LibraryEntry } from '../types/library'
+import { track } from './analytics'
 import { moodKey, titlesToSkip, withoutWatched } from '../utils/mood'
 import { loadAuthService } from './loadAuthService'
 
@@ -45,6 +46,7 @@ export async function findByMood(wish: MoodWish, signal?: AbortSignal): Promise<
   if (!response.ok || !data) throw new Error(`mood-${response.status}`)
   const result = data as unknown as MoodResult
   answers.set(body, result)
+  track('mood_search')
   return result
 }
 

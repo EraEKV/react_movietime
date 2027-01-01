@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { KinopoiskSearch } from '../../hooks/useKinopoiskSearch'
 import { useLibraryEntry } from '../../hooks/useLibrary'
 import { useLinkedTv } from '../../hooks/useLinkedTv'
-import { track } from '../../services/analytics'
+import { aboutTitle, track } from '../../services/analytics'
 import { useTimedState } from '../../shared/hooks/useTimedState'
 import type { TvRequest } from '../../services/tvService'
 import Button from '../../shared/ui/Button/Button'
@@ -67,7 +67,7 @@ export default function WatchOnTvButton({
         ...(request ?? (await usualChoice(media, entry))),
       })
       showResult('sent')
-      track('watch_on_tv', { content_id: key })
+      track('watch_on_tv', aboutTitle(key))
     } catch {
       showResult('failed')
     } finally {

@@ -4,6 +4,7 @@ import {
   createSlice,
   type PayloadAction,
 } from '@reduxjs/toolkit'
+import { track } from '../services/analytics'
 import type * as LibraryService from '../services/libraryService'
 import type { LibraryChanges, LibraryEntry, LibraryMedia, LibraryStatus } from '../types/library'
 import type { MediaKey } from '../types/media'
@@ -179,6 +180,8 @@ export const addToLibrary =
   (dispatch) => {
     // `extra` saves e.g. a score in the same write, instead of an add and then an update.
     const entry = { ...createEntry(media, status, new Date().toISOString()), ...extra }
+    track('add_to_library', { content_type: media.mediaType })
+    if (extra.score) track('rate', { content_type: media.mediaType })
     return dispatch(
       persist(
         () => dispatch(guestEntrySaved(entry)),
@@ -194,6 +197,14 @@ export const updateLibraryEntry =
     if (!entry) return Promise.resolve()
 
     const next = applyChanges(entry, changes, new Date().toISOString())
+    // Taking a score back isn't rating: then there is no score, or one episode's fewer.
+    const episodes = (scores: LibraryEntry['episodeScores'] = {}) => Object.keys(scores).length
+    if (
+      changes.score ||
+      (changes.episodeScores && episodes(changes.episodeScores) >= episodes(entry.episodeScores))
+    ) {
+      track('rate', { content_type: entry.mediaType })
+    }
     const completed =
       next.status === 'completed' && entry.status !== 'completed'
         ? 'set'

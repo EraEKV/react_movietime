@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { createSearchParams, Link } from 'react-router'
 import { useSiteSearch } from '../../hooks/useSiteSearch'
+import { track } from '../../services/analytics'
 import { imageUrl } from '../../shared/api/tmdb'
 import { cx } from '../../shared/lib/cx'
 import { getYear } from '../../shared/lib/format'
@@ -42,6 +43,12 @@ export default function HeaderSearchResults({
   const ids = useId()
 
   if (search.tooShort) return null
+
+  // Only that something was found and opened, never what was typed.
+  function pick() {
+    track('search')
+    onPick()
+  }
 
   function handleKeyDown(event: KeyboardEvent) {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
@@ -108,7 +115,7 @@ export default function HeaderSearchResults({
                   <Link
                     to={`/${item.mediaType === 'movie' ? 'movies' : 'series'}/${item.id}`}
                     className={styles.resultLink}
-                    onClick={onPick}
+                    onClick={pick}
                   >
                     <span className={styles.resultPoster} aria-hidden="true">
                       {poster ? (
@@ -133,11 +140,7 @@ export default function HeaderSearchResults({
               const poster = imageUrl(item.posterPath, 'w92')
               return (
                 <li key={item.id}>
-                  <Link
-                    to={`/collection/${item.id}`}
-                    className={styles.resultLink}
-                    onClick={onPick}
-                  >
+                  <Link to={`/collection/${item.id}`} className={styles.resultLink} onClick={pick}>
                     <span className={styles.resultPoster} aria-hidden="true">
                       {poster ? (
                         <img src={poster} alt="" loading="lazy" />
@@ -159,7 +162,7 @@ export default function HeaderSearchResults({
           <ResultGroup id={`${ids}-people`} label={t('header.groupPeople')}>
             {people.map((item) => (
               <li key={item.id}>
-                <Link to={`/person/${item.id}`} className={styles.resultLink} onClick={onPick}>
+                <Link to={`/person/${item.id}`} className={styles.resultLink} onClick={pick}>
                   <span className={styles.resultPhoto} aria-hidden="true">
                     <PersonPhoto path={item.photoPath} size="w92" iconSize={18} />
                   </span>
@@ -178,7 +181,7 @@ export default function HeaderSearchResults({
           to={{ pathname: allCatalog, search: `?${createSearchParams({ q: found.query })}` }}
           className={styles.resultsAll}
           data-all-results
-          onClick={onPick}
+          onClick={pick}
         >
           {t('header.allResults')}
           <Icon name="arrow-right" size={14} />

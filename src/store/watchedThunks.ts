@@ -1,3 +1,4 @@
+import { aboutTitle, track } from '../services/analytics'
 import type { LibraryChanges, LibraryMedia, SeriesProgress } from '../types/library'
 import { watchedChanges } from '../utils/episodes'
 import { mediaKey } from '../utils/media'
@@ -18,6 +19,7 @@ const change =
   (media: LibraryMedia, changes: LibraryChanges): AppThunk<Promise<UndoWatched>> =>
   async (dispatch, getState) => {
     const key = mediaKey(media.mediaType, media.tmdbId)
+    track('finish', aboutTitle(key))
     const before = selectLibraryEntry(getState(), key)
     if (!before) {
       await dispatch(addToLibrary(media, changes.status, changes))
