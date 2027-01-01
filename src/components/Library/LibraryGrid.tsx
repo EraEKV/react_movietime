@@ -9,7 +9,14 @@ import PosterGrid from '../PosterCard/PosterGrid'
 import StatusMarker from '../StatusMarker/StatusMarker'
 
 /** Poster view of the library: status as a badge, series progress as a bar. */
-export default function LibraryGrid({ entries }: { entries: LibraryEntry[] }) {
+export default function LibraryGrid({
+  entries,
+  theirs = false,
+}: {
+  entries: LibraryEntry[]
+  /** A close friend's library: the score is theirs, not yours. */
+  theirs?: boolean
+}) {
   const { t } = useTranslation('library')
   return (
     <PosterGrid label={t('title')}>
@@ -26,7 +33,7 @@ export default function LibraryGrid({ entries }: { entries: LibraryEntry[] }) {
                 entry.progress
                   ? episodeCode(entry.progress.season, entry.progress.episode)
                   : entry.score
-                    ? t('yourScore', { score: entry.score })
+                    ? t(theirs ? 'theirScore' : 'yourScore', { score: entry.score })
                     : undefined
               }
               rating={entry.tmdbRating}

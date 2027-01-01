@@ -112,6 +112,7 @@
     "more_one": "ещё {{count}}",
     "more_few": "ещё {{count}}",
     "more_many": "ещё {{count}}",
-    "more_other": "ещё {{count}}"
+    "more_other": "ещё {{count}}",
+    "friendBanner": "Вы видите этот список, потому что вы с {{owner}} близкие друзья. Скопируйте его к себе, чтобы вносить изменения."
   }
 }

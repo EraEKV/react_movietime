@@ -31,7 +31,7 @@ import { listErrorMessage, offlineMessage } from '../utils/listErrors'
 import { noticeFromState } from '../shared/lib/notice'
 import { canEditItems, coversAfterAdd, coversOf, titlesCount } from '../utils/lists'
 import { loginPath } from '../shared/lib/redirect'
-import { memberName, membersOf, roleLabel } from '../utils/sharing'
+import { isVisitor, memberName, membersOf, roleLabel } from '../utils/sharing'
 import type { MemberRole } from '../types/sharing'
 import NotFoundPage from './NotFoundPage'
 import styles from './ListPage.module.css'
@@ -200,7 +200,7 @@ function ListView({ id }: { id: string }) {
   const movieCount = items?.filter((item) => item.mediaType === 'movie').length ?? 0
 
   // Members' names are shown to the people on the list; a link visitor sees only the owner.
-  const members = role === 'link' ? [] : membersOf(list)
+  const members = isVisitor(role) ? [] : membersOf(list)
   const people = [list.ownerName, ...members.map((m) => memberName(m.email))]
 
   let actions
@@ -295,6 +295,10 @@ function ListView({ id }: { id: string }) {
         <Banner>{user ? t('page.linkBannerUser') : t('page.linkBannerGuest')}</Banner>
       )}
 
+      {role === 'friend' && (
+        <Banner icon="users">{t('page.friendBanner', { owner: list.ownerName })}</Banner>
+      )}
+
       <header className={styles.header}>
         <span className={styles.emoji} aria-hidden="true">
           {list.emoji}
@@ -317,7 +321,7 @@ function ListView({ id }: { id: string }) {
       </header>
 
       {/* Members can plan the list's movies; the plan is theirs, the list stays as it is. */}
-      {user && role !== 'link' && movieCount > 0 && (
+      {user && !isVisitor(role) && movieCount > 0 && (
         <MarathonCard listId={list.id} movies={movieCount} />
       )}
 
@@ -489,7 +493,7 @@ function peopleLine(
   members: { email: string; role: MemberRole }[],
   role: ListRole,
 ): string {
-  if (role === 'link') return i18n.t('lists:page.byOwner', { owner: ownerName })
+  if (isVisitor(role)) return i18n.t('lists:page.byOwner', { owner: ownerName })
   const shown = members.slice(0, 3).map((m) =>
     i18n.t('lists:page.memberRole', {
       name: memberName(m.email),

@@ -50,6 +50,7 @@ export default function UserMenu() {
       }
       items={[
         { label: t('nav.profile'), icon: 'user', to: '/profile' },
+        { label: t('nav.friends'), icon: 'users', to: '/friends' },
         { label: t('nav.dashboard'), icon: 'chart', to: '/dashboard' },
         { label: t('nav.settings'), icon: 'settings', to: '/profile/settings' },
         { kind: 'divider' },

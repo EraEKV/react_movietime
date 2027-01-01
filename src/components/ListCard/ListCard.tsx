@@ -12,10 +12,12 @@ interface ListCardProps {
   list: TitleList
   /** Set on lists shared with you: shows the owner and your role instead of visibility. */
   role?: Exclude<ListRole, 'owner'>
+  /** A friend's list: its other people are not shown. */
+  visitor?: boolean
 }
 
 /** A list in a grid: 4-poster collage, emoji tile, name, count and a badge. */
-export default function ListCard({ list, role }: ListCardProps) {
+export default function ListCard({ list, role, visitor = false }: ListCardProps) {
   const { t } = useTranslation('lists')
   // Always four cells, empty ones stay as sunken tiles.
   const cells = Array.from({ length: LIST_COVERS }, (_, i) => list.covers[i] ?? null)
@@ -41,9 +43,12 @@ export default function ListCard({ list, role }: ListCardProps) {
           {role ? (
             <RoleBadge role={role} />
           ) : (
-            <VisibilityBadge visibility={list.visibility} members={list.memberEmails.length} />
+            <VisibilityBadge
+              visibility={list.visibility}
+              members={visitor ? 0 : list.memberEmails.length}
+            />
           )}
-          {list.memberEmails.length > 0 && <AvatarStack people={people} size={24} />}
+          {!visitor && list.memberEmails.length > 0 && <AvatarStack people={people} size={24} />}
         </div>
       </div>
     </Link>

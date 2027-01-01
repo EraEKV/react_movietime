@@ -49,7 +49,7 @@ import {
 import { loginPath } from '../shared/lib/redirect'
 import { likesOf, myProposal, openProposals } from '../utils/marathonVotes'
 import { groupByWeek, missedSessions, toIcs, unitsLabel, weekLabel } from '../utils/schedule'
-import { memberName, membersOf, roleLabel, shareUrl } from '../utils/sharing'
+import { isVisitor, memberName, membersOf, roleLabel, shareUrl } from '../utils/sharing'
 import type { MemberRole } from '../types/sharing'
 import NotFoundPage from './NotFoundPage'
 import styles from './PlanPage.module.css'
@@ -200,7 +200,7 @@ function PlanView({ id }: { id: string }) {
     }
   }
 
-  const members = role === 'link' ? [] : membersOf(plan)
+  const members = isVisitor(role) ? [] : membersOf(plan)
   const people = [plan.ownerName, ...members.map((m) => memberName(m.email))]
   const poster = imageUrl(plan.media?.posterPath ?? firstMoviePoster(sessions), 'w185')
   const progress = planProgress(plan)
@@ -427,6 +427,10 @@ function PlanView({ id }: { id: string }) {
         <Banner>{user ? t('plan.linkBannerUser') : t('plan.linkBannerGuest')}</Banner>
       )}
 
+      {role === 'friend' && (
+        <Banner icon="users">{t('plan.friendBanner', { owner: plan.ownerName })}</Banner>
+      )}
+
       <header className={styles.header}>
         <PlanPoster src={poster} icon={plan.kind === 'series' ? 'tv' : 'film'} />
         <div className={styles.heading}>
@@ -486,7 +490,7 @@ function PlanView({ id }: { id: string }) {
           title={t('plan.finishedTitle')}
           body={t(plan.kind === 'series' ? 'plan.finishedSeries' : 'plan.finishedBody')}
           actions={
-            role !== 'link' && plan.kind === 'series' && plan.media ? (
+            !isVisitor(role) && plan.kind === 'series' && plan.media ? (
               <ButtonLink
                 to={`/planner/new?series=${plan.media.tmdbId}`}
                 variant="primary"
@@ -747,7 +751,7 @@ function peopleLine(
   members: { email: string; role: MemberRole }[],
   role: PlanRole,
 ): string {
-  if (role === 'link') return i18n.t('lists:page.byOwner', { owner: ownerName })
+  if (isVisitor(role)) return i18n.t('lists:page.byOwner', { owner: ownerName })
   const shown = members.slice(0, 3).map((m) =>
     i18n.t('lists:page.memberRole', {
       name: memberName(m.email),
