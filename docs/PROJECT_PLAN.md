@@ -436,6 +436,12 @@ Ideas in the order they make sense; what is done is crossed out.
 5. **Another database**: Neon (Postgres) with Prisma behind our own server code, instead of
    Firestore. About 4000 lines of services, the rules and the data would have to move, so it waits
    until there is a real need. A cache such as Redis would be a separate service.
+6. **A page with all UI components, `/ui`**, only in development (not in the production build), right
+   before the redesign. Buttons, fields, cards, chips, toasts, empty and error states next to each
+   other, in every state, with switches for the theme and the language, so a change of colours or
+   spacing is seen everywhere at once. Storybook was considered and is too much for one person and
+   one app: about 45 component folders would need stories kept up to date, plus another build. It
+   is worth another look when somebody else joins or a second project needs the components.
 
 ## Layered structure (FSD-like): `shared/` done, the rest is an idea
 
