@@ -161,11 +161,9 @@ How it works in detail: [DATA_MODEL.md → Sharing](DATA_MODEL.md#sharing-and-ro
   plans. Both have to agree; either one ends it for both at once.
 - Removing a friend removes all of this. Lists and plans shared by email stay shared.
 
-**Idea, not built: watching together.** A shared "we are watching now" room for two friends. The
-video plays in someone else's player, which takes no commands, so play, pause and position can't be
-synchronised. Possible without control of the player: a shared countdown to press play together, a
-chat next to the player, "Dana is watching …" in the friends list and, in Player 3, which reports
-its time, how far apart the two are.
+**Idea, not built: watching together.** A shared room where pause, play and seek by one person happen
+for everybody. Checked on 2027-01-02: Player 3 takes commands from the page (see the table below), so
+this is possible with it. The room itself can use the WebSocket connection that online status has.
 
 **The player** embeds `iframe.cloud/see/<id>`, the page that lists all the players of a title
 (1, 2, 3, 8…). The other page, `/iframe/<id>`, has one plain player and a link to `/see`, so it only
@@ -185,6 +183,9 @@ series, two anime, a new series, a film):
 | 3      | opens that episode, also in a chosen translation   | play, pause, the current time |
 | 8      | opens that episode, but not every title has a file | the episode                   |
 
+- **Player 3 takes commands**: a JSON string through `postMessage`, `{"api":"play"}`, `{"api":"pause"}`,
+  `{"api":"seek","value":900}` and `{"api":"duration"}` (the answer is an event with the real length).
+  Play and pause take about 12 ms, a seek under a second. Player 8 only takes a pause.
 - Player 3 refuses a page that hides its address (`referrerPolicy="origin"` is needed), and
   `localhost`: while developing open `http://movietime.localhost:5173`.
 - The API only answers browsers and goes silent for 10-15 seconds now and then, sooner when asked
@@ -447,8 +448,7 @@ Ideas in the order they make sense; what is done is crossed out.
 2. ~~A WebSocket connection~~: done, for online status (`worker/person.ts`). Next uses: text chat,
    reactions and the signals that set up a voice call.
 3. **A room for watching together**: text and voice chat and a shared countdown work with any
-   player. Shared play, pause and seek need control of the player, which embedded ones don't give
-   (Player 8 only takes a pause).
+   player. Shared play, pause and seek work with Player 3, which takes commands (section 3.6.1).
 4. **Search by mood in free words**: a first version is done: `/mood` and `POST /api/mood`. The look is not final.
    - Workers AI (`@cf/google/gemma-4-26b-a4b-it`) turns the words into limits, labels and ten titles,
      each with a reason. It was the best of six models on 18 requests in three languages: it follows
