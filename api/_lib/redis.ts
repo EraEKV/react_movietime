@@ -40,3 +40,11 @@ export async function cacheGet(key: string): Promise<unknown> {
 export async function cacheSet(key: string, value: unknown, seconds: number): Promise<void> {
   await command('SET', key, JSON.stringify(value), 'EX', seconds)
 }
+
+/** Adds one to a counter that disappears after `seconds`; null without Redis. */
+export async function countUp(key: string, seconds: number): Promise<number | null> {
+  const count = await command('INCR', key)
+  if (typeof count !== 'number') return null
+  if (count === 1) await command('EXPIRE', key, seconds)
+  return count
+}

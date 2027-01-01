@@ -60,7 +60,9 @@ export default function devApi(mode: string): Plugin {
         const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`)
         const target = url.pathname.startsWith('/api/') ? route(url) : null
         const file = target && resolve(server.config.root, 'api', `${target.name}.ts`)
-        if (!target || !file || !existsSync(file)) return next()
+        // The language model is a binding of the Worker: with it running, the proxy takes over.
+        const inWorker = target?.name === 'mood' && process.env.VITE_LIVE === 'true'
+        if (!target || !file || inWorker || !existsSync(file)) return next()
 
         try {
           const module = (await server.ssrLoadModule(`/api/${target.name}.ts`)) as Record<

@@ -6,6 +6,7 @@
 //   /__/*    Firebase's auth helper pages, proxied so that sign-in works on our own domain.
 // Handlers are imported on demand, so one that cannot start here only fails its own route.
 
+import type { MoodEnv } from '../api/mood.js'
 import { LIVE_PATH } from '../api/_lib/live.js'
 import { cachedTmdb } from './cache.js'
 import { connect, type LiveEnv } from './live.js'
@@ -13,14 +14,15 @@ import { connect, type LiveEnv } from './live.js'
 // Cloudflare finds the Durable Object's class among the exports of this file.
 export { PersonObject } from './live.js'
 
-type Handler = (request: Request) => Response | Promise<Response>
+/** `env` is for the few handlers that use a binding of the Worker (api/mood.ts). */
+type Handler = (request: Request, env: Env) => Response | Promise<Response>
 type Module = Partial<Record<string, Handler>>
 
 interface ExecutionContext {
   waitUntil(promise: Promise<unknown>): void
 }
 
-interface Env extends LiveEnv {
+interface Env extends LiveEnv, MoodEnv {
   ASSETS: { fetch: (request: Request) => Promise<Response> }
   FIREBASE_AUTH_HOST: string
 }
@@ -28,6 +30,7 @@ interface Env extends LiveEnv {
 const routes: Record<string, () => Promise<Module>> = {
   tmdb: () => import('../api/tmdb.js'),
   ratings: () => import('../api/ratings.js'),
+  mood: () => import('../api/mood.js'),
   kinopoisk: () => import('../api/kinopoisk.js'),
   ics: () => import('../api/ics.js'),
   push: () => import('../api/push.js'),
@@ -79,7 +82,8 @@ export default {
     try {
       const handler = (await routes[target.name]?.())?.[request.method]
       if (!handler) return Response.json({ error: 'method-not-allowed' }, { status: 405 })
-      const run = () => handler(target.url === url ? request : new Request(target.url, request))
+      const run = () =>
+        handler(target.url === url ? request : new Request(target.url, request), env)
       return target.name === 'tmdb' ? await cachedTmdb(request, context, run) : await run()
     } catch (error) {
       console.error(`/api/${target.name} failed`, error)
