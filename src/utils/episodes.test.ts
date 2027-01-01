@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { Season } from '../hooks/useEpisodeRatings'
 import type { SeriesProgress } from '../types/library'
-import { episodeAfter, isWatched, nextUnwatched, progressAt, watchedChanges } from './episodes'
+import {
+  episodeAfter,
+  isWatched,
+  nextUnwatched,
+  progressAt,
+  startEpisode,
+  watchedChanges,
+} from './episodes'
 
 const season = (number: number, first: number, dates: (string | null)[]): Season => ({
   number,
@@ -54,6 +61,21 @@ describe('the next episode', () => {
     expect(isWatched(seasons, at(1, 2, 2), { season: 1, episode: 1 })).toBe(true)
     expect(isWatched(seasons, at(1, 2, 2), { season: 2, episode: 1 })).toBe(false)
     expect(isWatched(seasons, null, { season: 1, episode: 1 })).toBe(false)
+  })
+})
+
+describe('startEpisode', () => {
+  const entry = (status: 'watching' | 'completed', progress: SeriesProgress | null) => ({
+    status,
+    progress,
+  })
+  it('is the next one, or the newest when there is nothing new', () => {
+    expect(code(startEpisode(seasons, undefined, day))).toBe('S1E1')
+    expect(code(startEpisode(seasons, entry('watching', at(1, 1, 1)), day))).toBe('S1E2')
+    expect(code(startEpisode(seasons, entry('watching', at(2, 1, 3)), day))).toBe('S2E1')
+  })
+  it('is the first one again after the series was completed', () => {
+    expect(code(startEpisode(seasons, entry('completed', null), day))).toBe('S1E1')
   })
 })
 

@@ -38,6 +38,20 @@ export function nextUnwatched(
   return next && hasAired(next, day) ? next : null
 }
 
+/**
+ * Where to start: the next unwatched episode, the newest one when everything that is out has
+ * been watched, and the very first for a series that is completed (a second viewing).
+ */
+export function startEpisode(
+  seasons: Season[],
+  entry: Pick<LibraryEntry, 'status' | 'progress'> | undefined,
+  day = today(),
+): Episode | null {
+  const out = inOrder(seasons).filter((episode) => hasAired(episode, day))
+  if (entry?.status === 'completed') return out[0] ?? null
+  return nextUnwatched(seasons, entry?.progress ?? null, day) ?? out[out.length - 1] ?? null
+}
+
 /** The one right after `ref`, when it is out. */
 export function episodeAfter(seasons: Season[], ref: EpisodeRef, day = today()): Episode | null {
   const episodes = inOrder(seasons)
@@ -45,6 +59,10 @@ export function episodeAfter(seasons: Season[], ref: EpisodeRef, day = today()):
   const next = index === -1 ? undefined : episodes[index + 1]
   return next && hasAired(next, day) ? next : null
 }
+
+/** The number TMDB gives to the first episode of a season: usually 1 (see toPlayerEpisode). */
+export const firstNumber = (seasons: Season[], season: number): number =>
+  seasons.find((item) => item.number === season)?.episodes[0]?.number ?? 1
 
 export const isWatched = (
   seasons: Season[],

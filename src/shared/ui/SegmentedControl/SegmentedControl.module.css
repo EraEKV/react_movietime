@@ -42,6 +42,17 @@
   box-shadow: var(--shadow-1);
 }
 
+.option:has(.note) {
+  flex-direction: column;
+  gap: 0;
+}
+
+.note {
+  color: var(--accent);
+  font-size: 11px;
+  line-height: 14px;
+}
+
 /* Phones, long labels: three options share the whole row and the icon sits above its label,
    so nothing wraps mid-word and nothing overflows at 320px. */
 @media (max-width: 479px) {
