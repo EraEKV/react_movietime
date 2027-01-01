@@ -3,7 +3,9 @@ import { GET } from './credits'
 
 const call = (query: string) => GET(new Request(`https://x.test/api/credits${query}`))
 const upstream = (body: unknown, status = 200) => {
-  const mock = vi.fn((_url: string) => Promise.resolve(Response.json(body, { status })))
+  const mock = vi.fn<(url: string) => Promise<Response>>(() =>
+    Promise.resolve(Response.json(body, { status })),
+  )
   vi.stubGlobal('fetch', mock)
   return mock
 }
