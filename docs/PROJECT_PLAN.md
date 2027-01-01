@@ -168,6 +168,25 @@ and position can't be synchronised. What is possible without control of the play
 countdown to press play together, a chat next to the player, and "Dana is watching …" in the
 friends list.
 
+**Idea, not built: our own player and episode picker.** Today the page embeds
+`iframe.cloud/iframe/<id>`. It offers one source of its own as "Player 1", and its "Player 2" is
+only a link to the older `/see/<id>` page, which has the full list (players 1–8). When `/iframe`
+finds no video it waits up to 12 seconds and then goes to `/see` by itself.
+
+- **Not possible:** a script of ours inside the iframe. It is another site, so the browser gives
+  no access to its page, and its code sends no messages to ours and listens to none. It also
+  takes no season or episode from the address; it remembers them in its own storage.
+- **Easy first step:** a switch above the player, "Simple" (`/iframe`) or "All players" (`/see`),
+  remembered on the device. It skips the wait and the second choice of a player.
+- **Bigger step:** skip `/see` and show its list in our own UI. `/see` loads the players' addresses
+  in the browser from a third-party API, so each one could be opened in our iframe directly. To
+  check first: whether that API answers our domain (CORS), and whether Player 1 and Player 3
+  accept a season and an episode in the address.
+- **Episode picker** (TV first, then phones), only if the address accepts an episode: before the
+  player starts, seasons as tabs and episodes as a horizontal row with stills from TMDB, moved
+  through with the remote. Stills and titles of unwatched episodes can be spoilers: blur them, or
+  show only the number.
+
 ### 3.7 Watch Planner (custom business feature)
 
 This connects the primary entity (TMDB titles and episodes) with the user's data (library,

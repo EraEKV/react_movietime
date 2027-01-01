@@ -692,14 +692,15 @@ Sessions are queried inside one plan by `date` (single-field index, created auto
 
 ## localStorage keys (guests)
 
-| Key                        | Module                          | Content                                    |
-| -------------------------- | ------------------------------- | ------------------------------------------ |
-| `movietime.library.v1`     | `storage/libraryStorage.ts`     | Guest library entries                      |
-| `movietime.preferences.v1` | `storage/preferencesStorage.ts` | `{ theme, language }`                      |
-| `movietime.watchRegion.v1` | `storage/watchRegionStorage.ts` | Country for "Where to watch" (`US`)        |
-| `movietime.kpIds.v1`       | `hooks/useKinopoiskSearch.ts`   | Kinopoisk ids seen on this device          |
-| `movietime.tv.v1`          | `storage/tvStorage.ts`          | On a TV: its code and whether it is linked |
-| `movietime.watchlist.v1`   | (legacy, midterm)               | Migrated to the library once, then removed |
+| Key                        | Module                          | Content                                                           |
+| -------------------------- | ------------------------------- | ----------------------------------------------------------------- |
+| `movietime.library.v1`     | `storage/libraryStorage.ts`     | Guest library entries                                             |
+| `movietime.preferences.v1` | `storage/preferencesStorage.ts` | `{ theme, language }`                                             |
+| `movietime.watchRegion.v1` | `storage/watchRegionStorage.ts` | Country for "Where to watch" (`US`)                               |
+| `movietime.kpIds.v1`       | `hooks/useKinopoiskSearch.ts`   | Kinopoisk ids seen on this device                                 |
+| `movietime.tv.v1`          | `storage/tvStorage.ts`          | On a TV: its code and whether it is linked                        |
+| `movietime.home.v1`        | `storage/homeShapeStorage.ts`   | Home's last layout: signed in or not, sizes and counts, no titles |
+| `movietime.watchlist.v1`   | (legacy, midterm)               | Migrated to the library once, then removed                        |
 
 ### Sessions that overlap
 
