@@ -42,7 +42,7 @@ function chunk<T>(list: T[], size: number): T[][] {
 }
 
 /** Keeps only what the heatmap needs; unaired or unvoted episodes get rating: null. */
-function toSeason(raw: RawSeason, today: string): Season {
+export function toSeason(raw: RawSeason, today: string): Season {
   return {
     number: raw.season_number,
     name: raw.name,

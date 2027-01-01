@@ -9,6 +9,10 @@ export interface SegmentOption<V extends string> {
   value: V
   label: string
   icon?: IconName
+  /** A short word under the label: "Best". */
+  note?: string
+  /** What a screen reader says instead of a label that is too short, e.g. "Player 3". */
+  name?: string
   /** For icon-only segments. */
   hideLabel?: boolean
 }
@@ -54,14 +58,15 @@ export default function SegmentedControl<V extends string>({
             key={option.value}
             type="button"
             role="radio"
-            className={styles.option}
+            className={cx(styles.option, option.note && styles.noted)}
             aria-checked={checked}
-            aria-label={option.hideLabel ? option.label : undefined}
+            aria-label={option.name ?? (option.hideLabel ? option.label : undefined)}
             tabIndex={checked ? 0 : -1}
             onClick={() => onChange(option.value)}
           >
             {option.icon && <Icon name={option.icon} size={16} />}
             {!option.hideLabel && option.label}
+            {option.note && <small className={styles.note}>{option.note}</small>}
           </button>
         )
       })}

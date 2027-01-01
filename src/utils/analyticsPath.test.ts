@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { analyticsPath, analyticsUrl } from './analyticsPath'
+import { analyticsPath, analyticsUrl, contentGroup } from './analyticsPath'
 
 describe('analyticsPath', () => {
   it.each([
@@ -24,4 +24,16 @@ it('sends no email, invite or TV code from the query, only campaign tags', () =>
   expect(url('/signup', '?invite=lists/abc&email=dan@example.com')).toBe('https://m.test/signup')
   expect(url('/tv/link', '?code=ABCD2345')).toBe('https://m.test/tv/link')
   expect(url('/', '?utm_source=tg&email=x')).toBe('https://m.test/?utm_source=tg')
+})
+
+it('puts pages of one kind together', () => {
+  const groups = ['/', '/movies', '/movies/603', '/series/1396', '/planner/aB3xSecret', '/a@b.co']
+  expect(groups.map(contentGroup)).toEqual([
+    'home',
+    'movies',
+    'movie page',
+    'series page',
+    'planner',
+    'not-found',
+  ])
 })

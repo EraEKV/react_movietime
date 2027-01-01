@@ -1,0 +1,119 @@
+/* The sizes are variables: the TV (TvPicker.module.css) only changes those. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap, var(--space-2));
+  flex: none;
+  width: var(--card-width, 212px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.card:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.still {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.watched .still img {
+  opacity: 0.6;
+}
+
+/* Scaled up, so the blur has no see-through edge. */
+.hidden img {
+  filter: blur(14px) saturate(0.7);
+  transform: scale(1.15);
+}
+
+.card[aria-pressed='true'] .still {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--text-subtle);
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.badge {
+  position: absolute;
+  left: var(--space-2);
+  top: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: calc(100% - 2 * var(--space-2));
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-xs);
+  font-size: var(--card-small, 12px);
+  line-height: 1.6;
+  font-weight: 600;
+}
+
+/* On a picture, so the same in both themes. */
+.done {
+  background: var(--overlay);
+  color: var(--text-on-backdrop);
+}
+
+.next {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.now {
+  background: var(--accent);
+  color: var(--on-accent-solid);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.code,
+.meta {
+  color: var(--text-muted);
+  font-size: var(--card-small, 12px);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Always two lines high: a long title in the row doesn't push the lengths apart. */
+.name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-height: 2.8em;
+  overflow: hidden;
+  font-size: var(--card-name, 14px);
+  line-height: 1.4;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

@@ -45,3 +45,11 @@ export function analyticsUrl(origin: string, pathname: string, search: string): 
   const query = new URLSearchParams(tags).toString()
   return origin + analyticsPath(pathname) + (query && `?${query}`)
 }
+
+/** The part of the site a page belongs to: "/movies" is a catalogue, "/movies/603" a movie. */
+export function contentGroup(pathname: string): string {
+  const path = analyticsPath(pathname)
+  const title = /^\/(movies|series)\/\d+$/.exec(path)?.[1]
+  if (title) return title === 'movies' ? 'movie page' : 'series page'
+  return path.split('/')[1] || 'home'
+}

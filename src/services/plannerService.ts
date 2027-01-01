@@ -602,7 +602,7 @@ export async function createPlan(
   for (const s of sessions) writes.push((b) => b.set(doc(sessionsCol(ref.id)), sessionDoc(s)))
 
   await commitInChunks(writes)
-  track('create_plan', { kind: draft.kind })
+  track('create_plan', { content_type: draft.kind })
   return ref.id
 }
 

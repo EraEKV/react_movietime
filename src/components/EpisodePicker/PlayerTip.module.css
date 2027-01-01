@@ -1,0 +1,107 @@
+/* High enough for the longest language, whatever is inside. */
+.place {
+  display: flex;
+  min-height: 112px;
+  max-width: 900px;
+}
+
+.quiet {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.quiet > svg {
+  flex: none;
+}
+
+.tip {
+  padding-right: var(--space-1);
+  border-color: var(--warning);
+  background: var(--warning-soft);
+  color: var(--text);
+}
+
+.tip > svg {
+  color: var(--warning);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.reasons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.reasons li {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.reasons svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--success);
+}
+
+.limits {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Phones: without the icon both buttons fit in one line in every language. */
+@media (max-width: 767px) {
+  .tip {
+    padding-left: var(--space-3);
+  }
+
+  .tip > svg {
+    display: none;
+  }
+
+  .actions {
+    flex-wrap: nowrap;
+  }
+
+  .actions > button {
+    padding: 0 var(--space-3);
+  }
+}
+
+@media (min-width: 768px) {
+  .place {
+    min-height: 64px;
+  }
+
+  .body {
+    flex-wrap: nowrap;
+  }
+
+  .actions {
+    flex: none;
+  }
+}

@@ -140,7 +140,7 @@ export default function SeriesDetails({ seriesId }: { seriesId: string }) {
             >
               {t('details.watchAction')}
             </Button>
-            <WatchOnTvButton kp={kp} media={seriesMedia} />
+            <WatchOnTvButton kp={kp} media={seriesMedia} disabled={kp.step === 'found'} />
             <LibraryButton media={seriesMedia} />
             <PlanWatchingButton seriesId={series.id} />
             <AddToListButton media={libraryToListMedia(seriesMedia)} />
@@ -148,7 +148,11 @@ export default function SeriesDetails({ seriesId }: { seriesId: string }) {
         }
       />
 
-      <WatchPanel kp={kp} media={seriesMedia} />
+      <WatchPanel
+        kp={kp}
+        media={seriesMedia}
+        series={{ sizes: series.seasons, over: !series.in_production }}
+      />
 
       {regularSeasons.length > 0 && (
         <Section title={t('details.episodeRatings')}>

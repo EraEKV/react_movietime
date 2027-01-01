@@ -31,6 +31,7 @@ const routes: Record<string, () => Promise<Module>> = {
   tmdb: () => import('../api/tmdb.js'),
   ratings: () => import('../api/ratings.js'),
   mood: () => import('../api/mood.js'),
+  credits: () => import('../api/credits.js'),
   kinopoisk: () => import('../api/kinopoisk.js'),
   ics: () => import('../api/ics.js'),
   push: () => import('../api/push.js'),

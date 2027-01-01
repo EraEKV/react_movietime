@@ -57,6 +57,7 @@ export const signIn = createAuthThunk(
     try {
       const authService = await loadAuthService()
       const user = await authService.signInWithEmail(form.email, form.password)
+      track('login', { method: 'email' })
       await syncProfile(user, getState())
       return authService.toAuthUser(user)
     } catch (error) {
@@ -94,6 +95,7 @@ export const signInWithGoogle = createAuthThunk(
       // A redirect leaves the page: the spinner stays until the browser navigates away, and
       // the result is handled by completeGoogleRedirect when the app loads again.
       if (user === 'redirecting') return await new Promise<never>(() => {})
+      track('login', { method: 'google' })
       await syncProfile(user, getState())
       return authService.toAuthUser(user)
     } catch (error) {
@@ -132,6 +134,7 @@ export const completeGoogleRedirect = createAuthThunk(
         const error = toAuthError({ code: 'app/google-redirect-incomplete' })
         return rejectWithValue({ ...error, message: `${error.message} (${details})` })
       }
+      track('login', { method: 'google' })
       await syncProfile(user, getState())
       return authService.toAuthUser(user)
     } catch (error) {

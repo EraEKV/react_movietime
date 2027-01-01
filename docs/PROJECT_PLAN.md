@@ -161,33 +161,58 @@ How it works in detail: [DATA_MODEL.md → Sharing](DATA_MODEL.md#sharing-and-ro
   plans. Both have to agree; either one ends it for both at once.
 - Removing a friend removes all of this. Lists and plans shared by email stay shared.
 
-**Idea, not built: watching together.** A shared "we are watching now" room for two friends. The
-video plays in someone else's player, which gives no events and takes no commands, so play, pause
-and position can't be synchronised. What is possible without control of the player: a shared
-countdown to press play together, a chat next to the player, and "Dana is watching …" in the
-friends list.
+**Idea, not built: watching together.** A shared room where pause, play and seek by one person happen
+for everybody. Checked on 2027-01-02: Player 3 takes commands from the page (see the table below), so
+this is possible with it. The room itself can use the WebSocket connection that online status has.
 
 **The player** embeds `iframe.cloud/see/<id>`, the page that lists all the players of a title
 (1, 2, 3, 8…). The other page, `/iframe/<id>`, has one plain player and a link to `/see`, so it only
 added a step.
 
-**Not built yet: an episode picker. Checked on 2027-01-01 with one series: it is possible.** `/see`
-takes the players' addresses from a third-party API that also answers our domain. Opened in our own
-iframe, with our sandbox:
+**The episode picker.** "Watch" first shows what to open: seasons as tabs, episodes as a row with
+stills, the player and the voice-over (films have only the last two). It starts on the next unwatched
+episode; stills and titles of unwatched ones are hidden until asked for. `/see` takes the players'
+addresses from a third-party API that also answers our domain, so a player can be opened
+directly in our own iframe, with the same sandbox. Checked on 2027-01-02 with six titles (two long
+series, two anime, a new series, a film):
 
-| Player | `season=2&episode=3` in the address | What it reports to the page                  |
-| ------ | ----------------------------------- | -------------------------------------------- |
-| 1      | unknown: asks for a captcha first   | nothing useful                               |
-| 2      | opens that episode                  | "ready", "started watching"                  |
-| 3      | opens that episode                  | nothing useful                               |
-| 8      | opens that episode                  | episode changed, current time; can be paused |
+| Player | `season=2&episode=3` in the address                | What it reports to the page   |
+| ------ | -------------------------------------------------- | ----------------------------- |
+| 1      | opens that episode (once it asked for a captcha)   | not checked                   |
+| 2      | opens that episode                                 | "ready", "started watching"   |
+| 3      | opens that episode, also in a chosen translation   | play, pause, the current time |
+| 8      | opens that episode, but not every title has a file | the episode                   |
 
-- Player 3 refuses a page that hides its address: the iframe needs `referrerPolicy="origin"`.
-- The API doesn't always answer, so `/see` stays as the fallback.
-- No player takes "play" or "seek" from us, so watching together still can't be fully synchronised.
-- Plan: before the start, seasons as tabs and episodes as a horizontal row with stills from TMDB,
-  moved through with the TV remote; the player opens on the chosen episode. Stills and titles of
-  unwatched episodes can be spoilers: blur them, or show only the number.
+- **Player 3 takes commands**: a JSON string through `postMessage`, `{"api":"play"}`, `{"api":"pause"}`,
+  `{"api":"seek","value":900}` and `{"api":"duration"}` (the answer is an event with the real length).
+  Play and pause take about 12 ms, a seek under a second. Player 8 only takes a pause.
+- Player 3 refuses a page that hides its address (`referrerPolicy="origin"` is needed), and
+  `localhost`: while developing open `http://movietime.localhost:5173`.
+- The API only answers browsers and goes silent for 10-15 seconds now and then, sooner when asked
+  often. So the episodes are shown without waiting for it, and it is asked five times in 13 seconds.
+  After that "Watch" opens `/see`.
+- **Going on from another device.** Player 3 tells the time, so the minute is saved in the library
+  (`place`, for films `stoppedAt`) every two minutes, on a pause and when the page closes; the TV
+  reports it through its own document. Players 2, 3 and 8 can be opened at a minute (`time`, `start`
+  and `t` in the address), Player 1 can't.
+- Some series are numbered through on TMDB (season 2 of One Piece starts with episode 62). The
+  players have them as one season (`toPlayerEpisode`).
+- **The end of an episode** (`utils/watchEnd.ts`): the start of the credits comes from TheIntroDB
+  (`/api/credits`), otherwise 85% of the running time. Leaving the player after that means
+  "finished". Nobody leaves: it is marked quietly 30 seconds into the credits, or at 95%. Only
+  Player 3 marks anything; the others only offer the next episode. On an iPhone a pause counts as
+  leaving, because the video plays in the system's own player.
+- **On the TV** the chosen episode, player and translation arrive with the title. The TV isn't signed
+  in, so it writes what was watched into its own document and the owner's open page moves it into the
+  library.
+- Nothing is asked ("did you finish?") and nothing is drawn over the video. After it one window under
+  the video (on a phone at the bottom) says what was marked: score, next episode, done, undo. Scores
+  of episodes can be turned off in Settings.
+- **The TV** opens the player at once. The remote's Back leads to the picker (`components/Tv`), moved
+  through with the arrows (`utils/remoteKeys.ts`); every step is an entry of the browser's history.
+  The TV doesn't know the library: what comes before the episode the phone has sent counts as watched.
+- Known limit: Player 3 remembers the last place itself and offers to continue there. Whoever accepts
+  may end up on another episode than the one chosen here, and the page can't see that.
 
 ### 3.7 Watch Planner (custom business feature)
 
@@ -419,12 +444,11 @@ Small fixes between phases go straight to `main`.
 
 Ideas in the order they make sense; what is done is crossed out.
 
-1. **Episode picker** before the player starts (end of section 3.6.1), for the TV first.
+1. ~~**Episode picker** before the player starts~~: done (end of section 3.6.1).
 2. ~~A WebSocket connection~~: done, for online status (`worker/person.ts`). Next uses: text chat,
    reactions and the signals that set up a voice call.
 3. **A room for watching together**: text and voice chat and a shared countdown work with any
-   player. Shared play, pause and seek need control of the player, which embedded ones don't give
-   (Player 8 only takes a pause).
+   player. Shared play, pause and seek work with Player 3, which takes commands (section 3.6.1).
 4. **Search by mood in free words**: a first version is done: `/mood` and `POST /api/mood`. The look is not final.
    - Workers AI (`@cf/google/gemma-4-26b-a4b-it`) turns the words into limits, labels and ten titles,
      each with a reason. It was the best of six models on 18 requests in three languages: it follows
@@ -436,6 +460,12 @@ Ideas in the order they make sense; what is done is crossed out.
 5. **Another database**: Neon (Postgres) with Prisma behind our own server code, instead of
    Firestore. About 4000 lines of services, the rules and the data would have to move, so it waits
    until there is a real need. A cache such as Redis would be a separate service.
+6. **A page with all UI components, `/ui`**, only in development (not in the production build), right
+   before the redesign. Buttons, fields, cards, chips, toasts, empty and error states next to each
+   other, in every state, with switches for the theme and the language, so a change of colours or
+   spacing is seen everywhere at once. Storybook was considered and is too much for one person and
+   one app: about 45 component folders would need stories kept up to date, plus another build. It
+   is worth another look when somebody else joins or a second project needs the components.
 
 ## Layered structure (FSD-like): `shared/` done, the rest is an idea
 

@@ -1,4 +1,5 @@
 import { act, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { LinkedTv } from '../types/tv'
 import TvPage from './TvPage'
@@ -14,13 +15,25 @@ vi.mock('../services/tvService', () => ({ watchTv }))
 /** What the server says about the code the TV shows now. */
 const server = (now: LinkedTv['now'] | 'unlinked') => {
   const [code, onData] = watchTv.mock.lastCall as [string, Listener]
-  act(() => onData(now === 'unlinked' ? null : { code, now }))
+  act(() => onData(now === 'unlinked' ? null : { code, now, watched: null, place: null }))
 }
-const film = { mediaKey: 'movie_603', title: 'The Matrix', kpId: 301 } as const
+const film = {
+  mediaKey: 'movie_603',
+  title: 'The Matrix',
+  kpId: 301,
+  episode: null,
+  player: null,
+  translation: null,
+  minute: 0,
+} as const
 const shownCode = () => screen.getByText(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/).textContent
 
 async function open() {
-  render(<TvPage />)
+  render(
+    <MemoryRouter initialEntries={['/tv']}>
+      <TvPage />
+    </MemoryRouter>,
+  )
   await vi.waitFor(() => expect(watchTv).toHaveBeenCalled())
 }
 

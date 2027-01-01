@@ -1,20 +1,41 @@
 import type { Analytics } from 'firebase/analytics'
 import type * as AnalyticsSdk from 'firebase/analytics'
-import type { MediaKey } from '../types/media'
+import type { MediaKey, MediaType } from '../types/media'
 import { isOwnDomain } from '../utils/authDomain'
-import { analyticsPath, analyticsUrl } from '../utils/analyticsPath'
+import { analyticsPath, analyticsUrl, contentGroup } from '../utils/analyticsPath'
 
 // Google Analytics through Firebase. Only on the production site, never in development or tests,
 // and not for people whose browser asks not to be tracked (Global Privacy Control). It knows
 // neither the account nor the email. The SDK is its own chunk, loaded after the page.
 
-/** What is counted besides page views. No names or texts written by users. */
+interface Title {
+  content_type: MediaType
+  content_id: MediaKey
+}
+
+/**
+ * What is counted besides page views. Nothing written by users, and no titles from a person's
+ * library: the About page promises that. `content_type`, `content_id` and `method` are
+ * Google's own names, so reports show them without any setup.
+ */
 interface Events {
-  watch: { content_id: MediaKey }
-  watch_on_tv: { content_id: MediaKey }
+  /** "Watch" was pressed: the choice of an episode and a player opens. */
+  open_picker: Title
+  /** A video has been playing for half a minute. */
+  watch: Title
+  /** Watched to the end. */
+  finish: Title
+  next_episode: Title
+  watch_on_tv: Title
   tv_linked: undefined
+  add_to_library: { content_type: MediaType }
+  rate: { content_type: MediaType }
+  search: undefined
+  mood_search: undefined
+  create_list: undefined
+  create_plan: { content_type: string }
   sign_up: { method: 'email' }
-  create_plan: { kind: string }
+  login: { method: 'email' | 'google' }
 }
 
 const enabled =
@@ -54,6 +75,8 @@ export function trackPage(pathname: string, search: string) {
   const page = {
     page_location: analyticsUrl(location.origin, pathname, search),
     page_title: analyticsPath(pathname),
+    // "movie", "series", "planner"…: reports can add up the pages of one kind.
+    content_group: contentGroup(pathname),
     // Coming from our own page after a reload would carry its full address.
     page_referrer:
       previous ?? (document.referrer.startsWith(location.origin) ? '' : document.referrer),
@@ -67,6 +90,12 @@ export function trackPage(pathname: string, search: string) {
     })
     .catch(() => {})
 }
+
+/** The fields of a title, from its key: "tv_1396". */
+export const aboutTitle = (key: MediaKey): Title => ({
+  content_type: key.startsWith('tv') ? 'tv' : 'movie',
+  content_id: key,
+})
 
 export function track<Name extends keyof Events>(
   name: Name,

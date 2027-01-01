@@ -263,7 +263,8 @@
   },
   "notice": {
     "synced_one": "{{count}} title from this device synced to your account",
-    "synced_other": "{{count}} titles from this device synced to your account"
+    "synced_other": "{{count}} titles from this device synced to your account",
+    "watchedOnTv": "Watched on the TV: {{title}}"
   },
   "pwa": {
     "status": "Offline",

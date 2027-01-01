@@ -65,6 +65,12 @@
   fill: var(--tomato-rotten);
 }
 
+/* With the votes under it as high as the badge next to it. */
+.imdb {
+  width: 48px;
+  height: 24px;
+}
+
 .source {
   display: inline-flex;
   flex-direction: column;

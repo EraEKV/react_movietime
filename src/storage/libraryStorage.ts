@@ -1,5 +1,5 @@
 import type { LibraryEntry } from '../types/library'
-import { isLibraryStatus } from '../utils/library'
+import { isLibraryStatus, readEpisodeScores, readPlace } from '../utils/library'
 import { mediaKey, parseMediaKey } from '../utils/media'
 
 export const LIBRARY_KEY = 'movietime.library.v1'
@@ -41,6 +41,8 @@ export function loadGuestLibrary(): LibraryEntry[] {
     order: typeof entry.order === 'number' ? entry.order : null,
     kpId: typeof entry.kpId === 'number' ? entry.kpId : null,
     stoppedAt: typeof entry.stoppedAt === 'number' ? entry.stoppedAt : null,
+    place: readPlace(entry.place),
+    episodeScores: readEpisodeScores(entry.episodeScores),
   }))
 }
 
@@ -89,7 +91,9 @@ function fromLegacy(value: unknown): LibraryEntry | null {
     completedAt: status === 'completed' ? addedAt : null,
     order: null,
     kpId: null,
+    place: null,
     stoppedAt: null,
+    episodeScores: {},
   }
 }
 

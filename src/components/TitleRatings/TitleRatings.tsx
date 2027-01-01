@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import imdbLogo from '../../assets/imdb-logo.webp'
 import { useTitleRatings } from '../../hooks/useTitleRatings'
 import { formatCompact } from '../../shared/lib/format'
 import RatingBadge from '../../shared/ui/RatingBadge/RatingBadge'
@@ -49,7 +50,7 @@ export default function TitleRatings({
         <span className={styles.source}>
           {main.name === 'IMDb' ? (
             <a href={`https://www.imdb.com/title/${imdbId}/`} target="_blank" rel="noreferrer">
-              IMDb
+              <img src={imdbLogo} alt="IMDb" width={48} height={24} className={styles.imdb} />
             </a>
           ) : (
             main.name
