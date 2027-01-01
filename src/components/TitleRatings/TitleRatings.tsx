@@ -3,6 +3,7 @@ import { useTitleRatings } from '../../hooks/useTitleRatings'
 import { formatCompact } from '../../shared/lib/format'
 import RatingBadge from '../../shared/ui/RatingBadge/RatingBadge'
 import type { MediaType } from '../../types/media'
+import ImdbLogo from './ImdbLogo'
 import Metascore from './Metascore'
 import { metascoreWord } from './metascoreScale'
 import TomatoIcon from './TomatoIcon'
@@ -48,8 +49,13 @@ export default function TitleRatings({
         <RatingBadge value={main.value} size="lg" votes={main.votes} />
         <span className={styles.source}>
           {main.name === 'IMDb' ? (
-            <a href={`https://www.imdb.com/title/${imdbId}/`} target="_blank" rel="noreferrer">
-              IMDb
+            <a
+              href={`https://www.imdb.com/title/${imdbId}/`}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="IMDb"
+            >
+              <ImdbLogo />
             </a>
           ) : (
             main.name

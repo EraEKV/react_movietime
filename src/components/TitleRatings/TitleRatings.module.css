@@ -65,6 +65,18 @@
   fill: var(--tomato-rotten);
 }
 
+/* As high as the line of text it stands for. */
+.imdb {
+  display: block;
+  width: 35px;
+  height: 18px;
+  fill: var(--on-imdb);
+}
+
+.imdb rect {
+  fill: var(--imdb-yellow);
+}
+
 .source {
   display: inline-flex;
   flex-direction: column;
