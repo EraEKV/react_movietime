@@ -1,6 +1,6 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { useTranslation } from 'react-i18next'
-import IframePlayer from '../components/IframePlayer/IframePlayer'
+import TvPlayer from '../components/Tv/TvPlayer'
 import { useTvReceiver } from '../hooks/useTvReceiver'
 import { useWakeLock } from '../hooks/useWakeLock'
 import Icon from '../shared/ui/Icon/Icon'
@@ -21,7 +21,7 @@ export default function TvPage() {
     return (
       <main id="main" className={styles.player}>
         <title>{now.title}</title>
-        <IframePlayer key={now.sentAt} kpId={now.kpId} title={now.title} fullPage />
+        <TvPlayer key={now.sentAt} code={code} now={now} />
       </main>
     )
   }

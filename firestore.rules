@@ -78,7 +78,7 @@ service cloud.firestore {
       let d = request.resource.data;
       return d.keys().hasOnly(['mediaType', 'tmdbId', 'title', 'posterPath', 'year', 'genreIds',
           'tmdbRating', 'runtime', 'totalEpisodes', 'status', 'score', 'notes', 'progress',
-          'addedAt', 'updatedAt', 'completedAt', 'order', 'kpId', 'stoppedAt'])
+          'addedAt', 'updatedAt', 'completedAt', 'order', 'kpId', 'stoppedAt', 'episodeScores'])
         && d.mediaType in ['movie', 'tv']
         && d.tmdbId is int
         && mediaKey == d.mediaType + '_' + string(d.tmdbId)
@@ -94,6 +94,8 @@ service cloud.firestore {
         // Minute where the user stopped the movie (the player can't report it, so it's typed).
         && (d.get('stoppedAt', null) == null
             || (d.get('stoppedAt', null) is int && d.get('stoppedAt', 0) > 0 && d.get('stoppedAt', 0) <= 1000))
+        // Scores of single episodes: { s2e3: 8.5 }. The longest series have about 2000 episodes.
+        && d.get('episodeScores', {}) is map && d.get('episodeScores', {}).size() <= 2500
         && d.genreIds is list;
     }
 
@@ -292,25 +294,59 @@ service cloud.firestore {
 
     // ---------- linked TV ----------
     // The id is the random code the TV shows. The TV isn't signed in, so knowing the code is
-    // what lets it read (get only, codes can't be listed). Only the owner writes: a linked TV
-    // can't be taken over, and nobody else can start anything on it.
+    // what lets it read (get only, codes can't be listed). Only the owner writes what it shows:
+    // a linked TV can't be taken over, and nobody else can start anything on it. The one thing
+    // the TV itself may write is `watched`: what was just watched to the end on it.
+    // A film has neither a season nor an episode, an episode has both.
+    function validEpisode(m) {
+      return (!('season' in m) && !('episode' in m))
+        || (m.get('season', null) is int && m.season >= 0 && m.season <= 1000
+            && m.get('episode', null) is int && m.episode >= 1 && m.episode <= 10000);
+    }
+    function validTvNow(n) {
+      return n is map
+        && n.keys().hasOnly(['mediaKey', 'title', 'kpId', 'sentAt', 'season', 'episode', 'player',
+          'translation'])
+        && n.mediaKey is string && n.mediaKey.matches('(movie|tv)_[0-9]+')
+        && n.title is string && n.title.size() >= 1 && n.title.size() <= 300
+        && validKpId(n.kpId)
+        && validEpisode(n)
+        && n.get('player', 1) is int && n.get('player', 1) >= 1 && n.get('player', 1) <= 99
+        && n.get('translation', '') is string && n.get('translation', '').size() <= 200
+        && n.sentAt == request.time;
+    }
     function validTv() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['ownerUid', 'linkedAt', 'now'])
+      return d.keys().hasOnly(['ownerUid', 'linkedAt', 'now', 'watched'])
         && d.linkedAt is timestamp
-        && (d.now == null
-            || (d.now is map && d.now.keys().hasOnly(['mediaKey', 'title', 'kpId', 'sentAt'])
-                && d.now.mediaKey is string && d.now.mediaKey.matches('(movie|tv)_[0-9]+')
-                && d.now.title is string && d.now.title.size() >= 1 && d.now.title.size() <= 300
-                && validKpId(d.now.kpId)
-                && d.now.sentAt == request.time));
+        && (d.now == null || validTvNow(d.now));
+    }
+    // Only about the title the owner sent, and nothing else in the document changes.
+    function tvReportsWatched() {
+      let w = request.resource.data.get('watched', null);
+      return onlyChanges(['watched'])
+        && w is map
+        && w.keys().hasOnly(['mediaKey', 'season', 'episode', 'at'])
+        && resource.data.now != null
+        && w.mediaKey == resource.data.now.mediaKey
+        && validEpisode(w)
+        && w.at == request.time;
+    }
+    // The owner's phone has put it into the library.
+    function ownerClearsWatched() {
+      return isOwner(resource.data) && onlyChanges(['watched'])
+        && request.resource.data.get('watched', null) == null;
     }
     match /tvs/{code} {
       allow get: if true;
       allow list, delete: if isOwner(resource.data);
       allow create: if isOwner(request.resource.data) && validTv()
+        && request.resource.data.get('watched', null) == null
         && code.matches('[A-HJ-NP-Z2-9]{8}');
-      allow update: if isOwner(resource.data) && isOwner(request.resource.data) && validTv();
+      allow update: if (isOwner(resource.data) && isOwner(request.resource.data) && validTv()
+          && request.resource.data.get('watched', null) == resource.data.get('watched', null))
+        || ownerClearsWatched()
+        || tvReportsWatched();
     }
 
     // ---------- notifications ----------

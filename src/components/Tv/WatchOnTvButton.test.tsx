@@ -4,6 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import type { KinopoiskSearch } from '../../hooks/useKinopoiskSearch'
 import { useLinkedTv } from '../../hooks/useLinkedTv'
 import type { LibraryMedia } from '../../types/library'
+import type { LinkedTv } from '../../types/tv'
 import WatchOnTvButton from './WatchOnTvButton'
 
 const { sendToTv } = vi.hoisted(() => ({ sendToTv: vi.fn(() => Promise.resolve()) }))
@@ -12,12 +13,12 @@ vi.mock('../../hooks/useLinkedTv')
 
 const media = { mediaType: 'movie', tmdbId: 603, title: 'The Matrix' } as LibraryMedia
 const kp = (id: number | null) => ({ find: () => Promise.resolve(id) }) as KinopoiskSearch
-const linked = (tv: { code: string; now: null } | null) =>
+const linked = (tv: LinkedTv | null) =>
   vi.mocked(useLinkedTv).mockReturnValue({ status: 'success', tv })
 
 beforeEach(() => {
   sendToTv.mockClear()
-  linked({ code: 'ABCD2345', now: null })
+  linked({ code: 'ABCD2345', now: null, watched: null })
 })
 
 it('is hidden without a linked TV', () => {

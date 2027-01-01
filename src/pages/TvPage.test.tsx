@@ -14,9 +14,16 @@ vi.mock('../services/tvService', () => ({ watchTv }))
 /** What the server says about the code the TV shows now. */
 const server = (now: LinkedTv['now'] | 'unlinked') => {
   const [code, onData] = watchTv.mock.lastCall as [string, Listener]
-  act(() => onData(now === 'unlinked' ? null : { code, now }))
+  act(() => onData(now === 'unlinked' ? null : { code, now, watched: null }))
 }
-const film = { mediaKey: 'movie_603', title: 'The Matrix', kpId: 301 } as const
+const film = {
+  mediaKey: 'movie_603',
+  title: 'The Matrix',
+  kpId: 301,
+  episode: null,
+  player: null,
+  translation: null,
+} as const
 const shownCode = () => screen.getByText(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/).textContent
 
 async function open() {
