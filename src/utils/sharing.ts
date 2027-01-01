@@ -26,6 +26,16 @@ export function roleOf(doc: Shareable, user: Viewer): ShareRole | null {
   return doc.visibility === 'link' ? 'link' : null
 }
 
+/**
+ * The role on a document the server has just let this user read. Readable without a role of
+ * its own means a close friend's: only the rules know about friendships.
+ */
+export const readerRole = (doc: Shareable, user: Viewer): ShareRole | null =>
+  roleOf(doc, user) ?? (user?.emailVerified ? 'friend' : null)
+
+/** Opened by a link or through a friendship: looks, and isn't one of the document's people. */
+export const isVisitor = (role: ShareRole | null) => role === 'link' || role === 'friend'
+
 /** Members sorted for display: editors first, then by email. */
 export function membersOf(doc: Pick<Shareable, 'roles'>): Member[] {
   return Object.entries(doc.roles)

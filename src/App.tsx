@@ -30,6 +30,11 @@ const LibraryEditPage = lazy(() => import('./pages/LibraryEditPage'))
 const ListsPage = lazy(() => import('./pages/ListsPage'))
 const ListPage = lazy(() => import('./pages/ListPage'))
 const ListFormPage = lazy(() => import('./pages/ListFormPage'))
+const FriendsPage = lazy(() => import('./pages/FriendsPage'))
+const UsersPage = lazy(() => import('./pages/UsersPage'))
+const UserPage = lazy(() => import('./pages/UserPage'))
+const FriendPage = lazy(() => import('./pages/FriendPage'))
+const FriendInvitePage = lazy(() => import('./pages/FriendInvitePage'))
 const PlannerPage = lazy(() => import('./pages/PlannerPage'))
 const CreatePlanPage = lazy(() => import('./pages/CreatePlanPage'))
 const PlanPage = lazy(() => import('./pages/PlanPage'))
@@ -121,6 +126,19 @@ export default function App() {
             <Route path="planner">
               <Route index element={<PlannerPage />} />
               <Route path="new" element={<CreatePlanPage />} />
+            </Route>
+            <Route path="friends">
+              <Route element={<ProfileLayout />}>
+                <Route index element={<FriendsPage />} />
+              </Route>
+              <Route path=":uid" element={<FriendPage />} />
+              <Route path="invite/:code" element={<FriendInvitePage />} />
+            </Route>
+            <Route path="users">
+              <Route element={<ProfileLayout />}>
+                <Route index element={<UsersPage />} />
+              </Route>
+              <Route path=":uid" element={<UserPage />} />
             </Route>
             <Route path="tv/link" element={<TvLinkPage />} />
             <Route path="profile" element={<ProfileLayout />}>

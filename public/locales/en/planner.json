@@ -112,7 +112,8 @@
     "loading": "Loading plan",
     "rename": "Rename plan",
     "nameLabel": "Plan name",
-    "renamed": "Plan renamed to “{{title}}”."
+    "renamed": "Plan renamed to “{{title}}”.",
+    "friendBanner": "You see this because you and {{owner}} are close friends. Only members can mark sessions."
   },
   "errors": {
     "permission": "You don’t have permission to change this plan.",

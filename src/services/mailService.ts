@@ -1,3 +1,4 @@
+import type { FriendEvent } from '../types/friends'
 import { auth } from './firebase'
 
 // Emails are sent by Vercel functions (api/, Resend); the browser only asks. Each endpoint
@@ -68,4 +69,12 @@ export async function sendSuggestionPush(
   kind: 'proposal' | 'answer',
 ): Promise<void> {
   await post('push-notify', { collection: 'plans', id: planId, proposalId, kind })
+}
+
+/** A push about friends; the server checks that what it says has just happened. */
+export async function sendFriendPush(
+  event: FriendEvent,
+  to: { email: string } | { uid: string },
+): Promise<void> {
+  await post('push-notify', { kind: 'friend', event, ...to })
 }

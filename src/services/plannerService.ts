@@ -240,6 +240,21 @@ export function watchSharedPlans(
   )
 }
 
+/** A friend's plans: the public ones, or all of them for a close friend (see watchFriendLists). */
+export function watchFriendPlans(
+  uid: string,
+  close: boolean,
+  onData: (plans: Plan[]) => void,
+  onError: (error: Error) => void,
+): Unsubscribe {
+  const owned = where('ownerUid', '==', uid)
+  return onSnapshot(
+    close ? query(plansCol, owned) : query(plansCol, owned, where('visibility', '==', 'link')),
+    (snap) => onData(snap.docs.map((d) => toPlan(d.id, d.data(ESTIMATE))).toSorted(byNextDate)),
+    onError,
+  )
+}
+
 /** One plan; `null` when it doesn't exist. */
 export function watchPlan(
   id: string,

@@ -25,7 +25,7 @@ src/
 │   └── types/      Option, RequestStatus, Language, ThemePreference
 ├── services/       firebase.ts, authService, profileService, libraryService, listsService,
 │                   sharingService, plannerService, marathonVotesService, notificationsService,
-│                   pushService, mailService, activityService
+│                   pushService, mailService, activityService, friendsService
 ├── storage/        localStorage modules (guest library, preferences)
 ├── store/          store.ts, hooks.ts (typed useAppDispatch / useAppSelector),
 │                   authSlice, librarySlice, preferencesSlice, listeners.ts
@@ -126,7 +126,13 @@ React.**
     lists/new, lists/:id/edit   ListFormPage         (lazy, edit = owner only)
     planner                     PlannerPage          (lazy)
     planner/new                 CreatePlanPage       (lazy; ?series=ID or ?list=ID preselects)
-    profile                     ProfileLayout        (lazy) → index: ProfilePage, settings: SettingsPage
+    <Route element={<ProfileLayout />}>              (lazy; shared sub-navigation)
+      profile, profile/settings  ProfilePage, SettingsPage
+      friends                    FriendsPage
+    users                       UsersPage            (lazy, in ProfileLayout)
+    users/:uid                  UserPage             (lazy)
+    friends/:uid                FriendPage           (lazy)
+    friends/invite/:code        FriendInvitePage     (lazy)
   offline                       OfflinePage          (lazy)
   *                             NotFoundPage
 ```
@@ -181,6 +187,26 @@ so a member never sees a false "not found" while auth loads, and the listener re
 credentials after sign-in or email verification. `ListPage` renders `<ListView key={id}>`, so
 navigating to a fresh copy starts with fresh state. `ShareDialog` only talks through callbacks
 (`useSharing`), and `PlanPage` reuses it for plans.
+
+### Friends
+
+- **Two ways in:** a personal link (`/friends/invite/<code>`, survives sign-up and sign-in through
+  the normal redirect) or a request to an email. Both need a verified email.
+- `useFriends` joins three live sources: `friendships`, then a `people` card and a `presence`
+  document per friend. `useFriendships` alone is enough where only the relation matters.
+- **Friend page** (`/friends/:uid`): tabs Lists, Planner and Library. Friends see public lists and
+  plans; the library tab is locked until both are close friends. It reuses `ListCard`, `Agenda`,
+  `CalendarMonth` and `LibraryGrid` in read-only form.
+- `roleOf` gives a close friend the role `friend` on a private list or plan: read-only, like a
+  link visitor. When the friendship ends, `useStillReadable` closes the open page.
+- **Presence** is a heartbeat in Firestore (`PresenceBeat` in the layout), not Realtime Database:
+  one small write every 2 minutes from people who have friends, and nothing else to set up.
+- **Users** (`/users`): people who chose to be shown, by name, 12 at a time (`useDirectory`), each
+  with their newest public lists. The search matches the beginning of the name, which is all
+  Firestore can do. `useKnownPeople` tells whether to offer Add, Cancel, Accept or the friend
+  page; `/users/:uid` of a friend redirects to `/friends/:uid`. Plans are not shown there.
+- **Push:** `/api/push-notify` with `kind: "friend"` reads the request or friendship back with the
+  caller's own token and sends only if that document says it has just happened.
 
 ### Notifications and invitations
 
@@ -341,6 +367,11 @@ after (see "Hosting and the Worker" below). The sections above describe the desi
 | `/planner/:id`                            | `PlanPage`                       | owner, members, link      |
 | `/dashboard`                              | `DashboardPage`                  | public (local for guests) |
 | `/profile`, `/profile/settings`           | `ProfileLayout` → children       | signed in                 |
+| `/friends`                                | `FriendsPage` in `ProfileLayout` | signed in                 |
+| `/users`                                  | `UsersPage` in `ProfileLayout`   | signed in                 |
+| `/users/:uid`                             | `UserPage`                       | signed in                 |
+| `/friends/:uid`                           | `FriendPage`                     | signed in, friends        |
+| `/friends/invite/:code`                   | `FriendInvitePage`               | signed in                 |
 | `/offline`                                | `OfflinePage`                    | public                    |
 | `*`                                       | `NotFoundPage`                   | public                    |
 
@@ -575,7 +606,7 @@ with `index.html`, so deep links work on refresh. Only the paths in `run_worker_
 
 ### Tests
 
-Vitest + Testing Library in `jsdom` (`vitest.config.ts`, `src/test/setup.ts`): 527 tests in 75
+Vitest + Testing Library in `jsdom` (`vitest.config.ts`, `src/test/setup.ts`): 624 tests in 94
 files. Test files sit next to the code: planner schedule and preview edits, dashboard stats,
 catalog filters, validation, Redux slices, `useFetch` (race condition), `useDebouncedValue`,
 `Pagination`, `ProtectedRoute`, the signup form and the schedule step, plus the server side

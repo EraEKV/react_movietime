@@ -10,7 +10,9 @@
     "profile": "Profile",
     "dashboard": "Dashboard",
     "settings": "Settings",
-    "main": "Main"
+    "main": "Main",
+    "friends": "Friends",
+    "users": "Users"
   },
   "auth": {
     "signIn": "Sign in",
@@ -163,7 +165,8 @@
     "owner": "Owner",
     "editor": "Editor",
     "viewer": "Viewer",
-    "link": "Link visitor"
+    "link": "Link visitor",
+    "friend": "Close friend"
   },
   "visibility": {
     "shared": "Shared with {{count}}",

@@ -147,6 +147,35 @@ export function watchSharedLists(
   )
 }
 
+/**
+ * Somebody's lists, recently changed first. The rules accept only the query that matches what
+ * the two are to each other: `close` friends see all, a `friend` the public ones, and anyone
+ * (`open`) only public lists without members, of people who are on the Users page. Sorted
+ * here, so the filters need no composite index.
+ */
+export type ListsReach = 'close' | 'friend' | 'open'
+
+export function watchFriendLists(
+  uid: string,
+  reach: ListsReach,
+  onData: (lists: TitleList[]) => void,
+  onError: (error: Error) => void,
+): Unsubscribe {
+  const filters = [where('ownerUid', '==', uid)]
+  if (reach !== 'close') filters.push(where('visibility', '==', 'link'))
+  if (reach === 'open') filters.push(where('memberEmails', '==', []))
+  return onSnapshot(
+    query(listsCol, ...filters),
+    (snapshot) =>
+      onData(
+        snapshot.docs
+          .map((d) => toList(d.id, d.data(ESTIMATE)))
+          .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+      ),
+    onError,
+  )
+}
+
 /** One list; `null` when it doesn't exist (or was just deleted). */
 export function watchList(
   id: string,

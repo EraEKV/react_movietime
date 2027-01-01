@@ -40,6 +40,7 @@ What makes it different from a typical "movie catalog" project:
 | Plan          | Firestore `plans`               | **Third resource**: business feature        |
 | Session       | Firestore `plans/{id}/sessions` | Part of a plan: one viewing on one date     |
 | Profile       | Firestore `users/{uid}`         | Account info and settings                   |
+| Friendship    | Firestore `friendships`         | Two people; close friends when both agree   |
 
 A title is identified by a **media key**: `${mediaType}_${tmdbId}`, for example `tv_1396`
 (Breaking Bad) or `movie_27205` (Inception). The same key is used as the document id in the
@@ -149,6 +150,23 @@ Lists and plans can be shared in two ways at the same time:
 - The owner can change a role or remove a member. A member can leave a shared item.
 
 How it works in detail: [DATA_MODEL.md → Sharing](DATA_MODEL.md#sharing-and-roles).
+
+### 3.6.1 Friends
+
+- **Invite** with a personal link (friends at once) or a request to an email.
+- **Users page**: people who chose to be shown there, with their public lists; add them right
+  there. Nobody is shown until they press "Show me".
+- **Online now** or "last seen", for friends only.
+- **Friends** see each other's public lists and plans, i.e. the ones with link access on.
+- **Close friends** see everything of each other: library with scores and notes, all lists, all
+  plans. Both have to agree; either one ends it for both at once.
+- Removing a friend removes all of this. Lists and plans shared by email stay shared.
+
+**Idea, not built: watching together.** A shared "we are watching now" room for two friends. The
+video plays in someone else's player, which gives no events and takes no commands, so play, pause
+and position can't be synchronised. What is possible without control of the player: a shared
+countdown to press play together, a chat next to the player, and "Dana is watching …" in the
+friends list.
 
 ### 3.7 Watch Planner (custom business feature)
 
@@ -266,34 +284,39 @@ Vitest + React Testing Library + jsdom, `npm test`:
 - **Hooks:** `useDebouncedValue` with fake timers, `useFetch` race condition (a slow old
   response must not overwrite a newer one) with a mocked `fetch`.
 - **Components:** signup form validation messages, `ProtectedRoute` redirect, `Pagination`.
-- 527 tests in 75 files (also server handlers, the TMDB proxy allow-list and the edge cache). Firestore security rules were checked by hand-written scripts against
+- 624 tests in 94 files (also server handlers, the TMDB proxy allow-list and the edge cache). Firestore security rules were checked by hand-written scripts against
   the emulator (owner, editor, viewer, unverified member, stranger, guest), not by `npm test`.
 
 ## 4. Pages and routes
 
-| Route                 | Page              | Access    | Lazy | Requirement                 |
-| --------------------- | ----------------- | --------- | ---- | --------------------------- |
-| `/`                   | `HomePage`        | public    |      | Home                        |
-| `/about`              | `AboutPage`       | public    | ✓    | About                       |
-| `/login`              | `LoginPage`       | guest     |      | Login                       |
-| `/signup`             | `SignupPage`      | guest     |      | Signup                      |
-| `/movies`, `/series`  | `CatalogPage`     | public    | ✓    | Items List                  |
-| `/movies/:id`         | `MoviePage`       | public    | ✓    | Item Details                |
-| `/series/:id`         | `SeriesPage`      | public    | ✓    | Item Details                |
-| `/library`            | `LibraryPage`     | public    | ✓    | Favorites (guest + user)    |
-| `/library/:key/edit`  | `LibraryEditPage` | public    | ✓    |                             |
-| `/lists`              | `ListsPage`       | protected | ✓    | Secondary Entity Management |
-| `/lists/new`          | `ListFormPage`    | protected |      |                             |
-| `/lists/:listId`      | `ListPage`        | role/link |      | dynamic route               |
-| `/lists/:listId/edit` | `ListFormPage`    | owner     |      |                             |
-| `/planner`            | `PlannerPage`     | protected | ✓    | Business feature            |
-| `/planner/new`        | `PlanCreatePage`  | protected |      |                             |
-| `/planner/:planId`    | `PlanPage`        | role/link |      | dynamic route               |
-| `/dashboard`          | `DashboardPage`   | public    | ✓    | Dashboard                   |
-| `/profile`            | `ProfilePage`     | protected | ✓    | Profile                     |
-| `/profile/settings`   | `SettingsPage`    | protected | ✓    | nested route                |
-| `/offline`            | `OfflinePage`     | public    | ✓    | PWA                         |
-| `*`                   | `NotFoundPage`    | public    |      | 404                         |
+| Route                   | Page               | Access    | Lazy | Requirement                 |
+| ----------------------- | ------------------ | --------- | ---- | --------------------------- |
+| `/`                     | `HomePage`         | public    |      | Home                        |
+| `/about`                | `AboutPage`        | public    | ✓    | About                       |
+| `/login`                | `LoginPage`        | guest     |      | Login                       |
+| `/signup`               | `SignupPage`       | guest     |      | Signup                      |
+| `/movies`, `/series`    | `CatalogPage`      | public    | ✓    | Items List                  |
+| `/movies/:id`           | `MoviePage`        | public    | ✓    | Item Details                |
+| `/series/:id`           | `SeriesPage`       | public    | ✓    | Item Details                |
+| `/library`              | `LibraryPage`      | public    | ✓    | Favorites (guest + user)    |
+| `/library/:key/edit`    | `LibraryEditPage`  | public    | ✓    |                             |
+| `/lists`                | `ListsPage`        | protected | ✓    | Secondary Entity Management |
+| `/lists/new`            | `ListFormPage`     | protected |      |                             |
+| `/lists/:listId`        | `ListPage`         | role/link |      | dynamic route               |
+| `/lists/:listId/edit`   | `ListFormPage`     | owner     |      |                             |
+| `/planner`              | `PlannerPage`      | protected | ✓    | Business feature            |
+| `/planner/new`          | `PlanCreatePage`   | protected |      |                             |
+| `/planner/:planId`      | `PlanPage`         | role/link |      | dynamic route               |
+| `/dashboard`            | `DashboardPage`    | public    | ✓    | Dashboard                   |
+| `/profile`              | `ProfilePage`      | protected | ✓    | Profile                     |
+| `/profile/settings`     | `SettingsPage`     | protected | ✓    | nested route                |
+| `/friends`              | `FriendsPage`      | protected | ✓    |                             |
+| `/users`                | `UsersPage`        | protected | ✓    |                             |
+| `/users/:uid`           | `UserPage`         | protected | ✓    | dynamic route               |
+| `/friends/:uid`         | `FriendPage`       | protected | ✓    | dynamic route               |
+| `/friends/invite/:code` | `FriendInvitePage` | protected | ✓    | dynamic route               |
+| `/offline`              | `OfflinePage`      | public    | ✓    | PWA                         |
+| `*`                     | `NotFoundPage`     | public    |      | 404                         |
 
 "role/link" pages are public routes: the page decides between owner, editor, viewer, and
 "no access" from the document and the rules' answer.
@@ -523,7 +546,7 @@ with verified emails, in two browser profiles or one normal and one private wind
 | Why doesn't the app check if the email has an account? | Answering "this email is registered" is an email-enumeration leak, and profiles are private. The notification is keyed by email and waits; the rules show it only to the verified owner of that email.                                                                                                                                                    |
 | How can an owner not spam strangers?                   | The rules accept a notification only in the same batch that adds that email as a member of the owner's own list or plan, at most 20 members, and never twice for the same member.                                                                                                                                                                         |
 | Why doesn't the app play movies?                       | Streams need licences. "Where to watch" shows where a title is officially offered in the viewer's country (TMDB `/watch/providers`, data by JustWatch, credited next to it) and plays nothing itself, so the project has no copyright exposure.                                                                                                           |
-| How do you test?                                       | `npm test`: 527 unit and component tests in 75 files (logic, slices, hooks, server handlers, components). Rules and UI flows were verified against the emulator and a mocked TMDB with scripts that aren't part of the repo.                                                                                                                              |
+| How do you test?                                       | `npm test`: 624 unit and component tests in 94 files (logic, slices, hooks, server handlers, components). Rules and UI flows were verified against the emulator and a mocked TMDB with scripts that aren't part of the repo.                                                                                                                              |
 | How is the site protected from bots and scrapers?      | The TMDB proxy answers only the requests the app makes and caches them at the edge; mail, push and the calendar feed need a Firebase token or a secret; Firestore rules guard user data; static files are cached for a year and do not run code; Cloudflare rules rate-limit `/api/*` and challenge page navigations. See [PROTECTION.md](PROTECTION.md). |
 
 ## Layered structure (FSD-like): `shared/` done, the rest is an idea

@@ -8,12 +8,17 @@
 .nav {
   display: flex;
   gap: var(--space-1);
-  border-bottom: 1px solid var(--border);
+  /* Four links in Russian or Kazakh are wider than a small phone: the row scrolls. The line
+     is a shadow, because a scrolling box would cut the marker that sits on a border. */
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-shadow: inset 0 -1px 0 var(--border);
 }
 
 .link {
   position: relative;
   display: inline-flex;
+  flex: none;
   align-items: center;
   min-height: var(--touch-min);
   padding: 0 var(--space-3);
@@ -33,7 +38,7 @@
   position: absolute;
   left: var(--space-3);
   right: var(--space-3);
-  bottom: -1px;
+  bottom: 0;
   height: 3px;
   border-radius: 3px 3px 0 0;
   background: var(--gradient-brand);

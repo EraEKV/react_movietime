@@ -94,6 +94,11 @@ export function registerPreferenceListeners(getState: () => RootState) {
         unsubscribe = service.watchProfile(
           uid,
           (profile) => {
+            if (profile) {
+              service
+                .publishCard(uid, profile)
+                .catch((error: unknown) => console.warn('Could not update the card', error))
+            }
             const avatar = profile?.avatar ?? null
             if (JSON.stringify(avatar) !== JSON.stringify(api.getState().auth.avatar)) {
               api.dispatch(avatarSynced(avatar))

@@ -8,7 +8,7 @@ import styles from './Notifications.module.css'
 
 interface NotificationItemProps {
   item: AppNotification
-  /** App path of the list or plan. */
+  /** App path of what it is about. */
   to: string
   onOpen: () => void
   onMarkRead: () => void
@@ -26,6 +26,7 @@ export default function NotificationItem({
   const { t } = useTranslation('notifications')
   const shared = item.type === 'shared'
   const text = (n: AppNotification) => {
+    if (n.type === 'friend') return t(`friend.${n.event}`, { name: n.fromName || '—' })
     const values = { name: n.fromName || '—', title: n.targetTitle }
     if (n.type === 'shared') return t(`shared.${n.collection}.${n.role}`, values)
     if (n.type === 'proposal') return t('suggestion.proposal', { ...values, film: n.film })
@@ -55,7 +56,9 @@ export default function NotificationItem({
             size="sm"
             variant="ghost"
             onClick={onDecline}
-            title={shared ? t('declineHint', { title: item.targetTitle }) : undefined}
+            title={
+              item.type === 'shared' ? t('declineHint', { title: item.targetTitle }) : undefined
+            }
           >
             {t(shared ? 'decline' : 'dismiss')}
           </Button>

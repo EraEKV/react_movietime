@@ -1,8 +1,9 @@
 import { adminDb, SUBSCRIPTIONS, type Snapshot } from './_lib/admin.js'
+import { resolveFriendPush } from './_lib/friendPush.js'
 import { json, readJson } from './_lib/firebase.js'
 import { isLocale, type Locale } from './_lib/layout.js'
 import { resolveMember } from './_lib/memberMail.js'
-import { pushMessage, suggestionMessage, type PushKind } from './_lib/pushText.js'
+import { friendMessage, pushMessage, suggestionMessage, type PushKind } from './_lib/pushText.js'
 import { resolveSuggestion } from './_lib/suggestion.js'
 import { sendNotification, type PushSubscription, type Vapid } from './_lib/webPush.js'
 
@@ -12,6 +13,7 @@ import { sendNotification, type PushSubscription, type Vapid } from './_lib/webP
 // document and from the language each browser subscribed with, not from the request.
 // Also { collection: 'plans', id, proposalId, kind: 'proposal' | 'answer' }: a film suggestion
 // in a movie marathon, to the owner or to the suggestion's author (see _lib/suggestion.ts).
+// And { kind: 'friend', event, email | uid }: a friend request or an answer (_lib/friendPush.ts).
 export async function POST(request: Request): Promise<Response> {
   const { VAPID_PRIVATE_KEY, VITE_VAPID_PUBLIC_KEY, VAPID_SUBJECT } = process.env
   const db = adminDb()
@@ -23,6 +25,9 @@ export async function POST(request: Request): Promise<Response> {
     kind?: unknown
     id?: unknown
     proposalId?: unknown
+    event?: unknown
+    email?: unknown
+    uid?: unknown
   }
   const vapid: Vapid = {
     subject: VAPID_SUBJECT,
@@ -40,6 +45,20 @@ export async function POST(request: Request): Promise<Response> {
       .get()
     return deliver(subscriptions.docs, vapid, (locale) =>
       suggestionMessage(locale, push.kind, push),
+    )
+  }
+
+  if (input.kind === 'friend') {
+    const push = await resolveFriendPush(request, input)
+    if (push instanceof Response) return push
+    const [field, value] = 'email' in push.to ? ['email', push.to.email] : ['uid', push.to.uid]
+    const subscriptions = await db
+      .collection(SUBSCRIPTIONS)
+      .where(field, '==', value)
+      .limit(10)
+      .get()
+    return deliver(subscriptions.docs, vapid, (locale) =>
+      friendMessage(locale, push.kind, push.from),
     )
   }
 

@@ -66,7 +66,9 @@ export default function NotificationBell() {
                 <NotificationItem
                   key={item.id}
                   item={item}
-                  to={sharePath(item.collection, item.targetId)}
+                  to={
+                    item.type === 'friend' ? '/friends' : sharePath(item.collection, item.targetId)
+                  }
                   onOpen={() => {
                     if (!item.read) run(markRead(item.id))
                     close()

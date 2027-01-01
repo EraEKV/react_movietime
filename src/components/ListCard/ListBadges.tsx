@@ -8,6 +8,7 @@ const ROLE_ICONS: Record<ListRole, IconName> = {
   editor: 'edit',
   viewer: 'eye',
   link: 'link',
+  friend: 'users',
 }
 
 /** What you can do with a list; icon + word, never colour alone. */

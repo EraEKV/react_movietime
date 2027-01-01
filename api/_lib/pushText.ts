@@ -89,3 +89,42 @@ export function suggestionMessage(
     tag: p.tag,
   }
 }
+
+// Friends: a request, an accepted one, and the two steps of becoming close friends.
+export type FriendPushKind = 'request' | 'accepted' | 'close' | 'closeBoth'
+
+const FRIEND_TITLE = {
+  en: {
+    request: (n: string) => `${n} wants to be friends`,
+    accepted: (n: string) => `${n} is now your friend`,
+    close: (n: string) => `${n} wants to be close friends`,
+    closeBoth: (n: string) => `You and ${n} are close friends now`,
+  },
+  ru: {
+    request: (n: string) => `${n} хочет добавить вас в друзья`,
+    accepted: (n: string) => `${n} теперь у вас в друзьях`,
+    close: (n: string) => `${n} предлагает стать близкими друзьями`,
+    closeBoth: (n: string) => `Вы с ${n} теперь близкие друзья`,
+  },
+  kk: {
+    request: (n: string) => `${n} сізбен дос болғысы келеді`,
+    accepted: (n: string) => `${n} енді сіздің досыңыз`,
+    close: (n: string) => `${n} жақын дос болуды ұсынады`,
+    closeBoth: (n: string) => `${n} екеуіңіз енді жақын доссыздар`,
+  },
+} satisfies Record<Locale, Record<FriendPushKind, (name: string) => string>>
+
+const FRIEND_BODY = {
+  en: 'Open Movietime to see.',
+  ru: 'Откройте Movietime, чтобы посмотреть.',
+  kk: 'Көру үшін Movietime ашыңыз.',
+} satisfies Record<Locale, string>
+
+export function friendMessage(locale: Locale, kind: FriendPushKind, from: string) {
+  return {
+    title: FRIEND_TITLE[locale][kind](from.slice(0, 80) || 'Movietime'),
+    body: FRIEND_BODY[locale],
+    url: '/friends',
+    tag: `friend:${kind}:${from.slice(0, 80)}`,
+  }
+}

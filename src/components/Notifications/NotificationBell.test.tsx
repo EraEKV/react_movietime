@@ -137,6 +137,24 @@ describe('NotificationBell', () => {
     expect(decline).toHaveBeenCalledTimes(1)
   })
 
+  it('tells about friends and leads to the Friends page', async () => {
+    const user = setup([
+      {
+        id: 'f',
+        type: 'friend',
+        event: 'request',
+        fromUid: 'u2',
+        fromName: 'Dana',
+        createdAt: new Date().toISOString(),
+        read: false,
+      },
+    ])
+    await user.click(screen.getByRole('button', { name: /Notifications/ }))
+    expect(screen.getByText('Dana wants to be friends')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open' })).toHaveAttribute('href', '/friends')
+    expect(screen.getByRole('button', { name: 'Dismiss' })).toBeInTheDocument()
+  })
+
   it('shows a message when an action fails', async () => {
     markRead.mockRejectedValueOnce(new Error('x'))
     const user = setup([note()])

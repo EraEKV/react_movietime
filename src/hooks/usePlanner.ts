@@ -4,8 +4,9 @@ import type { Plan, PlannedSession, PlanRole, PlanSession, PlanUnit } from '../t
 import { bookingsOf } from '../utils/conflicts'
 import { addDays, localToday, monthGrid, type MonthRef } from '../utils/calendar'
 import { bySchedule } from '../utils/schedule'
-import { normalizeEmail, roleOf } from '../utils/sharing'
+import { normalizeEmail, readerRole } from '../utils/sharing'
 import { useAuth } from './useAuth'
+import { useStillReadable } from './useFriendships'
 import { useListAuthor } from './useLists'
 import { useSubscription } from '../shared/hooks/useSubscription'
 import { offlineMessage } from '../utils/listErrors'
@@ -147,6 +148,17 @@ export function usePlanner(month: MonthRef) {
   return { plans, grid, today, visible, todays }
 }
 
+/** A friend's plans (all of them for a close friend) and the sessions of the visible month. */
+export function useFriendPlanner(uid: string, close: boolean, month: MonthRef) {
+  const plans = useSubscription<Plan[]>(`friend-plans:${uid}:${close}`, async (onData, onError) =>
+    (await loadPlannerService()).watchFriendPlans(uid, close, onData, onError),
+  )
+  const grid = monthGrid(month)
+  const today = localToday()
+  const visible = useSessionsOf(plans.data, { from: grid[0] ?? today, to: grid.at(-1) ?? today })
+  return { plans, grid, today, visible }
+}
+
 /**
  * The dashboard: plans and ALL their sessions (no date range), because the period filter,
  * "this week" and "upcoming" are all cut from the same list on the client. Plans hold tens
@@ -189,6 +201,8 @@ export function usePlan(id: string): PlanState {
     async (onData, onError) =>
       (await loadPlannerService()).watchSessions(id, null, onData, onError),
   )
+  const role = plan.data ? readerRole(plan.data, user) : null
+  const readable = useStillReadable(role, plan.data?.ownerUid ?? '', user?.uid ?? null)
   const retry = () => {
     plan.retry()
     sessions.retry()
@@ -200,8 +214,7 @@ export function usePlan(id: string): PlanState {
       ? { status: 'missing', retry }
       : { status: 'error', error: plan.error, retry }
   }
-  const role = plan.data ? roleOf(plan.data, user) : null
-  if (!plan.data || !role) return { status: 'missing', retry }
+  if (!plan.data || !role || !readable) return { status: 'missing', retry }
   return {
     status: 'ready',
     plan: plan.data,

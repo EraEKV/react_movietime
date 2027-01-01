@@ -112,7 +112,14 @@ function TodaySession({
 }
 
 /** Active plans with their colour ring, progress and finish date. */
-export function ActivePlans({ plans }: { plans: Plan[] | null }) {
+export function ActivePlans({
+  plans,
+  readOnly = false,
+}: {
+  plans: Plan[] | null
+  /** A friend's plans: nothing to create here. */
+  readOnly?: boolean
+}) {
   const { t } = useTranslation('planner')
   const active = plans?.filter((p) => p.status === 'active') ?? null
   return (
@@ -155,9 +162,11 @@ export function ActivePlans({ plans }: { plans: Plan[] | null }) {
           ))}
         </ul>
       )}
-      <ButtonLink to="/planner/new" icon="plus">
-        {t('newPlan')}
-      </ButtonLink>
+      {!readOnly && (
+        <ButtonLink to="/planner/new" icon="plus">
+          {t('newPlan')}
+        </ButtonLink>
+      )}
     </section>
   )
 }

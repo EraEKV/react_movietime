@@ -108,6 +108,7 @@
     "owner": "Иесі: {{owner}}",
     "memberRole": "{{name}} ({{role}})",
     "more_one": "тағы {{count}}",
-    "more_other": "тағы {{count}}"
+    "more_other": "тағы {{count}}",
+    "friendBanner": "{{owner}} екеуіңіз жақын дос болғандықтан, бұл тізімді көріп тұрсыз. Өзгерту үшін оны өзіңізге көшіріңіз."
   }
 }

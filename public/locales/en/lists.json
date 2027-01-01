@@ -108,6 +108,7 @@
     "owner": "Owner: {{owner}}",
     "memberRole": "{{name}} ({{role}})",
     "more_one": "{{count}} more",
-    "more_other": "{{count}} more"
+    "more_other": "{{count}} more",
+    "friendBanner": "You see this because you and {{owner}} are close friends. Copy it to your lists to make changes."
   }
 }
