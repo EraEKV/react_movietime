@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { endpoints, isAbortError, tmdbGet, withLanguage } from '../shared/api/tmdb'
 import { useDebouncedValue } from '../shared/hooks/useDebouncedValue'
 import { useRequest } from '../shared/hooks/useRequest'
@@ -53,5 +54,16 @@ export function useSiteSearch(query: string) {
   })
 
   const pending = query.trim() !== debounced && query.trim().length >= MIN_LENGTH
-  return { ...state, pending, tooShort: query.trim().length < MIN_LENGTH }
+  const tooShort = query.trim().length < MIN_LENGTH
+
+  // The last results stay on screen until the next ones arrive, so the panel doesn't blink
+  // with placeholders on every letter. An emptied field starts over.
+  const [shown, setShown] = useState<{ query: string; data: SiteSearchData } | null>(null)
+  if (tooShort) {
+    if (shown) setShown(null)
+  } else if (!pending && state.status === 'success' && state.data !== shown?.data) {
+    setShown({ query: debounced, data: state.data })
+  }
+
+  return { ...state, pending, tooShort, shown }
 }

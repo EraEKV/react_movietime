@@ -11,7 +11,12 @@ type Search =
   | { status: 'loading'; data: null; error: null }
   | { status: 'error'; data: null; error: Error }
 
-type Hook = Search & { pending: boolean; tooShort: boolean; reload: () => void }
+type Hook = Search & {
+  pending: boolean
+  tooShort: boolean
+  shown?: { query: string; data: SiteSearchData }
+  reload: () => void
+}
 let current: Hook
 const base = { pending: false, tooShort: false, reload: () => {} }
 vi.mock('../../hooks/useSiteSearch', () => ({ useSiteSearch: () => current }))
@@ -200,5 +205,27 @@ describe('HeaderSearchResults', () => {
     expect(third).toHaveFocus()
     await userEvent.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}')
     expect(onExitUp).toHaveBeenCalled()
+  })
+
+  it('keeps the last results while the next ones load', () => {
+    const data = { titles, people: [], collections: [] }
+    const loading = { ...base, status: 'loading', data: null, error: null } as const
+    current = { ...loading, shown: { query: 'dun', data } }
+    setup()
+    expect(screen.getByRole('link', { name: /Breaking Bad/ })).toBeInTheDocument()
+    // The link belongs to what was found, not to what is being typed.
+    expect(screen.getByRole('link', { name: /All results/ })).toHaveAttribute(
+      'href',
+      '/movies?q=dun',
+    )
+  })
+
+  it("doesn't keep an empty answer", () => {
+    const data = { titles: [], people: [], collections: [] }
+    const loading = { ...base, status: 'loading', data: null, error: null } as const
+    current = { ...loading, shown: { query: 'dunx', data } }
+    setup()
+    expect(screen.queryByText(/dune/)).not.toBeInTheDocument()
+    expect(screen.getByRole('list', { busy: true })).toBeInTheDocument()
   })
 })

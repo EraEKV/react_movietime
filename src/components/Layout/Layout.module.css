@@ -256,6 +256,15 @@
   box-shadow: var(--shadow-2);
 }
 
+/* Results of the previous letters, until the new ones are here. */
+.searchResults > * {
+  transition: opacity var(--dur-base);
+}
+
+.searchResults[data-stale] > * {
+  opacity: 0.6;
+}
+
 /* Under the field in the bar (from 1180px). */
 .popover {
   position: absolute;

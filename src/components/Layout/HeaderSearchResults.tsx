@@ -54,8 +54,15 @@ export default function HeaderSearchResults({
     else links[index - 1]?.focus()
   }
 
+  const busy = search.pending || search.status === 'loading'
+  // While the next results load, the previous ones stay (dimmed). "Nothing found" doesn't: it
+  // would be a wrong answer to what is typed now.
+  const kept = busy && search.shown && hitCount(search.shown.data) > 0 ? search.shown : null
+  const found =
+    kept ?? (search.status === 'success' ? { query: query.trim(), data: search.data } : null)
+
   let body
-  if (search.pending || search.status === 'loading') {
+  if (busy && !kept) {
     body = (
       <ul className={styles.resultsList} aria-busy="true" aria-label={t('header.searching')}>
         {Array.from({ length: 3 }, (_, i) => (
@@ -66,7 +73,7 @@ export default function HeaderSearchResults({
         ))}
       </ul>
     )
-  } else if (search.status === 'error') {
+  } else if (!kept && search.status === 'error') {
     body = (
       <div className={styles.resultsHint} role="alert">
         <span>{t('header.searchFailed')}</span>
@@ -75,10 +82,10 @@ export default function HeaderSearchResults({
         </Button>
       </div>
     )
-  } else if (search.status === 'success' && hitCount(search.data) === 0) {
+  } else if (found && hitCount(found.data) === 0) {
     body = <p className={styles.resultsHint}>{t('header.noResults', { query: query.trim() })}</p>
-  } else if (search.status === 'success') {
-    const { titles, people, collections } = search.data
+  } else if (found) {
+    const { titles, people, collections } = found.data
     // "All results" (and Enter, which follows this link) opens the catalog of the best hit:
     // searching "Legend" from the home page should land among movies, not series.
     const top = titles[0]
@@ -163,7 +170,7 @@ export default function HeaderSearchResults({
           </ResultGroup>
         )}
         <Link
-          to={{ pathname: allCatalog, search: `?${createSearchParams({ q: query.trim() })}` }}
+          to={{ pathname: allCatalog, search: `?${createSearchParams({ q: found.query })}` }}
           className={styles.resultsAll}
           data-all-results
           onClick={onPick}
@@ -181,6 +188,8 @@ export default function HeaderSearchResults({
     <div
       ref={panel}
       className={cx(styles.searchResults, variant === 'popover' ? styles.popover : styles.sheet)}
+      data-stale={kept !== null || undefined}
+      aria-busy={busy}
       // Keeps focus in the field while the pointer is down, so the panel isn't closed by the
       // blur before the click on a card lands (Safari doesn't focus links on click).
       onMouseDown={(event) => event.preventDefault()}
@@ -188,7 +197,7 @@ export default function HeaderSearchResults({
     >
       {body}
       <span className="sr-only" role="status">
-        {search.status === 'success'
+        {!busy && search.status === 'success'
           ? t('header.resultCount', { count: hitCount(search.data) })
           : ''}
       </span>
