@@ -10,6 +10,7 @@ import {
   PER_GUEST,
   PER_USER,
   readMoodRequest,
+  refined,
 } from './_lib/mood.js'
 import { moodItems, tmdbGetter } from './_lib/moodTitles.js'
 import { cacheGet, cacheSet, countUp } from './_lib/redis.js'
@@ -51,6 +52,8 @@ async function asker(request: Request): Promise<{ id: string; limit: number }> {
 
 /** Counts this request; false when the person or everybody together is over the limit. */
 async function allowed(request: Request): Promise<boolean> {
+  // Only wrangler.dev.jsonc sets this: trying things out shouldn't use up the day.
+  if (process.env.MOOD_NO_LIMITS === 'true') return true
   const { id, limit } = await asker(request)
   const mine = await countUp(`mood:count:${today()}:${id}`, TWO_DAYS_S)
   // Refused before the total is touched, so one person can't use up everyone's day.
@@ -81,7 +84,7 @@ export async function POST(request: Request, env?: MoodEnv): Promise<Response> {
   const wish = readMoodRequest(await readJson(request))
   if (!wish) return json({ error: 'bad-request' }, 400)
 
-  const key = `mood:v2:${await hash(JSON.stringify({ ...wish, query: wish.query.toLowerCase() }))}`
+  const key = `mood:v3:${await hash(JSON.stringify({ ...wish, query: wish.query.toLowerCase() }))}`
   const cached = await cacheGet(key)
   if (isResult(cached)) return json(cached)
 
@@ -91,8 +94,9 @@ export async function POST(request: Request, env?: MoodEnv): Promise<Response> {
 
   let result: MoodResult
   try {
-    const answer = await ask(env.AI, wish)
-    if (!answer) return json({ error: 'unavailable' }, 502)
+    const raw = await ask(env.AI, wish)
+    if (!raw) return json({ error: 'unavailable' }, 502)
+    const answer = refined(raw, wish.refine)
     const { understood, labels, type, maxMinutes, yearFrom, yearTo } = answer
     const items = understood
       ? await moodItems(tmdbGetter(token), answer, MOOD_LANGUAGES[wish.language].tmdb, wish.exclude)

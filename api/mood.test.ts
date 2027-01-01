@@ -137,6 +137,14 @@ describe('POST /api/mood', () => {
     expect(discovered[0]?.get('with_origin_country')).toBe('KZ')
   })
 
+  it('keeps a refinement the model forgot', async () => {
+    const picks = [pick('Brief Encounter', 1945), pick('Your Name', 2016)]
+    const response = await call(model(answer({ genres: [], picks })), { refine: ['shorter'] })
+    expect(await titles(response)).toEqual(['Brief Encounter'])
+    const series = await call(model(answer({ genres: [], picks })), { refine: ['series'] })
+    expect(await titles(series)).toEqual([])
+  })
+
   it('leaves out what was already seen', async () => {
     const ai = model(answer({ genres: [] }))
     expect(await titles(await call(ai, { exclude: ['brief encounter'] }))).toEqual([])
@@ -185,6 +193,7 @@ describe('POST /api/mood', () => {
       { language: 'toString' },
       { exclude: 'Dune' },
       { without: [1] },
+      { refine: ['cheaper'] },
     ]) {
       expect((await call(ai, changes)).status).toBe(400)
     }
