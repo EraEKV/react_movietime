@@ -187,7 +187,13 @@ series, two anime, a new series, a film):
 
 - Player 3 refuses a page that hides its address (`referrerPolicy="origin"` is needed), and
   `localhost`: while developing open `http://movietime.localhost:5173`.
-- The API doesn't always answer, and only answers browsers. After three attempts `/see` opens.
+- The API only answers browsers and goes silent for 10-15 seconds now and then, sooner when asked
+  often. So the episodes are shown without waiting for it, and it is asked five times in 13 seconds.
+  After that "Watch" opens `/see`.
+- **Going on from another device.** Player 3 tells the time, so the minute is saved in the library
+  (`place`, for films `stoppedAt`) every two minutes, on a pause and when the page closes; the TV
+  reports it through its own document. Players 2, 3 and 8 can be opened at a minute (`time`, `start`
+  and `t` in the address), Player 1 can't.
 - Some series are numbered through on TMDB (season 2 of One Piece starts with episode 62). The
   players have them as one season (`toPlayerEpisode`).
 - **The end of an episode** (`utils/watchEnd.ts`): the start of the credits comes from TheIntroDB

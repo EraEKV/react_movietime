@@ -132,22 +132,23 @@ ties an email to a browser.
 
 ### `users/{uid}/library/{mediaKey}`: library entry
 
-| Field                                                                          | Type                                               | Notes                                                                                       |
-| ------------------------------------------------------------------------------ | -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `mediaType`, `tmdbId`, `title`, `posterPath`, `year`, `genreIds`, `tmdbRating` | `MediaSummary`                                     | Snapshot so lists render without TMDB                                                       |
-| `runtime`                                                                      | number \| null                                     | Movie runtime or average episode runtime, minutes                                           |
-| `totalEpisodes`                                                                | number \| null                                     | Series only                                                                                 |
-| `status`                                                                       | `"plan" \| "watching" \| "completed" \| "dropped"` |                                                                                             |
-| `score`                                                                        | number (1–10, step 0.5) \| null                    |                                                                                             |
-| `notes`                                                                        | string                                             | ≤ 500 chars                                                                                 |
-| `progress`                                                                     | `{ season, episode, watchedEpisodes }` \| null     | Series only; last watched episode                                                           |
-| `addedAt`                                                                      | Timestamp                                          |                                                                                             |
-| `updatedAt`                                                                    | Timestamp                                          |                                                                                             |
-| `completedAt`                                                                  | Timestamp \| null                                  | Set when status becomes `completed`                                                         |
-| `order`                                                                        | number \| null                                     | Place in the user's own order ("My order" sort); written by drag-and-drop only              |
-| `kpId`                                                                         | number \| null                                     | Kinopoisk id the user typed in for the player; written only when set                        |
-| `stoppedAt`                                                                    | number \| null                                     | Minute where the user stopped the movie (typed in under the player); cleared when completed |
-| `episodeScores`                                                                | map                                                | Series only: 1–10 for single episodes, `{ s2e3: 8.5 }`; written only when set               |
+| Field                                                                          | Type                                               | Notes                                                                                                                                                |
+| ------------------------------------------------------------------------------ | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mediaType`, `tmdbId`, `title`, `posterPath`, `year`, `genreIds`, `tmdbRating` | `MediaSummary`                                     | Snapshot so lists render without TMDB                                                                                                                |
+| `runtime`                                                                      | number \| null                                     | Movie runtime or average episode runtime, minutes                                                                                                    |
+| `totalEpisodes`                                                                | number \| null                                     | Series only                                                                                                                                          |
+| `status`                                                                       | `"plan" \| "watching" \| "completed" \| "dropped"` |                                                                                                                                                      |
+| `score`                                                                        | number (1–10, step 0.5) \| null                    |                                                                                                                                                      |
+| `notes`                                                                        | string                                             | ≤ 500 chars                                                                                                                                          |
+| `progress`                                                                     | `{ season, episode, watchedEpisodes }` \| null     | Series only; last watched episode                                                                                                                    |
+| `addedAt`                                                                      | Timestamp                                          |                                                                                                                                                      |
+| `updatedAt`                                                                    | Timestamp                                          |                                                                                                                                                      |
+| `completedAt`                                                                  | Timestamp \| null                                  | Set when status becomes `completed`                                                                                                                  |
+| `order`                                                                        | number \| null                                     | Place in the user's own order ("My order" sort); written by drag-and-drop only                                                                       |
+| `kpId`                                                                         | number \| null                                     | Kinopoisk id the user typed in for the player; written only when set                                                                                 |
+| `stoppedAt`                                                                    | number \| null                                     | Minute where the user stopped the movie (typed in under the player); cleared when completed                                                          |
+| `place`                                                                        | map \| null                                        | Series only: the episode that was begun, `{ season, episode, minute }`; 0 minutes when the player doesn't tell the time; cleared when it is finished |
+| `episodeScores`                                                                | map                                                | Series only: 1–10 for single episodes, `{ s2e3: 8.5 }`; written only when set                                                                        |
 
 Guests: the same objects in `localStorage` under `movietime.library.v1`.
 
@@ -172,15 +173,16 @@ typed in by hand.
 with that id. A signed-in phone creates the document (by QR code or by typing the code in) and
 writes `now`; the TV opens the player. One TV per account; deleting the document unlinks it.
 
-| Field      | Type        | Notes                                                                                                                        |
-| ---------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `ownerUid` | string      | Only the owner writes and can find the document by query                                                                     |
-| `linkedAt` | Timestamp   |                                                                                                                              |
-| `now`      | map \| null | `{ mediaKey, title, kpId, sentAt, season?, episode?, player?, translation? }`; ignored after 6 hours                         |
-| `watched`  | map \| null | `{ mediaKey, season?, episode?, at }`: watched to the end on the TV; the owner's page puts it into the library and clears it |
+| Field      | Type        | Notes                                                                                                                                 |
+| ---------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `ownerUid` | string      | Only the owner writes and can find the document by query                                                                              |
+| `linkedAt` | Timestamp   |                                                                                                                                       |
+| `now`      | map \| null | `{ mediaKey, title, kpId, sentAt, season?, episode?, player?, translation?, minute? }`; ignored after 6 hours                         |
+| `watched`  | map \| null | `{ mediaKey, season?, episode?, at }`: watched to the end on the TV; the owner's page puts it into the library and clears it          |
+| `place`    | map \| null | `{ mediaKey, season?, episode?, minute, at }`: where the video on the TV is, every two minutes and on a pause; handled like `watched` |
 
-The TV isn't signed in: `get` is open to whoever knows the code, `list` is not. `watched` is the only
-field it may write, and only about the title in `now`.
+The TV isn't signed in: `get` is open to whoever knows the code, `list` is not. `watched` and
+`place` are the only fields it may write, and only about the title in `now`.
 
 ### `users/{uid}/activity/{activityId}`: activity log
 
