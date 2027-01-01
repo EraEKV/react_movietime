@@ -10,6 +10,7 @@ import ExperimentSettings from '../components/Settings/ExperimentSettings'
 import PushSettings from '../components/Settings/PushSettings'
 import ResendVerification from '../components/Settings/ResendVerification'
 import TvSettings from '../components/Settings/TvSettings'
+import WatchSettings from '../components/Settings/WatchSettings'
 import { buttonClass } from '../shared/ui/Button/variants'
 import Icon from '../shared/ui/Icon/Icon'
 import RadioCards from '../shared/ui/RadioCards/RadioCards'
@@ -144,6 +145,15 @@ export default function SettingsPage() {
             {t('settings.notifications')}
           </h2>
           <PushSettings />
+        </div>
+      </Card>
+
+      <Card as="section" aria-labelledby="watching-title">
+        <div className={styles.section}>
+          <h2 id="watching-title" className={styles.sectionTitle}>
+            {t('settings.watching.title')}
+          </h2>
+          <WatchSettings />
         </div>
       </Card>
 

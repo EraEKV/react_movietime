@@ -109,6 +109,13 @@
       "mood": "Find by mood",
       "moodNote": "Describe in your own words what you feel like watching, and a language model picks films and series. The text you type is sent to Cloudflare’s AI service. It can take up to half a minute, and the picks can be wrong. Applies on this device.",
       "moodOpen": "Try it"
+    },
+    "watching": {
+      "title": "Watching",
+      "rate": "Offer to rate every episode",
+      "rateNote": "The stars appear when an episode ends. Movies always have them.",
+      "spoilers": "Hide spoilers",
+      "spoilersNote": "Pictures and titles of unwatched episodes are blurred."
     }
   },
   "name": {
