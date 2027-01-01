@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Suspense } from 'react'
 import { useEpisodeRatings } from '../../hooks/useEpisodeRatings'
 import ButtonLink from '../../shared/ui/ButtonLink/ButtonLink'
 import Card from '../../shared/ui/Card/Card'
@@ -43,23 +44,29 @@ export default function HeatmapTeaser() {
             so the slot stays empty instead of showing a second error on the page.
             `inert` turns the grid into an illustration: its cells are buttons on the series
             page, here they would only add ~24 Tab stops before the next section. */}
-        {seasons && (
+        {(seasons || ratings.status === 'loading') && (
           <div className={styles.teaserGrid} inert aria-hidden="true">
-            <HeatmapGrid
-              seasons={seasons}
-              selectedId={null}
-              bestId={null}
-              worstId={null}
-              onSelect={() => {}}
-            />
-          </div>
-        )}
-        {ratings.status === 'loading' && (
-          <div className={styles.teaserGrid}>
-            <Skeleton width={280} height={260} radius="sm" />
+            {/* The grid's texts are in the `catalog` dictionary, which Home doesn't have yet.
+                Without a boundary here, waiting for it would blank the whole page. */}
+            <Suspense fallback={<GridSkeleton />}>
+              {seasons ? (
+                <HeatmapGrid
+                  seasons={seasons}
+                  selectedId={null}
+                  bestId={null}
+                  worstId={null}
+                  onSelect={() => {}}
+                />
+              ) : (
+                <GridSkeleton />
+              )}
+            </Suspense>
           </div>
         )}
       </Card>
     </section>
   )
 }
+
+/** The size of the finished grid. */
+const GridSkeleton = () => <Skeleton width={250} height={304} radius="sm" />
