@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { SEARCH_PAUSE_MS } from '../../hooks/useDebouncedValue'
 import SearchBar from './SearchBar'
 
 /** How late the page's address follows a search: the router updates it in a transition. */
@@ -48,7 +49,7 @@ describe('SearchBar', () => {
 
   it('never takes back what was typed, a space at the end included', () => {
     type('dark ')
-    wait(400)
+    wait(SEARCH_PAUSE_MS)
     expect(searches).toEqual(['dark'])
     expect(field()).toHaveValue('dark ')
     wait(URL_LAG_MS)
@@ -57,7 +58,7 @@ describe('SearchBar', () => {
 
   it('keeps letters typed while the address is catching up', () => {
     type('dark')
-    wait(400)
+    wait(SEARCH_PAUSE_MS)
     type('dark kn')
     wait(URL_LAG_MS)
     expect(field()).toHaveValue('dark kn')

@@ -41,7 +41,7 @@ export async function searchTitles(
  * eight. Queries shorter than 2 letters stay idle.
  */
 export function useTitleSearch(query: string) {
-  const debounced = useDebouncedValue(query.trim(), 350)
+  const debounced = useDebouncedValue(query.trim())
   const language = useTmdbLanguage()
   const key = debounced.length >= MIN_LENGTH ? `${language}|${debounced}` : null
 

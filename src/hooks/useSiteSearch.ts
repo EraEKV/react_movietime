@@ -25,7 +25,7 @@ async function optionalGroup<T>(request: Promise<Paginated<T>>): Promise<T[]> {
  * AbortSignal), debounced like the title search. Only the titles can fail the search.
  */
 export function useSiteSearch(query: string) {
-  const debounced = useDebouncedValue(query.trim(), 350)
+  const debounced = useDebouncedValue(query.trim())
   const language = useTmdbLanguage()
   const key = debounced.length >= MIN_LENGTH ? `${language}|${debounced}` : null
 

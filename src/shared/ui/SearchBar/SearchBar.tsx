@@ -1,10 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { useEffect, useEffectEvent, useId, useState, type FormEvent } from 'react'
+import { SEARCH_PAUSE_MS } from '../../hooks/useDebouncedValue'
 import fieldStyles from '../Field/Field.module.css'
 import Icon from '../Icon/Icon'
 import styles from './SearchBar.module.css'
-
-const DEBOUNCE_MS = 400
 
 /**
  * Controlled search input with a debounced commit.
@@ -60,7 +59,7 @@ export default function SearchBar({
     const nextQuery = value.trim()
     if (nextQuery === query) return
 
-    const timerId = setTimeout(() => onDebounced(nextQuery), DEBOUNCE_MS)
+    const timerId = setTimeout(() => onDebounced(nextQuery), SEARCH_PAUSE_MS)
     // Cleanup runs before the next keystroke's effect: only the last pause triggers a search.
     return () => clearTimeout(timerId)
   }, [value, query])
