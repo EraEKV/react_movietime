@@ -171,8 +171,10 @@ its time, how far apart the two are.
 (1, 2, 3, 8…). The other page, `/iframe/<id>`, has one plain player and a link to `/see`, so it only
 added a step.
 
-**An episode picker: everything but the screens is built; the design comes next.** `/see` takes the
-players' addresses from a third-party API that also answers our domain, so a player can be opened
+**The episode picker.** "Watch" first shows what to open: seasons as tabs, episodes as a row with
+stills, the player and the voice-over (films have only the last two). It starts on the next unwatched
+episode; stills and titles of unwatched ones are hidden until asked for. `/see` takes the players'
+addresses from a third-party API that also answers our domain, so a player can be opened
 directly in our own iframe, with the same sandbox. Checked on 2027-01-02 with six titles (two long
 series, two anime, a new series, a film):
 
@@ -196,7 +198,14 @@ series, two anime, a new series, a film):
 - **On the TV** the chosen episode, player and translation arrive with the title. The TV isn't signed
   in, so it writes what was watched into its own document and the owner's open page moves it into the
   library.
-- Nothing is asked ("did you finish?") and nothing is drawn over the video.
+- Nothing is asked ("did you finish?") and nothing is drawn over the video. After it one window under
+  the video (on a phone at the bottom) says what was marked: score, next episode, done, undo. Scores
+  of episodes can be turned off in Settings.
+- **The TV** opens the player at once. The remote's Back leads to the picker (`components/Tv`), moved
+  through with the arrows (`utils/remoteKeys.ts`); every step is an entry of the browser's history.
+  The TV doesn't know the library: what comes before the episode the phone has sent counts as watched.
+- Known limit: Player 3 remembers the last place itself and offers to continue there. Whoever accepts
+  may end up on another episode than the one chosen here, and the page can't see that.
 
 ### 3.7 Watch Planner (custom business feature)
 
@@ -428,8 +437,7 @@ Small fixes between phases go straight to `main`.
 
 Ideas in the order they make sense; what is done is crossed out.
 
-1. **Episode picker** before the player starts (end of section 3.6.1), for the TV first: the logic
-   is done, the screens are next.
+1. ~~**Episode picker** before the player starts~~: done (end of section 3.6.1).
 2. ~~A WebSocket connection~~: done, for online status (`worker/person.ts`). Next uses: text chat,
    reactions and the signals that set up a voice call.
 3. **A room for watching together**: text and voice chat and a shared countdown work with any

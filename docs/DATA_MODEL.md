@@ -696,17 +696,18 @@ Sessions are queried inside one plan by `date` (single-field index, created auto
 
 ## localStorage keys (guests)
 
-| Key                        | Module                          | Content                                                           |
-| -------------------------- | ------------------------------- | ----------------------------------------------------------------- |
-| `movietime.library.v1`     | `storage/libraryStorage.ts`     | Guest library entries                                             |
-| `movietime.preferences.v1` | `storage/preferencesStorage.ts` | `{ theme, language }`                                             |
-| `movietime.watchRegion.v1` | `storage/watchRegionStorage.ts` | Country for "Where to watch" (`US`)                               |
-| `movietime.kpIds.v1`       | `hooks/useKinopoiskSearch.ts`   | Kinopoisk ids seen on this device                                 |
-| `movietime.tv.v1`          | `storage/tvStorage.ts`          | On a TV: its code and whether it is linked                        |
-| `movietime.home.v1`        | `storage/homeShapeStorage.ts`   | Home's last layout: signed in or not, sizes and counts, no titles |
-| `movietime.player.v1`      | `storage/playerStorage.ts`      | The player and the translation picked last                        |
-| `movietime.experiments.v1` | `storage/experimentsStorage.ts` | Experiments turned on, e.g. `mood`                                |
-| `movietime.watchlist.v1`   | (legacy)                        | Migrated to the library once, then removed                        |
+| Key                        | Module                            | Content                                                               |
+| -------------------------- | --------------------------------- | --------------------------------------------------------------------- |
+| `movietime.library.v1`     | `storage/libraryStorage.ts`       | Guest library entries                                                 |
+| `movietime.preferences.v1` | `storage/preferencesStorage.ts`   | `{ theme, language }`                                                 |
+| `movietime.watchRegion.v1` | `storage/watchRegionStorage.ts`   | Country for "Where to watch" (`US`)                                   |
+| `movietime.kpIds.v1`       | `hooks/useKinopoiskSearch.ts`     | Kinopoisk ids seen on this device                                     |
+| `movietime.tv.v1`          | `storage/tvStorage.ts`            | On a TV: its code and whether it is linked                            |
+| `movietime.home.v1`        | `storage/homeShapeStorage.ts`     | Home's last layout: signed in or not, sizes and counts, no titles     |
+| `movietime.player.v1`      | `storage/playerStorage.ts`        | The player and the translation picked last                            |
+| `movietime.watch.v1`       | `storage/watchSettingsStorage.ts` | Spoilers hidden, scores after episodes, the tip about Player 3 closed |
+| `movietime.experiments.v1` | `storage/experimentsStorage.ts`   | Experiments turned on, e.g. `mood`                                    |
+| `movietime.watchlist.v1`   | (legacy)                          | Migrated to the library once, then removed                            |
 
 ### Sessions that overlap
 
