@@ -5,7 +5,7 @@
   "bellUnread_other": "Notifications, {{count}} unread",
   "markAll": "Mark all as read",
   "empty": "No notifications yet",
-  "emptyHint": "You will see it here when someone shares a list or a plan with you, or suggests a film for your marathon.",
+  "emptyHint": "You will see it here when someone wants to be friends, shares a list or a plan with you, or suggests a film for your marathon.",
   "shared": {
     "lists": {
       "editor": "{{name}} invited you to edit the list “{{title}}”",
@@ -30,5 +30,11 @@
     "accepted": "{{name}} accepted your suggestion “{{film}}” in “{{title}}”",
     "rejected": "{{name}} declined your suggestion “{{film}}” in “{{title}}”"
   },
-  "dismiss": "Dismiss"
+  "dismiss": "Dismiss",
+  "friend": {
+    "request": "{{name}} wants to be friends",
+    "accepted": "{{name}} is now your friend",
+    "close": "{{name}} wants to be close friends",
+    "closeBoth": "You and {{name}} are close friends now"
+  }
 }
