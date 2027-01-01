@@ -8,6 +8,7 @@ import { initI18n, preloadDictionaries } from './shared/i18n'
 import { registerLibraryListeners } from './store/libraryListeners'
 import { registerPreferenceListeners, startAuthSync } from './store/listeners'
 import { store } from './store/store'
+import { registerTvListeners } from './store/tvListeners'
 import { isExperimentOn } from './storage/experimentsStorage'
 import { watchImageLoading } from './shared/lib/imageLoading'
 import { recoverOnce } from './shared/lib/staleApp'
@@ -19,6 +20,7 @@ import './shared/styles/global.css'
 registerPreferenceListeners(store.getState)
 // Before startAuthSync: the library listener must already be listening for the first auth result.
 registerLibraryListeners(store.getState, store.dispatch)
+registerTvListeners()
 // Not awaited: the auth SDK arrives as its own chunk; until then auth.status is 'loading'.
 void startAuthSync(store.dispatch)
 watchImageLoading()
