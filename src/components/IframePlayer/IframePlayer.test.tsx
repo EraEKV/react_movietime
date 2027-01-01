@@ -3,12 +3,9 @@ import { describe, expect, it } from 'vitest'
 import IframePlayer from './IframePlayer'
 
 describe('IframePlayer', () => {
-  it('opens the player without third-party ads', () => {
+  it('opens the page with all the players', () => {
     render(<IframePlayer kpId={301} title="The Matrix" />)
-    expect(screen.getByTitle('The Matrix')).toHaveAttribute(
-      'src',
-      'https://iframe.cloud/iframe/301',
-    )
+    expect(screen.getByTitle('The Matrix')).toHaveAttribute('src', 'https://iframe.cloud/see/301')
   })
 
   it('lets the player run but not open tabs or navigate the app away', () => {
