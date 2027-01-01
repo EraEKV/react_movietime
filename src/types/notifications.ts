@@ -35,7 +35,7 @@ export interface SuggestionNotification extends NotificationBase {
   decision: 'accepted' | 'rejected' | null
 }
 
-/** About friends: a request (addressed by email), or an answer or a wish to be close (by uid). */
+/** About friends: a request (addressed by email or uid), or an answer or a wish to be close (by uid). */
 export interface FriendNotification extends NoticeBase {
   type: 'friend'
   event: FriendEvent

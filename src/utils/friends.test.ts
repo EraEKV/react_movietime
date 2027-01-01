@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Friend, FriendRequest, Presence } from '../types/friends'
+import type { Friend, FriendRequest, Friendship, Presence } from '../types/friends'
 import {
   byPresence,
   closenessOf,
@@ -8,6 +8,7 @@ import {
   ONLINE_MS,
   pairId,
   presenceLabel,
+  relationOf,
   validateFriendEmail,
 } from './friends'
 
@@ -53,6 +54,16 @@ describe('presence', () => {
     const people = [friend('Bek', null), friend('Aru', seen(0, false)), friend('Dana', seen(0))]
     expect(people.toSorted(byPresence(NOW)).map((f) => f.uid)).toEqual(['Dana', 'Aru', 'Bek'])
   })
+})
+
+it('tells what a person on the Users page is to me', () => {
+  const known = {
+    friendships: [{ uid: 'aru' }] as Friendship[],
+    incoming: [{ fromUid: 'bek' }, { fromUid: 'aru' }] as FriendRequest[],
+    outgoing: [{ toUid: 'dana' }, { toUid: '' }] as FriendRequest[],
+  }
+  const relations = ['aru', 'bek', 'dana', 'someone'].map((uid) => relationOf(uid, known))
+  expect(relations).toEqual(['friend', 'incoming', 'outgoing', 'none'])
 })
 
 it('checks the email before a request is sent', () => {

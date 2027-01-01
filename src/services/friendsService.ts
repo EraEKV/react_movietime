@@ -58,6 +58,8 @@ function toRequest(id: string, data: DocumentData): FriendRequest {
     fromName: String(data.fromName ?? ''),
     fromEmail: String(data.fromEmail ?? ''),
     toEmail: String(data.toEmail ?? ''),
+    toUid: String(data.toUid ?? ''),
+    toName: String(data.toName ?? ''),
     createdAt: toIso(data.createdAt),
   }
 }
@@ -91,14 +93,16 @@ export function watchFriendships(
 
 /** Requests in one direction, newest first (sorted here, so no composite index is needed). */
 export function watchRequests(
-  side: { fromUid: string } | { toEmail: string },
+  side: { fromUid: string } | { toEmail: string } | { toUid: string },
   onData: (items: FriendRequest[]) => void,
   onError: (error: Error) => void,
 ): Unsubscribe {
   const filter =
     'fromUid' in side
       ? where('fromUid', '==', side.fromUid)
-      : where('toEmail', '==', normalizeEmail(side.toEmail))
+      : 'toUid' in side
+        ? where('toUid', '==', side.toUid)
+        : where('toEmail', '==', normalizeEmail(side.toEmail))
   return onSnapshot(
     query(requestsCol, filter),
     (snapshot) =>
@@ -173,6 +177,25 @@ export async function sendRequest(me: Me, rawEmail: string): Promise<void> {
   await batch.commit()
 }
 
+/** A request to someone on the Users page. Neither side learns the other's email. */
+export async function sendRequestToUser(me: Me, to: { uid: string; name: string }): Promise<void> {
+  const batch = writeBatch(db)
+  batch.set(doc(requestsCol, `${me.uid}_${to.uid}`), {
+    fromUid: me.uid,
+    fromName: me.name.slice(0, 80),
+    toUid: to.uid,
+    toName: to.name.slice(0, 80),
+    createdAt: serverTimestamp(),
+  })
+  addFriendNotice(batch, {
+    event: 'request',
+    toUid: to.uid,
+    fromUid: me.uid,
+    fromName: me.name,
+  })
+  await batch.commit()
+}
+
 /** Takes my request back, or declines one sent to me. */
 export const deleteRequest = (id: string): Promise<void> => deleteDoc(doc(requestsCol, id))
 
@@ -192,17 +215,31 @@ function addFriendship(batch: WriteBatch, me: Me, other: string, code?: string) 
   })
 }
 
-/** Accepts a request. My own request to the same person, if there is one, is settled too. */
-export async function acceptRequest(
-  me: Me,
-  request: FriendRequest,
-  outgoing: FriendRequest[],
-): Promise<void> {
+/**
+ * Uses up every request between the two, whichever way it went (by email or from the Users
+ * page): one left behind would let its recipient bring an ended friendship back.
+ */
+async function settleRequests(batch: WriteBatch, me: Me, other: string) {
+  const find = (field: string, value: string) =>
+    getDocs(query(requestsCol, where(field, '==', value)))
+  const [byEmail, byUid, sent] = await Promise.all([
+    find('toEmail', normalizeEmail(me.email)),
+    find('toUid', me.uid),
+    find('fromUid', me.uid),
+  ])
+  const theirs = [...byEmail.docs, ...byUid.docs].filter((d) => d.data().fromUid === other)
+  const email: unknown = theirs.find((d) => d.data().fromEmail)?.data().fromEmail
+  const mine = sent.docs.filter((d) => {
+    const data = d.data()
+    return data.toUid === other || (email !== undefined && data.toEmail === email)
+  })
+  for (const d of [...theirs, ...mine]) batch.delete(d.ref)
+}
+
+export async function acceptRequest(me: Me, request: FriendRequest): Promise<void> {
   const batch = writeBatch(db)
   addFriendship(batch, me, request.fromUid)
-  batch.delete(doc(requestsCol, request.id))
-  const mine = outgoing.find((r) => r.toEmail === request.fromEmail)
-  if (mine) batch.delete(doc(requestsCol, mine.id))
+  await settleRequests(batch, me, request.fromUid)
   await batch.commit()
 }
 
@@ -230,14 +267,9 @@ export async function loadInvite(code: string): Promise<FriendInvite | null> {
 
 /** Opening a friend's link and agreeing makes friends at once: sending it was their consent. */
 export async function acceptInvite(me: Me, code: string, invite: FriendInvite): Promise<void> {
-  const incoming = await getDocs(
-    query(requestsCol, where('toEmail', '==', normalizeEmail(me.email))),
-  )
   const batch = writeBatch(db)
   addFriendship(batch, me, invite.ownerUid, code)
-  for (const d of incoming.docs) {
-    if (d.data().fromUid === invite.ownerUid) batch.delete(d.ref)
-  }
+  await settleRequests(batch, me, invite.ownerUid)
   await batch.commit()
 }
 

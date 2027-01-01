@@ -11,7 +11,8 @@
     "dashboard": "Dashboard",
     "settings": "Settings",
     "main": "Main",
-    "friends": "Friends"
+    "friends": "Friends",
+    "users": "Users"
   },
   "auth": {
     "signIn": "Sign in",

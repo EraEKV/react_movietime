@@ -94,7 +94,7 @@ export function addSuggestionNotice(batch: WriteBatch, notice: SuggestionNotice)
 const FRIEND_EVENTS: readonly FriendEvent[] = ['request', 'accepted', 'close', 'closeBoth']
 
 export type FriendNotice = { fromUid: string; fromName: string } & (
-  { event: 'request'; toEmail: string } | { event: Exclude<FriendEvent, 'request'>; toUid: string }
+  { event: 'request'; toEmail: string } | { event: FriendEvent; toUid: string }
 )
 
 /** Adds a friends notice to the batch that makes the change it is about (the rules check it). */

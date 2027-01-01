@@ -46,7 +46,7 @@ function AddFriend({ onClose, incoming, outgoing, onDone }: AddFriendDialogProps
     try {
       // They asked first: answering is better than a second request the other way.
       const theirs = incoming.find((r) => r.fromEmail === normalizeEmail(email))
-      if (theirs) await actions.accept(theirs, outgoing)
+      if (theirs) await actions.accept(theirs)
       else await actions.send(email)
       onClose()
       onDone(

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useFriendLists } from '../../hooks/useFriends'
+import type { ListsReach } from '../../services/listsService'
 import EmptyState from '../../shared/ui/EmptyState/EmptyState'
 import ErrorState from '../../shared/ui/EmptyState/ErrorState'
 import ListCard from '../ListCard/ListCard'
@@ -13,9 +14,15 @@ export interface FriendTabProps {
   close: boolean
 }
 
-export default function FriendLists({ uid, name, close }: FriendTabProps) {
+interface FriendListsProps {
+  uid: string
+  name: string
+  reach: ListsReach
+}
+
+export default function FriendLists({ uid, name, reach }: FriendListsProps) {
   const { t } = useTranslation('friends')
-  const lists = useFriendLists(uid, close)
+  const lists = useFriendLists(uid, reach)
   if (lists.status === 'error') {
     return <ErrorState title={t('page.listsError')} onRetry={lists.retry} headingLevel="h3" />
   }
@@ -32,6 +39,7 @@ export default function FriendLists({ uid, name, close }: FriendTabProps) {
     )
   }
   if (lists.data.length === 0) {
+    const close = reach === 'close'
     return (
       <EmptyState
         icon="list"

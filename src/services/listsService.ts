@@ -148,19 +148,24 @@ export function watchSharedLists(
 }
 
 /**
- * A friend's lists, recently changed first: the public ones, or all of them for a close
- * friend (the rules accept only the query that matches the friendship). Sorted here, so the
- * visibility filter needs no composite index.
+ * Somebody's lists, recently changed first. The rules accept only the query that matches what
+ * the two are to each other: `close` friends see all, a `friend` the public ones, and anyone
+ * (`open`) only public lists without members, of people who are on the Users page. Sorted
+ * here, so the filters need no composite index.
  */
+export type ListsReach = 'close' | 'friend' | 'open'
+
 export function watchFriendLists(
   uid: string,
-  close: boolean,
+  reach: ListsReach,
   onData: (lists: TitleList[]) => void,
   onError: (error: Error) => void,
 ): Unsubscribe {
-  const owned = where('ownerUid', '==', uid)
+  const filters = [where('ownerUid', '==', uid)]
+  if (reach !== 'close') filters.push(where('visibility', '==', 'link'))
+  if (reach === 'open') filters.push(where('memberEmails', '==', []))
   return onSnapshot(
-    close ? query(listsCol, owned) : query(listsCol, owned, where('visibility', '==', 'link')),
+    query(listsCol, ...filters),
     (snapshot) =>
       onData(
         snapshot.docs

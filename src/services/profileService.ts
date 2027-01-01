@@ -8,11 +8,13 @@ import {
   setDoc,
   Timestamp,
   updateDoc,
+  writeBatch,
   type DocumentData,
 } from 'firebase/firestore'
 import type { UserAvatar, UserProfile } from '../types/auth'
 import type { Preferences } from '../shared/types/preferences'
 import { isLanguage, isTheme } from '../storage/preferencesStorage'
+import { toEntry } from './directoryService'
 import { db } from './firestore'
 
 import { newFeedToken } from '../utils/calendarFeed'
@@ -112,7 +114,8 @@ let published = ''
 /**
  * Keeps `people/{uid}` (the name and picture friends see) equal to the profile, which stays
  * private because it holds the email and the calendar secret. Called with every profile
- * snapshot; reads the card once per visit and writes only what changed.
+ * snapshot; reads the card once per visit and writes only what changed. The copy on the Users
+ * page, if they are on it, follows.
  */
 export async function publishCard(uid: string, profile: UserProfile): Promise<void> {
   const name = profile.displayName.trim().slice(0, MAX_NAME)
@@ -130,7 +133,12 @@ export async function publishCard(uid: string, profile: UserProfile): Promise<vo
       avatar: parseAvatar(data.avatar),
     }
     if (JSON.stringify([uid, saved]) === key) return
-    await setDoc(ref, { ...card, updatedAt: serverTimestamp() })
+    const entry = doc(db, 'directory', uid)
+    const listed = (await getDoc(entry)).exists()
+    const batch = writeBatch(db)
+    batch.set(ref, { ...card, updatedAt: serverTimestamp() })
+    if (listed) batch.set(entry, toEntry(card))
+    await batch.commit()
   } catch (error) {
     published = before // Try again with the next snapshot.
     throw error

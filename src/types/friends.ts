@@ -1,12 +1,18 @@
 import type { UserAvatar } from '../shared/types/avatar'
 
-/** `friendRequests/{fromUid}_{toEmail}`: waits until the owner of that email answers. */
+/**
+ * `friendRequests/{fromUid}_{toEmail}`: waits until the owner of that email answers. Or
+ * `{fromUid}_{toUid}`, sent from the Users page: no emails in it, so they are empty here.
+ */
 export interface FriendRequest {
   id: string
   fromUid: string
   fromName: string
   fromEmail: string
   toEmail: string
+  /** Empty for a request to an email. */
+  toUid: string
+  toName: string
   createdAt: string
 }
 
@@ -32,6 +38,14 @@ export interface PersonCard {
   photoURL: string | null
   avatar: UserAvatar | null
 }
+
+/** `directory/{uid}`: someone who chose to be shown on the Users page. */
+export interface DirectoryPerson extends PersonCard {
+  uid: string
+}
+
+/** What somebody on the Users page is to me: decides which button they get. */
+export type Relation = 'none' | 'incoming' | 'outgoing' | 'friend'
 
 /** `presence/{uid}`. */
 export interface Presence {

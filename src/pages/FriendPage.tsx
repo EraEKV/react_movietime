@@ -115,7 +115,9 @@ function FriendView({ friend }: { friend: Friend }) {
         ]}
       />
       <div id="friend-panel" role="tabpanel" aria-label={t(`page.${tab}`)}>
-        {tab === 'lists' && <FriendLists {...view} />}
+        {tab === 'lists' && (
+          <FriendLists uid={view.uid} name={name} reach={view.close ? 'close' : 'friend'} />
+        )}
         {tab === 'planner' && <FriendPlanner {...view} />}
         {tab === 'library' && <FriendLibrary {...view} />}
       </div>

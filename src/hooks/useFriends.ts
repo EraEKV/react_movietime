@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type * as FriendsService from '../services/friendsService'
+import type { ListsReach } from '../services/listsService'
 import type * as MailService from '../services/mailService'
 import { useSubscription } from '../shared/hooks/useSubscription'
 import type {
@@ -115,19 +116,37 @@ export function useFriendRequests() {
     async (onData, onError) =>
       (await loadFriendsService()).watchRequests({ toEmail: me?.email ?? '' }, onData, onError),
   )
+  const fromUsers = useSubscription<FriendRequest[]>(
+    me && `requests-in:${me.uid}`,
+    async (onData, onError) =>
+      (await loadFriendsService()).watchRequests({ toUid: me?.uid ?? '' }, onData, onError),
+  )
   const outgoing = useSubscription<FriendRequest[]>(
     me && `requests-out:${me.uid}`,
     async (onData, onError) =>
       (await loadFriendsService()).watchRequests({ fromUid: me?.uid ?? '' }, onData, onError),
   )
-  const senders = useMemo(() => incoming.data?.map((r) => r.fromUid) ?? [], [incoming.data])
+  // The same person may have asked both by email and from the Users page: one row is enough,
+  // accepting it uses up both.
+  const received = useMemo(() => {
+    const all = [...(incoming.data ?? NO_REQUESTS), ...(fromUsers.data ?? NO_REQUESTS)]
+    return all
+      .filter((r, i) => all.findIndex((other) => other.fromUid === r.fromUid) === i)
+      .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt))
+  }, [incoming.data, fromUsers.data])
+  const senders = useMemo(() => received.map((r) => r.fromUid), [received])
   const { cards } = useDetails(senders, false)
-  return { incoming: incoming.data ?? NO_REQUESTS, outgoing: outgoing.data ?? NO_REQUESTS, cards }
+  return {
+    incoming: received,
+    outgoing: outgoing.data ?? NO_REQUESTS,
+    cards,
+    loading: [incoming, fromUsers, outgoing].some((r) => r.status === 'loading'),
+  }
 }
 
-export function useFriendLists(uid: string, close: boolean) {
-  return useSubscription<TitleList[]>(`friend-lists:${uid}:${close}`, async (onData, onError) =>
-    (await loadListsService()).watchFriendLists(uid, close, onData, onError),
+export function useFriendLists(uid: string, reach: ListsReach) {
+  return useSubscription<TitleList[]>(`friend-lists:${uid}:${reach}`, async (onData, onError) =>
+    (await loadListsService()).watchFriendLists(uid, reach, onData, onError),
   )
 }
 
@@ -160,8 +179,12 @@ export function useFriendActions() {
       await run((s, m) => s.sendRequest(m, email))
       push('request', { email: normalizeEmail(email) })
     },
-    accept: async (request: FriendRequest, outgoing: FriendRequest[]) => {
-      await run((s, m) => s.acceptRequest(m, request, outgoing))
+    sendToUser: async (person: { uid: string; name: string }) => {
+      await run((s, m) => s.sendRequestToUser(m, person))
+      push('request', { uid: person.uid })
+    },
+    accept: async (request: FriendRequest) => {
+      await run((s, m) => s.acceptRequest(m, request))
       push('accepted', { uid: request.fromUid })
     },
     deleteRequest: (request: FriendRequest) => run((s) => s.deleteRequest(request.id)),

@@ -1,7 +1,14 @@
 import i18n from '../shared/i18n'
 import { relativeTime } from '../shared/lib/relativeTime'
 import { validateEmail } from '../shared/lib/validation'
-import type { Closeness, Friend, FriendRequest, Presence } from '../types/friends'
+import type {
+  Closeness,
+  Friend,
+  FriendRequest,
+  Friendship,
+  Presence,
+  Relation,
+} from '../types/friends'
 import { offlineMessage } from './listErrors'
 import { normalizeEmail } from './sharing'
 
@@ -16,6 +23,16 @@ export function closenessOf(close: string[], me: string, other: string): Closene
   const theirs = close.includes(other)
   if (mine && theirs) return 'close'
   return mine ? 'asked' : theirs ? 'invited' : 'none'
+}
+
+/** What someone on the Users page is to me. Being friends settles any request left over. */
+export function relationOf(
+  uid: string,
+  known: { friendships: Friendship[]; incoming: FriendRequest[]; outgoing: FriendRequest[] },
+): Relation {
+  if (known.friendships.some((f) => f.uid === uid)) return 'friend'
+  if (known.incoming.some((r) => r.fromUid === uid)) return 'incoming'
+  return known.outgoing.some((r) => r.toUid === uid) ? 'outgoing' : 'none'
 }
 
 /** The app repeats "I'm here" this often while it is on screen. */

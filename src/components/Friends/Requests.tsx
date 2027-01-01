@@ -47,7 +47,9 @@ export default function Requests({ incoming, outgoing, cards, onMessage }: Reque
                   <FriendAvatar card={cards[request.fromUid] ?? null} fallbackName={name} />
                   <span className={styles.who}>
                     <strong className={styles.name}>{name}</strong>
-                    <span className={styles.status}>{request.fromEmail}</span>
+                    <span className={styles.status}>
+                      {request.fromEmail || t('requests.fromUsers')}
+                    </span>
                   </span>
                   <span className={styles.rowActions}>
                     <Button
@@ -60,7 +62,7 @@ export default function Requests({ incoming, outgoing, cards, onMessage }: Reque
                       onClick={() =>
                         void act(
                           `yes:${request.id}`,
-                          () => actions.accept(request, outgoing),
+                          () => actions.accept(request),
                           t('accepted', { name }),
                         )
                       }
@@ -90,27 +92,30 @@ export default function Requests({ incoming, outgoing, cards, onMessage }: Reque
         <section aria-labelledby="requests-out">
           <SectionHeader id="requests-out" title={t('requests.outgoing')} />
           <ul className={styles.list}>
-            {outgoing.map((request) => (
-              <li key={request.id} className={styles.row}>
-                <FriendAvatar card={null} fallbackName={request.toEmail} />
-                <span className={styles.who}>
-                  <strong className={styles.name}>{request.toEmail}</strong>
-                  <span className={styles.status}>
-                    {t('requests.sentAt', { time: relativeTime(request.createdAt) })}
+            {outgoing.map((request) => {
+              const name = request.toName || request.toEmail
+              return (
+                <li key={request.id} className={styles.row}>
+                  <FriendAvatar card={null} fallbackName={name} />
+                  <span className={styles.who}>
+                    <strong className={styles.name}>{name}</strong>
+                    <span className={styles.status}>
+                      {t('requests.sentAt', { time: relativeTime(request.createdAt) })}
+                    </span>
                   </span>
-                </span>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  loading={busy === request.id}
-                  disabled={busy !== null}
-                  aria-label={t('requests.cancelTo', { email: request.toEmail })}
-                  onClick={() => void act(request.id, () => actions.deleteRequest(request))}
-                >
-                  {t('requests.cancel')}
-                </Button>
-              </li>
-            ))}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    loading={busy === request.id}
+                    disabled={busy !== null}
+                    aria-label={t('requests.cancelTo', { email: name })}
+                    onClick={() => void act(request.id, () => actions.deleteRequest(request))}
+                  >
+                    {t('requests.cancel')}
+                  </Button>
+                </li>
+              )
+            })}
           </ul>
         </section>
       )}

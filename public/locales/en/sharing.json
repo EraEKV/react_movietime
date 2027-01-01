@@ -4,7 +4,7 @@
     "done": "Done",
     "linkSection": "Share link",
     "linkSwitch": "Anyone with the link can view",
-    "linkHint": "Read-only. Your friends also see it on your page. Visitors can copy it to their own lists after signing in.",
+    "linkHint": "Read-only. Your friends also see it on your page, and everyone in Users if you’re shown there. Visitors can copy it to their own lists after signing in.",
     "copyManual": "Press Ctrl+C (⌘C on Mac) to copy.",
     "copy": "Copy",
     "copied": "Copied",
