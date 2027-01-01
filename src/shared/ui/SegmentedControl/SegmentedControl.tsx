@@ -58,7 +58,7 @@ export default function SegmentedControl<V extends string>({
             key={option.value}
             type="button"
             role="radio"
-            className={styles.option}
+            className={cx(styles.option, option.note && styles.noted)}
             aria-checked={checked}
             aria-label={option.name ?? (option.hideLabel ? option.label : undefined)}
             tabIndex={checked ? 0 : -1}

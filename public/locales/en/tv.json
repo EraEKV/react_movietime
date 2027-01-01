@@ -33,5 +33,16 @@
     "label": "Watch on TV",
     "sent": "Opening on the TV. Press OK on the remote to play.",
     "failed": "Couldn’t reach the TV. Check your connection."
+  },
+  "picker": {
+    "series": "Series",
+    "film": "Movie",
+    "of": "{{current}} of {{total}}",
+    "rows": "rows",
+    "inRow": "along a row",
+    "ok": "OK",
+    "choose": "choose",
+    "close": "close",
+    "during": "back from the video to this screen"
   }
 }

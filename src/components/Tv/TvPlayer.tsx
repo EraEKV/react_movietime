@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { loadPlayback, loadWatchTarget } from '../../services/playbackService'
 import { useRequest } from '../../shared/hooks/useRequest'
+import type { EpisodeRef } from '../../types/player'
 import type { TvNow } from '../../types/tv'
 import { pickPlayer, playerUrl, reportsTime, toPlayerEpisode } from '../../utils/players'
 import type { WatchSignal } from '../../utils/watchEnd'
@@ -10,10 +11,14 @@ interface TvPlayerProps {
   /** The code of this TV: its document is where it reports what was watched. */
   code: string
   now: TvNow
+  /** The player went on to another episode by itself. */
+  onEpisode?: (episode: EpisodeRef) => void
+  /** Watched to the end; null for a film. */
+  onWatched?: (episode: EpisodeRef | null) => void
 }
 
-/** On the TV: the player over the whole page, opened on what the phone has sent. */
-export default function TvPlayer({ code, now }: TvPlayerProps) {
+/** On the TV: the player over the whole page, opened on what was chosen. */
+export default function TvPlayer({ code, now, onEpisode, onWatched }: TvPlayerProps) {
   // Player 3 goes on to the next episodes by itself, so this moves along with it.
   const [passed, setPassed] = useState(0)
   const playback = useRequest(now.player ? `${now.mediaKey}:${now.sentAt}` : null, (_key, signal) =>
@@ -35,14 +40,18 @@ export default function TvPlayer({ code, now }: TvPlayerProps) {
   )
 
   async function handleSignal(signal: WatchSignal) {
-    if (signal === 'next') return setPassed((count) => count + 1)
+    if (signal === 'next') {
+      const next = episodes[first + passed + 1]
+      setPassed(passed + 1)
+      if (next) onEpisode?.({ season: next.season, episode: next.number })
+      return
+    }
     if (signal === 'maybe' || !known) return
+    const episode = current && { season: current.season, episode: current.number }
+    onWatched?.(episode)
     try {
       const { reportWatched } = await import('../../services/tvService')
-      await reportWatched(code, {
-        mediaKey: now.mediaKey,
-        episode: current && { season: current.season, episode: current.number },
-      })
+      await reportWatched(code, { mediaKey: now.mediaKey, episode })
     } catch (error) {
       // The film goes on; the title can still be marked on the phone.
       console.warn('Could not report what was watched', error)

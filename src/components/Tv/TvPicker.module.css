@@ -1,0 +1,317 @@
+/*
+ * Drawn for 1920 × 1080 and scaled with the screen: TV browsers report different widths.
+ * --u is one pixel of that drawing. 5% at the edges stay free, some TVs cut them off.
+ */
+.screen {
+  --u: calc(100vw / 1920);
+
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-size: calc(26 * var(--u));
+  line-height: 1.35;
+}
+
+.backdrop {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 75%;
+  height: 80%;
+  overflow: hidden;
+}
+
+.backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.35;
+}
+
+/* Fades into the page on the left and at the bottom. */
+.backdrop::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background:
+    linear-gradient(90deg, var(--bg), transparent 60%),
+    linear-gradient(0deg, var(--bg), transparent 70%);
+}
+
+.content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(54 * var(--u)) calc(96 * var(--u));
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: calc(48 * var(--u));
+}
+
+.film .header {
+  margin-top: auto;
+}
+
+.label {
+  color: var(--text-muted);
+  font-size: calc(24 * var(--u));
+}
+
+.title {
+  max-width: calc(1200 * var(--u));
+  font-family: var(--font-display);
+  font-size: calc(56 * var(--u));
+  line-height: 1.15;
+}
+
+.film .title {
+  font-size: calc(80 * var(--u));
+}
+
+.overview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  max-width: calc(1100 * var(--u));
+  margin-top: calc(20 * var(--u));
+  overflow: hidden;
+  color: var(--text-muted);
+}
+
+/* The rows keep their place while they load. */
+.rows {
+  height: calc(540 * var(--u));
+  margin-top: calc(28 * var(--u));
+}
+
+.seasons {
+  --tab-height: calc(64 * var(--u));
+  --tab-padding: calc(28 * var(--u));
+  --tab-size: calc(26 * var(--u));
+}
+
+.seasons > div {
+  gap: calc(14 * var(--u));
+  margin: 0 calc(-12 * var(--u));
+  padding: calc(12 * var(--u));
+}
+
+.count {
+  margin: calc(8 * var(--u)) 0;
+  color: var(--text-muted);
+  font-size: calc(22 * var(--u));
+  text-align: right;
+}
+
+.episodes > ul {
+  --card-width: calc(392 * var(--u));
+  --card-gap: calc(22 * var(--u));
+  --card-name: calc(26 * var(--u));
+  --card-small: calc(21 * var(--u));
+
+  gap: calc(36 * var(--u));
+  margin: 0 calc(-96 * var(--u));
+  padding: calc(14 * var(--u)) calc(96 * var(--u));
+  scrollbar-width: none;
+}
+
+/* aspect-ratio is missing in older TV browsers. */
+.episodes button > :first-child {
+  height: calc(220 * var(--u));
+}
+
+.done {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  color: var(--success);
+  font-weight: 600;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: calc(20 * var(--u));
+  margin-top: auto;
+}
+
+.film .controls {
+  margin-top: calc(40 * var(--u));
+}
+
+.controls [role='radiogroup'] {
+  gap: calc(6 * var(--u));
+  padding: calc(6 * var(--u));
+}
+
+.controls [role='radio'] {
+  min-width: calc(100 * var(--u));
+  min-height: calc(72 * var(--u));
+  font-size: calc(26 * var(--u));
+  line-height: 1.2;
+}
+
+.controls small {
+  font-size: calc(18 * var(--u));
+  line-height: 1.2;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  min-height: calc(76 * var(--u));
+  padding: 0 calc(28 * var(--u));
+  border: 2px solid var(--border-strong);
+  border-radius: calc(16 * var(--u));
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: calc(26 * var(--u));
+  font-weight: 600;
+}
+
+.voice {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: calc(560 * var(--u));
+}
+
+.screen button svg {
+  flex: none;
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
+}
+
+.voice small {
+  flex: none;
+  color: var(--text-muted);
+  font-size: calc(22 * var(--u));
+  font-weight: 400;
+}
+
+.voice > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inside {
+  border-color: transparent;
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.watch {
+  min-height: calc(84 * var(--u));
+  border-color: transparent;
+  background: var(--gradient-brand);
+  color: var(--on-accent);
+  font-size: calc(30 * var(--u));
+}
+
+/* Seen from three metres; the same on everything. */
+.screen button:focus {
+  outline: calc(6 * var(--u)) solid var(--text);
+  outline-offset: calc(6 * var(--u));
+}
+
+.episodes button svg {
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+}
+
+.episodes button:focus {
+  outline: none;
+}
+
+.episodes button:focus > :first-child {
+  outline: calc(6 * var(--u)) solid var(--text);
+  outline-offset: calc(6 * var(--u));
+}
+
+.keys {
+  display: flex;
+  gap: calc(36 * var(--u));
+  margin-top: calc(28 * var(--u));
+  color: var(--text-muted);
+  font-size: calc(22 * var(--u));
+}
+
+.keys kbd {
+  margin-right: calc(10 * var(--u));
+  padding: calc(4 * var(--u)) calc(10 * var(--u));
+  border: 2px solid var(--border-strong);
+  border-radius: calc(10 * var(--u));
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+}
+
+.panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: calc(720 * var(--u));
+  padding: calc(54 * var(--u)) calc(40 * var(--u));
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-3);
+}
+
+.panelTitle {
+  padding: 0 calc(24 * var(--u));
+  font-size: calc(40 * var(--u));
+  line-height: 1.2;
+}
+
+.voices {
+  flex: 1;
+  min-height: 0;
+  margin-top: calc(20 * var(--u));
+  padding: calc(14 * var(--u));
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(20 * var(--u));
+  width: 100%;
+  min-height: calc(76 * var(--u));
+  margin-bottom: calc(14 * var(--u));
+  padding: calc(12 * var(--u)) calc(24 * var(--u));
+  border: 0;
+  border-radius: calc(14 * var(--u));
+  background: none;
+  color: var(--text);
+  font-size: calc(26 * var(--u));
+  text-align: left;
+}
+
+.option[aria-pressed='true'] {
+  background: var(--surface-selected);
+  font-weight: 600;
+}

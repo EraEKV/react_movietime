@@ -42,7 +42,7 @@
   box-shadow: var(--shadow-1);
 }
 
-.option:has(.note) {
+.noted {
   flex-direction: column;
   gap: 0;
 }

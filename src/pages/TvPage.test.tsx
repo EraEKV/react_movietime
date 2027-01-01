@@ -1,4 +1,5 @@
 import { act, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { LinkedTv } from '../types/tv'
 import TvPage from './TvPage'
@@ -27,7 +28,11 @@ const film = {
 const shownCode = () => screen.getByText(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/).textContent
 
 async function open() {
-  render(<TvPage />)
+  render(
+    <MemoryRouter initialEntries={['/tv']}>
+      <TvPage />
+    </MemoryRouter>,
+  )
   await vi.waitFor(() => expect(watchTv).toHaveBeenCalled())
 }
 

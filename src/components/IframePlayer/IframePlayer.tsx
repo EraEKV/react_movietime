@@ -28,7 +28,8 @@ interface IframePlayerProps {
   target?: WatchTarget | null
   /** The video is over, or the player went on to the next episode. */
   onSignal?: (signal: WatchSignal) => void
-  /** The TV page: fills its container and takes the remote's focus once loaded. */
+  /** The TV page: fills its container, takes the remote's focus once loaded, and closing it is
+      the same as leaving fullscreen elsewhere. */
   fullPage?: boolean
 }
 
@@ -123,8 +124,9 @@ function Frame({
       clearInterval(timer)
       window.removeEventListener('message', handleMessage)
       document.removeEventListener('fullscreenchange', handleFullscreen)
+      if (fullPage) report(tracker.left())
     }
-  }, [exact, src, tracker])
+  }, [exact, src, tracker, fullPage])
 
   return (
     <div className={cx(styles.wrapper, fullPage && styles.fullPage)}>
