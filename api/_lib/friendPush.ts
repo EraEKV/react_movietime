@@ -53,18 +53,20 @@ export async function resolveFriendPush(
   const { email, uid } = input
   const valid =
     kind === 'request'
-      ? typeof email === 'string' && EMAIL.test(email)
+      ? (typeof email === 'string' && EMAIL.test(email)) ||
+        (typeof uid === 'string' && UID.test(uid))
       : typeof uid === 'string' && UID.test(uid)
   if (!kind || !valid) return json({ error: 'bad-request' }, 400)
   const caller = await verifyToken(env, idToken)
   if (!caller) return json({ error: 'unauthenticated' }, 401)
 
   if (kind === 'request') {
-    const to = String(email).toLowerCase()
-    const id = encodeURIComponent(`${caller.uid}_${to}`)
+    // From the Users page a request goes to a uid, otherwise to an email.
+    const to = typeof email === 'string' ? { email: email.toLowerCase() } : { uid: String(uid) }
+    const id = encodeURIComponent(`${caller.uid}_${'email' in to ? to.email : to.uid}`)
     const doc = await readDoc(env, idToken, `friendRequests/${id}`)
     if (!doc || !fresh(doc.fields.createdAt, Date.now())) return json({ error: 'forbidden' }, 403)
-    return { kind, to: { email: to }, from: doc.fields.fromName?.stringValue ?? '' }
+    return { kind, to, from: doc.fields.fromName?.stringValue ?? '' }
   }
   const other = String(uid)
   const [friendship, card] = await Promise.all([

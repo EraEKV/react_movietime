@@ -60,6 +60,14 @@ describe('resolveFriendPush', () => {
     expect(fetch.mock.calls[1]?.[0]).toContain('/friendRequests/me_bek%2B1%40x.com')
   })
 
+  it('addresses a request from the Users page by uid', async () => {
+    const fetch = answer({ fields: { fromName: s('Dana'), createdAt: t(Date.now()) } })
+    vi.stubGlobal('fetch', fetch)
+    const push = await resolveFriendPush(request, { event: 'request', uid: 'you' })
+    expect(push).toEqual({ kind: 'request', to: { uid: 'you' }, from: 'Dana' })
+    expect(fetch.mock.calls[1]?.[0]).toContain('/friendRequests/me_you')
+  })
+
   it('refuses what no document backs, and junk', async () => {
     vi.stubGlobal('fetch', answer(null))
     const status = async (input: object) =>
