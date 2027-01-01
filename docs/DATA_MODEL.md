@@ -147,6 +147,7 @@ ties an email to a browser.
 | `order`                                                                        | number \| null                                     | Place in the user's own order ("My order" sort); written by drag-and-drop only              |
 | `kpId`                                                                         | number \| null                                     | Kinopoisk id the user typed in for the player; written only when set                        |
 | `stoppedAt`                                                                    | number \| null                                     | Minute where the user stopped the movie (typed in under the player); cleared when completed |
+| `episodeScores`                                                                | map                                                | Series only: 1–10 for single episodes, `{ s2e3: 8.5 }`; written only when set               |
 
 Guests: the same objects in `localStorage` under `movietime.library.v1`.
 
@@ -171,13 +172,15 @@ typed in by hand.
 with that id. A signed-in phone creates the document (by QR code or by typing the code in) and
 writes `now`; the TV opens the player. One TV per account; deleting the document unlinks it.
 
-| Field      | Type        | Notes                                                      |
-| ---------- | ----------- | ---------------------------------------------------------- |
-| `ownerUid` | string      | Only the owner writes and can find the document by query   |
-| `linkedAt` | Timestamp   |                                                            |
-| `now`      | map \| null | `{ mediaKey, title, kpId, sentAt }`; ignored after 6 hours |
+| Field      | Type        | Notes                                                                                                                        |
+| ---------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `ownerUid` | string      | Only the owner writes and can find the document by query                                                                     |
+| `linkedAt` | Timestamp   |                                                                                                                              |
+| `now`      | map \| null | `{ mediaKey, title, kpId, sentAt, season?, episode?, player?, translation? }`; ignored after 6 hours                         |
+| `watched`  | map \| null | `{ mediaKey, season?, episode?, at }`: watched to the end on the TV; the owner's page puts it into the library and clears it |
 
-The TV isn't signed in: `get` is open to whoever knows the code, `list` is not.
+The TV isn't signed in: `get` is open to whoever knows the code, `list` is not. `watched` is the only
+field it may write, and only about the title in `now`.
 
 ### `users/{uid}/activity/{activityId}`: activity log
 
@@ -701,6 +704,7 @@ Sessions are queried inside one plan by `date` (single-field index, created auto
 | `movietime.kpIds.v1`       | `hooks/useKinopoiskSearch.ts`   | Kinopoisk ids seen on this device                                 |
 | `movietime.tv.v1`          | `storage/tvStorage.ts`          | On a TV: its code and whether it is linked                        |
 | `movietime.home.v1`        | `storage/homeShapeStorage.ts`   | Home's last layout: signed in or not, sizes and counts, no titles |
+| `movietime.player.v1`      | `storage/playerStorage.ts`      | The player and the translation picked last                        |
 | `movietime.experiments.v1` | `storage/experimentsStorage.ts` | Experiments turned on, e.g. `mood`                                |
 | `movietime.watchlist.v1`   | (legacy)                        | Migrated to the library once, then removed                        |
 

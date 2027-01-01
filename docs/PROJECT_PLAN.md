@@ -162,32 +162,41 @@ How it works in detail: [DATA_MODEL.md → Sharing](DATA_MODEL.md#sharing-and-ro
 - Removing a friend removes all of this. Lists and plans shared by email stay shared.
 
 **Idea, not built: watching together.** A shared "we are watching now" room for two friends. The
-video plays in someone else's player, which gives no events and takes no commands, so play, pause
-and position can't be synchronised. What is possible without control of the player: a shared
-countdown to press play together, a chat next to the player, and "Dana is watching …" in the
-friends list.
+video plays in someone else's player, which takes no commands, so play, pause and position can't be
+synchronised. Possible without control of the player: a shared countdown to press play together, a
+chat next to the player, "Dana is watching …" in the friends list and, in Player 3, which reports
+its time, how far apart the two are.
 
 **The player** embeds `iframe.cloud/see/<id>`, the page that lists all the players of a title
 (1, 2, 3, 8…). The other page, `/iframe/<id>`, has one plain player and a link to `/see`, so it only
 added a step.
 
-**Not built yet: an episode picker. Checked on 2027-01-01 with one series: it is possible.** `/see`
-takes the players' addresses from a third-party API that also answers our domain. Opened in our own
-iframe, with our sandbox:
+**An episode picker: everything but the screens is built; the design comes next.** `/see` takes the
+players' addresses from a third-party API that also answers our domain, so a player can be opened
+directly in our own iframe, with the same sandbox. Checked on 2027-01-02 with six titles (two long
+series, two anime, a new series, a film):
 
-| Player | `season=2&episode=3` in the address | What it reports to the page                  |
-| ------ | ----------------------------------- | -------------------------------------------- |
-| 1      | unknown: asks for a captcha first   | nothing useful                               |
-| 2      | opens that episode                  | "ready", "started watching"                  |
-| 3      | opens that episode                  | nothing useful                               |
-| 8      | opens that episode                  | episode changed, current time; can be paused |
+| Player | `season=2&episode=3` in the address                | What it reports to the page   |
+| ------ | -------------------------------------------------- | ----------------------------- |
+| 1      | opens that episode (once it asked for a captcha)   | not checked                   |
+| 2      | opens that episode                                 | "ready", "started watching"   |
+| 3      | opens that episode, also in a chosen translation   | play, pause, the current time |
+| 8      | opens that episode, but not every title has a file | the episode                   |
 
-- Player 3 refuses a page that hides its address: the iframe needs `referrerPolicy="origin"`.
-- The API doesn't always answer, so `/see` stays as the fallback.
-- No player takes "play" or "seek" from us, so watching together still can't be fully synchronised.
-- Plan: before the start, seasons as tabs and episodes as a horizontal row with stills from TMDB,
-  moved through with the TV remote; the player opens on the chosen episode. Stills and titles of
-  unwatched episodes can be spoilers: blur them, or show only the number.
+- Player 3 refuses a page that hides its address (`referrerPolicy="origin"` is needed), and
+  `localhost`: on a computer open the site by its IP address.
+- The API doesn't always answer, and only answers browsers. After three attempts `/see` opens.
+- Some series are numbered through on TMDB (season 2 of One Piece starts with episode 62). The
+  players have them as one season (`toPlayerEpisode`).
+- **The end of an episode** (`utils/watchEnd.ts`): the start of the credits comes from TheIntroDB
+  (`/api/credits`), otherwise 85% of the running time. Leaving the player after that means
+  "finished". Nobody leaves: it is marked quietly 30 seconds into the credits, or at 95%. Only
+  Player 3 marks anything; the others only offer the next episode. On an iPhone a pause counts as
+  leaving, because the video plays in the system's own player.
+- **On the TV** the chosen episode, player and translation arrive with the title. The TV isn't signed
+  in, so it writes what was watched into its own document and the owner's open page moves it into the
+  library.
+- Nothing is asked ("did you finish?") and nothing is drawn over the video.
 
 ### 3.7 Watch Planner (custom business feature)
 
@@ -419,7 +428,8 @@ Small fixes between phases go straight to `main`.
 
 Ideas in the order they make sense; what is done is crossed out.
 
-1. **Episode picker** before the player starts (end of section 3.6.1), for the TV first.
+1. **Episode picker** before the player starts (end of section 3.6.1), for the TV first: the logic
+   is done, the screens are next.
 2. ~~A WebSocket connection~~: done, for online status (`worker/person.ts`). Next uses: text chat,
    reactions and the signals that set up a voice call.
 3. **A room for watching together**: text and voice chat and a shared countdown work with any
