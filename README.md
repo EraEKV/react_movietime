@@ -181,19 +181,20 @@ cp .env.example .env.local   # fill in the values, see below
 npm run dev
 ```
 
-| Script                  | Description                                  |
-| ----------------------- | -------------------------------------------- |
-| `npm run dev`           | Start the dev server                         |
-| `npm run build`         | Type-check, then production build to `dist/` |
-| `npm run typecheck`     | Type-check with `tsc -b`                     |
-| `npm run preview`       | Serve the production build                   |
-| `npm run lint`          | Lint with ESLint                             |
-| `npm run format`        | Format with Prettier                         |
-| `npm run format:check`  | Check formatting                             |
-| `npm test`              | Run all tests once (Vitest)                  |
-| `npm run test:watch`    | Run tests in watch mode                      |
-| `npm run check:locales` | Check that en / ru / kk dictionaries match   |
-| `npm run emulators`     | Local Firebase emulators (needs Java 21)     |
+| Script                  | Description                                                    |
+| ----------------------- | -------------------------------------------------------------- |
+| `npm run dev`           | Start the dev server                                           |
+| `npm run build`         | Type-check, then production build to `dist/`                   |
+| `npm run typecheck`     | Type-check with `tsc -b`                                       |
+| `npm run preview`       | Serve the production build                                     |
+| `npm run lint`          | Lint with ESLint                                               |
+| `npm run format`        | Format with Prettier                                           |
+| `npm run format:check`  | Check formatting                                               |
+| `npm test`              | Run all tests once (Vitest)                                    |
+| `npm run test:watch`    | Run tests in watch mode                                        |
+| `npm run check:locales` | Check that en / ru / kk dictionaries match                     |
+| `npm run dev:live`      | The Worker locally, for online status (docs/FIREBASE_SETUP.md) |
+| `npm run emulators`     | Local Firebase emulators (needs Java 21)                       |
 
 ### Tests
 
