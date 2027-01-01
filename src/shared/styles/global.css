@@ -23,6 +23,20 @@
 }
 
 /*
+ * Colours of other sites, the same in both themes: a Metascore and a Tomatometer are known by
+ * them. Only for TitleRatings; our own ratings use --rating-*.
+ */
+:root {
+  --metascore-good: #00ce7a;
+  --metascore-mixed: #ffbd3f;
+  --metascore-bad: #ff6874;
+  --on-metascore: #262626;
+  --tomato-red: #f93208;
+  --tomato-leaf: #02902e;
+  --tomato-rotten: #0fc755;
+}
+
+/*
  * Dashboard chart colours (not in tokens.json). One hue for ranked bars (--chart-1) and a
  * second for the movies/series split; green, slate and red join them for the four statuses. Checked for colour-blind separation, lightness and
  * ≥3:1 contrast against --surface in each theme; the dark pair is a step darker than
