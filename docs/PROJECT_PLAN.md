@@ -172,17 +172,23 @@ friends list.
 (1, 2, 3, 8…). The other page, `/iframe/<id>`, has one plain player and a link to `/see`, so it only
 added a step.
 
-**Idea, not built: an episode picker.** A script of ours can't work inside the iframe: it is
-another site, so the browser gives no access to its page, and its code neither sends messages to
-ours nor listens to any.
+**Not built yet: an episode picker. Checked on 2027-01-01 with one series: it is possible.** `/see`
+takes the players' addresses from a third-party API that also answers our domain. Opened in our own
+iframe, with our sandbox:
 
-- `/see` loads the players' addresses in the browser from a third-party API. We could show that
-  list in our own UI and open a player in our iframe directly. To check first: whether that API
-  answers our domain (CORS), and whether Player 1 and Player 3 accept a season and an episode in
-  the address.
-- Only if they do: before the player starts, seasons as tabs and episodes as a horizontal row with
-  stills from TMDB, moved through with the TV remote. Stills and titles of unwatched episodes can
-  be spoilers: blur them, or show only the number.
+| Player | `season=2&episode=3` in the address | What it reports to the page                  |
+| ------ | ----------------------------------- | -------------------------------------------- |
+| 1      | unknown: asks for a captcha first   | nothing useful                               |
+| 2      | opens that episode                  | "ready", "started watching"                  |
+| 3      | opens that episode                  | nothing useful                               |
+| 8      | opens that episode                  | episode changed, current time; can be paused |
+
+- Player 3 refuses a page that hides its address: the iframe needs `referrerPolicy="origin"`.
+- The API doesn't always answer, so `/see` stays as the fallback.
+- No player takes "play" or "seek" from us, so watching together still can't be fully synchronised.
+- Plan: before the start, seasons as tabs and episodes as a horizontal row with stills from TMDB,
+  moved through with the TV remote; the player opens on the chosen episode. Stills and titles of
+  unwatched episodes can be spoilers: blur them, or show only the number.
 
 ### 3.7 Watch Planner (custom business feature)
 
