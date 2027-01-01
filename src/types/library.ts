@@ -50,9 +50,14 @@ export interface LibraryEntry extends LibraryMedia {
   kpId: number | null
   /** Minute where the user stopped the movie in the player; null once watched or not set. */
   stoppedAt: number | null
+  /** Series only: 1–10 for single episodes, by "s2e3". */
+  episodeScores: Record<string, number>
 }
 
 /** What the user can change on an entry. */
 export type LibraryChanges = Partial<
-  Pick<LibraryEntry, 'status' | 'score' | 'notes' | 'progress' | 'kpId' | 'stoppedAt'>
+  Pick<
+    LibraryEntry,
+    'status' | 'score' | 'notes' | 'progress' | 'kpId' | 'stoppedAt' | 'episodeScores'
+  >
 >

@@ -24,6 +24,7 @@ function entry(id: number, order: number | null, addedAt = '2026-01-01T00:00:00.
     order,
     kpId: null,
     stoppedAt: null,
+    episodeScores: {},
   } as LibraryEntry
 }
 

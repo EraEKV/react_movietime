@@ -71,6 +71,7 @@ export function createEntry(media: LibraryMedia, status: LibraryStatus, now: str
     order: null,
     kpId: null,
     stoppedAt: null,
+    episodeScores: {},
   }
 }
 
@@ -94,6 +95,20 @@ export function applyChanges(
         ? changes.stoppedAt
         : entry.stoppedAt
   return { ...entry, ...changes, updatedAt: now, completedAt, stoppedAt }
+}
+
+/** The key of an episode in `episodeScores`. */
+export const episodeKey = (season: number, episode: number): string => `s${season}e${episode}`
+
+/** Saved scores as the app trusts them: known keys, 1–10. */
+export function readEpisodeScores(value: unknown): Record<string, number> {
+  if (typeof value !== 'object' || value === null) return {}
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      ([key, score]) =>
+        /^s\d+e\d+$/.test(key) && typeof score === 'number' && score >= 1 && score <= 10,
+    ),
+  )
 }
 
 /** 0…1 for series with known episode count and progress, otherwise null. */
