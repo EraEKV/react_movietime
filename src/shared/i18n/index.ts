@@ -69,6 +69,7 @@ const NAMESPACES = [
   'home',
   'library',
   'lists',
+  'mood',
   'notifications',
   'person',
   'planner',

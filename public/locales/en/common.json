@@ -14,7 +14,8 @@
     "friends": "Friends",
     "users": "Users",
     "about": "About us",
-    "more": "More"
+    "more": "More",
+    "mood": "Find by mood"
   },
   "auth": {
     "signIn": "Sign in",
@@ -50,7 +51,8 @@
       "Acting": "Actor",
       "Directing": "Director",
       "Writing": "Writer"
-    }
+    },
+    "byDescription": "Find by description: “{{query}}”"
   },
   "verify": {
     "text": "Verify <strong>{{email}}</strong> to use shared lists and plans.",

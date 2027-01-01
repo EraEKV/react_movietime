@@ -83,7 +83,12 @@ export default function HeaderSearchResults({
       </div>
     )
   } else if (found && hitCount(found.data) === 0) {
-    body = <p className={styles.resultsHint}>{t('header.noResults', { query: query.trim() })}</p>
+    body = (
+      <>
+        <p className={styles.resultsHint}>{t('header.noResults', { query: query.trim() })}</p>
+        <ByDescription query={query.trim()} prominent onPick={onPick} />
+      </>
+    )
   } else if (found) {
     const { titles, people, collections } = found.data
     // "All results" (and Enter, which follows this link) opens the catalog of the best hit:
@@ -178,6 +183,7 @@ export default function HeaderSearchResults({
           {t('header.allResults')}
           <Icon name="arrow-right" size={14} />
         </Link>
+        <ByDescription query={query.trim()} onPick={onPick} />
       </>
     )
   } else {
@@ -202,6 +208,29 @@ export default function HeaderSearchResults({
           : ''}
       </span>
     </div>
+  )
+}
+
+/** The way to the search by mood, with what is typed; louder when no title matches. */
+function ByDescription({
+  query,
+  prominent = false,
+  onPick,
+}: {
+  query: string
+  prominent?: boolean
+  onPick: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <Link
+      to={{ pathname: '/mood', search: `?${createSearchParams({ q: query })}` }}
+      className={cx(styles.byDescription, prominent && styles.prominent)}
+      onClick={onPick}
+    >
+      <Icon name="text" size={18} />
+      <span>{t('header.byDescription', { query })}</span>
+    </Link>
   )
 }
 

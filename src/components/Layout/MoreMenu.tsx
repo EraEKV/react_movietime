@@ -20,8 +20,10 @@ export default function MoreMenu() {
   const language = useAppSelector(selectLanguage)
 
   const about: MenuItem = { label: t('nav.about'), icon: 'info', to: '/about' }
+  const mood: MenuItem = { label: t('nav.mood'), icon: 'text', to: '/mood' }
   const items: MenuItem[] = user
     ? [
+        mood,
         { label: t('nav.lists'), icon: 'list', to: '/lists' },
         { label: t('nav.friends'), icon: 'users', to: '/friends' },
         { label: t('nav.users'), icon: 'globe', to: '/users' },
@@ -31,6 +33,7 @@ export default function MoreMenu() {
         about,
       ]
     : [
+        mood,
         { label: t('nav.dashboard'), icon: 'chart', to: '/dashboard' },
         about,
         { kind: 'divider' },
