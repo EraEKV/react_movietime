@@ -3,7 +3,7 @@ import { imageUrl } from '../../shared/api/tmdb'
 import { useState } from 'react'
 import { loadHomeShape } from '../../storage/homeShapeStorage'
 import { useLibrary } from '../../hooks/useLibrary'
-import { episodeCode } from '../../shared/lib/format'
+import { episodeCode, formatRuntime } from '../../shared/lib/format'
 import { progressRatio } from '../../utils/library'
 import { mediaHref } from '../../utils/media'
 import PosterCard from '../PosterCard/PosterCard'
@@ -45,16 +45,23 @@ export default function ContinueWatching() {
                   posterUrl={imageUrl(entry.posterPath, 'w342')}
                   year={entry.year}
                   meta={
-                    entry.progress
+                    entry.place
                       ? [
-                          episodeCode(entry.progress.season, entry.progress.episode),
-                          progress !== null && `${Math.round(progress * 100)}%`,
+                          episodeCode(entry.place.season, entry.place.episode),
+                          formatRuntime(entry.place.minute),
                         ]
                           .filter(Boolean)
                           .join(' · ')
-                      : entry.mediaType === 'movie'
-                        ? t('media.movie')
-                        : t('media.series')
+                      : entry.progress
+                        ? [
+                            episodeCode(entry.progress.season, entry.progress.episode),
+                            progress !== null && `${Math.round(progress * 100)}%`,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')
+                        : entry.mediaType === 'movie'
+                          ? t('media.movie')
+                          : t('media.series')
                   }
                   rating={entry.tmdbRating}
                   progress={progress ?? undefined}

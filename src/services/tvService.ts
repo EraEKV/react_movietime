@@ -13,7 +13,7 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore'
 import type { EpisodeRef } from '../types/player'
-import type { LinkedTv, TvNow, TvWatched } from '../types/tv'
+import type { LinkedTv, TvNow, TvPlace, TvWatched } from '../types/tv'
 import type { MediaKey } from '../types/media'
 import { db } from './firestore'
 
@@ -41,6 +41,7 @@ function toNow(value: unknown): TvNow | null {
     episode: toEpisode(now),
     player: typeof now.player === 'number' ? now.player : null,
     translation: typeof now.translation === 'string' ? now.translation : null,
+    minute: typeof now.minute === 'number' ? now.minute : 0,
     sentAt: toMillis(now.sentAt),
   }
 }
@@ -56,10 +57,17 @@ function toWatched(value: unknown): TvWatched | null {
     : null
 }
 
+function toPlace(value: unknown): TvPlace | null {
+  const place = toWatched(value)
+  const minute = (value as DocumentData | null)?.minute as unknown
+  return place && typeof minute === 'number' ? { ...place, minute } : null
+}
+
 const toTv = (code: string, data: DocumentData): LinkedTv => ({
   code,
   now: toNow(data.now),
   watched: toWatched(data.watched),
+  place: toPlace(data.place),
 })
 
 /** For the TV: its own document, or null while nobody has linked it. */
@@ -113,11 +121,11 @@ export async function unlinkTv(code: string): Promise<void> {
 
 /** What to open: the choices left out are made on the TV. */
 export type TvRequest = Pick<TvNow, 'mediaKey' | 'title' | 'kpId'> &
-  Partial<Pick<TvNow, 'episode' | 'player' | 'translation'>>
+  Partial<Pick<TvNow, 'episode' | 'player' | 'translation' | 'minute'>>
 
 /** Opens a title on the TV. Fields without a value are left out, as older rules expect. */
 export async function sendToTv(code: string, request: TvRequest): Promise<void> {
-  const { mediaKey, title, kpId, episode, player, translation } = request
+  const { mediaKey, title, kpId, episode, player, translation, minute } = request
   await updateDoc(tvRef(code), {
     now: {
       mediaKey,
@@ -126,6 +134,7 @@ export async function sendToTv(code: string, request: TvRequest): Promise<void> 
       ...episode,
       ...(player && { player }),
       ...(translation && { translation }),
+      ...(minute && { minute }),
       sentAt: serverTimestamp(),
     },
   })
@@ -136,10 +145,27 @@ export async function reportWatched(
   code: string,
   { mediaKey, episode }: Pick<TvWatched, 'mediaKey' | 'episode'>,
 ): Promise<void> {
-  await updateDoc(tvRef(code), { watched: { mediaKey, ...episode, at: serverTimestamp() } })
+  // Finished, so there is no place in it any more.
+  await updateDoc(tvRef(code), {
+    watched: { mediaKey, ...episode, at: serverTimestamp() },
+    place: null,
+  })
 }
 
-/** From the phone: it is in the library now. */
-export async function clearWatched(code: string): Promise<void> {
-  await updateDoc(tvRef(code), { watched: null })
+/** From the TV: the video is at this minute. */
+export async function reportPlace(
+  code: string,
+  { mediaKey, episode, minute }: Pick<TvPlace, 'mediaKey' | 'episode' | 'minute'>,
+): Promise<void> {
+  await updateDoc(tvRef(code), {
+    place: { mediaKey, ...episode, minute, at: serverTimestamp() },
+  })
+}
+
+/** From the phone: they are in the library now. */
+export async function clearReports(
+  code: string,
+  reports: { watched?: null; place?: null },
+): Promise<void> {
+  await updateDoc(tvRef(code), reports)
 }

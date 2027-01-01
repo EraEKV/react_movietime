@@ -17,15 +17,21 @@ afterEach(() => {
 })
 
 it('asks again when the API fails for a moment', async () => {
+  vi.useFakeTimers()
   const mock = api(fails, () => Promise.resolve(new Response('', { status: 502 })), works)
-  expect((await loadPlayers(301)).map((p) => p.number)).toEqual([3])
+  const players = loadPlayers(301)
+  await vi.advanceTimersByTimeAsync(5000)
+  expect((await players).map((p) => p.number)).toEqual([3])
   expect(mock).toHaveBeenCalledTimes(3)
 })
 
 it('gives an empty list instead of an error when it never answers', async () => {
+  vi.useFakeTimers()
   const mock = api()
-  expect(await loadPlayers(301)).toEqual([])
-  expect(mock).toHaveBeenCalledTimes(3)
+  const players = loadPlayers(301)
+  await vi.advanceTimersByTimeAsync(20_000)
+  expect(await players).toEqual([])
+  expect(mock).toHaveBeenCalledTimes(5)
 })
 
 it('stops at once when nobody waits for it any more', async () => {

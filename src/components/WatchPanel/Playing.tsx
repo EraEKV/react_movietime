@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Season } from '../../hooks/useEpisodeRatings'
 import { useLibrary, useLibraryEntry } from '../../hooks/useLibrary'
@@ -11,7 +11,12 @@ import Button from '../../shared/ui/Button/Button'
 import Icon from '../../shared/ui/Icon/Icon'
 import SelectField from '../../shared/ui/SelectField/SelectField'
 import { useAppDispatch } from '../../store/hooks'
-import { markEpisodeWatched, markMovieWatched, type UndoWatched } from '../../store/watchedThunks'
+import {
+  markEpisodeWatched,
+  markMovieWatched,
+  savePlace,
+  type UndoWatched,
+} from '../../store/watchedThunks'
 import type { LibraryMedia } from '../../types/library'
 import type { EpisodeRef, Player, PlayerChoice } from '../../types/player'
 import { episodeAfter, firstNumber, progressAt } from '../../utils/episodes'
@@ -23,6 +28,7 @@ import EpisodeRow, { type EpisodeMarks } from '../EpisodePicker/EpisodeRow'
 import PlayerPicker from '../EpisodePicker/PlayerPicker'
 import IframePlayer from '../IframePlayer/IframePlayer'
 import AfterWatch from './AfterWatch'
+import { STARTED_SECONDS } from './started'
 import type { SeriesInfo } from './TitlePlayer'
 import WatchedRow from './WatchedRow'
 import styles from './Playing.module.css'
@@ -37,10 +43,12 @@ interface PlayingProps {
   translation: string | null
   /** The episode the player was opened on; null for a film. */
   opened: EpisodeRef | null
+  /** Where the video starts, in whole minutes. */
+  minute: number
   marks: EpisodeMarks
   hideSpoilers: boolean
   onOpen: (episode: EpisodeRef) => void
-  onChoose: (choice: PlayerChoice, current: EpisodeRef | null) => void
+  onChoose: (choice: PlayerChoice, current: EpisodeRef | null, minute: number) => void
   onPlaying: (seconds: number) => void
 }
 
@@ -60,6 +68,7 @@ export default function Playing({
   player,
   translation,
   opened,
+  minute,
   marks,
   hideSpoilers,
   onOpen,
@@ -77,6 +86,8 @@ export default function Playing({
   const [current, setCurrent] = useState(opened)
   const [season, setSeason] = useState(opened?.season ?? null)
   const [after, setAfter] = useState<'finished' | 'maybe' | null>(null)
+  /** The last minute the player has told, to open another one there. */
+  const lastMinute = useRef(minute)
   const [undo, setUndo] = useState<{ run: UndoWatched } | null>(null)
 
   const film = media.mediaType === 'movie'
@@ -109,6 +120,19 @@ export default function Playing({
     if (done) setUndo({ run: done })
   }
 
+  function handlePlace(at: number) {
+    lastMinute.current = at
+    if (known) void dispatch(savePlace(key, { episode: current, minute: at }))
+  }
+
+  function handlePlaying(seconds: number) {
+    onPlaying(seconds)
+    // Any player: after a while the episode counts as begun, even without a minute.
+    if (seconds === STARTED_SECONDS + 1 && current) {
+      void dispatch(savePlace(key, { episode: current, minute: 0 }))
+    }
+  }
+
   function handleSignal(signal: WatchSignal) {
     switch (signal) {
       case 'watched':
@@ -119,6 +143,7 @@ export default function Playing({
       case 'maybe':
         return following ? setAfter('maybe') : undefined
       case 'next':
+        lastMinute.current = 0
         setAfter(null)
         setUndo(null)
         // Past the last known episode nobody can say what is playing.
@@ -169,11 +194,13 @@ export default function Playing({
             url: playerUrl(player, {
               translation,
               episode: opened && toPlayerEpisode(opened, firstNumber(seasons, opened.season)),
+              minute,
             }),
             reportsTime: reportsTime(player.number),
           }}
           title={current ? `${media.title} ${codeOf(current)}` : media.title}
-          onPlaying={onPlaying}
+          onPlaying={handlePlaying}
+          onPlace={handlePlace}
           target={target.data}
           onSignal={handleSignal}
         />
@@ -185,11 +212,11 @@ export default function Playing({
             players={players}
             player={player}
             translation={translation}
-            onChange={(choice) => onChoose(choice, current)}
+            onChange={(choice) => onChoose(choice, current, lastMinute.current)}
           />
           <p className={styles.reopens}>
             <Icon name="refresh" size={16} />
-            {t('pick.reopens')}
+            {t(reportsTime(player.number) ? 'pick.reopensHere' : 'pick.reopens')}
           </p>
         </div>
         <div className={styles.actions}>
@@ -212,7 +239,7 @@ export default function Playing({
               </Button>
             ))}
         </div>
-        {film && <WatchedRow media={media} />}
+        {film && <WatchedRow media={media} savesPlace={reportsTime(player.number)} />}
 
         {after === 'finished' && (
           <AfterWatch

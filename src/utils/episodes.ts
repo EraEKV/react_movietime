@@ -1,6 +1,6 @@
 // Which episode comes next, and what "watched up to here" means for the library.
 import type { Episode, Season } from '../hooks/useEpisodeRatings'
-import type { LibraryEntry, LibraryStatus, SeriesProgress } from '../types/library'
+import type { LibraryEntry, LibraryStatus, SeriesPlace, SeriesProgress } from '../types/library'
 import type { EpisodeRef } from '../types/player'
 import { watchedUpTo, type SeasonSize } from './library'
 
@@ -39,15 +39,31 @@ export function nextUnwatched(
 }
 
 /**
- * Where to start: the next unwatched episode, the newest one when everything that is out has
+ * The episode that was begun, unless it is known to be watched since (a plan, another device).
+ * In a completed series everything is watched, so there it means a second viewing.
+ */
+export function startedPlace(
+  seasons: Season[],
+  entry: Pick<LibraryEntry, 'status' | 'progress' | 'place'> | undefined,
+): SeriesPlace | null {
+  const place = entry?.place ?? null
+  if (!place || entry?.status === 'completed') return place
+  return isWatched(seasons, entry?.progress ?? null, place) ? null : place
+}
+
+/**
+ * Where to start: the episode that was begun, else the next unwatched one, the newest one when everything that is out has
  * been watched, and the very first for a series that is completed (a second viewing).
  */
 export function startEpisode(
   seasons: Season[],
-  entry: Pick<LibraryEntry, 'status' | 'progress'> | undefined,
+  entry: Pick<LibraryEntry, 'status' | 'progress' | 'place'> | undefined,
   day = today(),
 ): Episode | null {
   const out = inOrder(seasons).filter((episode) => hasAired(episode, day))
+  const place = startedPlace(seasons, entry)
+  const started = place && out.find((episode) => isSame(episode, place))
+  if (started) return started
   if (entry?.status === 'completed') return out[0] ?? null
   return nextUnwatched(seasons, entry?.progress ?? null, day) ?? out[out.length - 1] ?? null
 }

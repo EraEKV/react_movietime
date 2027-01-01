@@ -44,8 +44,8 @@ async function openPlayer(saved?: LibraryStatus) {
     </Provider>,
   )
   fireEvent.click(screen.getByText('Watch'))
-  // Three attempts to get the list, then the page with all the players.
-  for (let i = 0; i < 10 && !screen.queryByTitle('The Matrix'); i++) await pass(1)
+  // Several attempts to get the list, then the page with all the players.
+  for (let i = 0; i < 20 && !screen.queryByTitle('The Matrix'); i++) await pass(1)
 }
 
 /** A tap inside the player moves the page's focus to the iframe. */

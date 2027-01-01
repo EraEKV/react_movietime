@@ -10,6 +10,14 @@ export interface SeriesProgress {
   watchedEpisodes: number
 }
 
+/** The episode that was started and not finished, and how far. */
+export interface SeriesPlace {
+  season: number
+  episode: number
+  /** Whole minutes; 0 when the player doesn't tell the time. */
+  minute: number
+}
+
 /**
  * A snapshot of the title, saved with the entry so the library renders
  * without a TMDB request per row (see docs/DATA_MODEL.md).
@@ -48,6 +56,8 @@ export interface LibraryEntry extends LibraryMedia {
   order: number | null
   /** Kinopoisk id the user chose for the player (typed in or corrected); null = look it up. */
   kpId: number | null
+  /** Series only: where the user stopped; null when nothing is started. */
+  place: SeriesPlace | null
   /** Minute where the user stopped the movie in the player; null once watched or not set. */
   stoppedAt: number | null
   /** Series only: 1–10 for single episodes, by "s2e3". */
@@ -58,6 +68,6 @@ export interface LibraryEntry extends LibraryMedia {
 export type LibraryChanges = Partial<
   Pick<
     LibraryEntry,
-    'status' | 'score' | 'notes' | 'progress' | 'kpId' | 'stoppedAt' | 'episodeScores'
+    'status' | 'score' | 'notes' | 'progress' | 'kpId' | 'stoppedAt' | 'place' | 'episodeScores'
   >
 >

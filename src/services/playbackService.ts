@@ -4,7 +4,7 @@ import type { MediaKey } from '../types/media'
 import type { EpisodeRef, Player } from '../types/player'
 import type { LibraryEntry } from '../types/library'
 import type { MovieBase, RawSeason, SeriesBase } from '../types/tmdb'
-import { startEpisode } from '../utils/episodes'
+import { startedPlace, startEpisode } from '../utils/episodes'
 import { parseMediaKey } from '../utils/media'
 import { watchTarget, type WatchTarget } from '../utils/watchEnd'
 import { loadCreditsStart } from './creditsService'
@@ -56,14 +56,14 @@ export async function loadPlayback(
 export async function loadNextEpisode(
   tmdbId: number,
   entry: LibraryEntry | undefined,
-): Promise<EpisodeRef | null> {
+): Promise<{ episode: EpisodeRef; minute: number } | null> {
   try {
     const series = await tmdbGet<SeriesBase>(endpoints.seriesSummary(tmdbId))
     const numbers = series.seasons
       .filter((season) => season.season_number > 0 && season.episode_count > 0)
       .map((season) => season.season_number)
     const progress = entry?.status === 'completed' ? null : (entry?.progress ?? null)
-    const from = Math.max(0, numbers.indexOf(progress?.season ?? 0))
+    const from = Math.max(0, numbers.indexOf(entry?.place?.season ?? progress?.season ?? 0))
     const seasons = await Promise.all(
       numbers.slice(from, from + 2).map(async (number) => ({
         number,
@@ -71,6 +71,9 @@ export async function loadNextEpisode(
         episodes: await loadSeason(tmdbId, number),
       })),
     )
+    const place = startedPlace(seasons, entry)
+    if (place)
+      return { episode: { season: place.season, episode: place.episode }, minute: place.minute }
     const known = seasons.some((season) =>
       season.episodes.some(
         (episode) => episode.season === progress?.season && episode.number === progress.episode,
@@ -78,7 +81,7 @@ export async function loadNextEpisode(
     )
     if (progress && !known) return null
     const next = startEpisode(seasons, entry)
-    return next && { season: next.season, episode: next.number }
+    return next && { episode: { season: next.season, episode: next.number }, minute: 0 }
   } catch {
     return null
   }

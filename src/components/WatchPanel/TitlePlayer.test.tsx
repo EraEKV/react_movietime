@@ -59,11 +59,20 @@ function Page({ media }: { media: LibraryMedia }) {
   )
 }
 
-async function open(media = series, entry?: Partial<LibraryEntry>, players: unknown[] = PLAYERS) {
+async function open(
+  media = series,
+  entry?: Partial<LibraryEntry>,
+  players: unknown[] = PLAYERS,
+  /** Holds the list of players back until the test lets it go. */
+  hold?: (answer: (players: unknown[]) => void) => void,
+) {
   vi.stubGlobal(
     'fetch',
-    vi.fn((url: string) =>
-      Promise.resolve(
+    vi.fn((url: string) => {
+      if (hold && url.includes('fbphdplay')) {
+        return new Promise((resolve) => hold((data) => resolve(Response.json({ data }))))
+      }
+      return Promise.resolve(
         Response.json(
           url.includes('fbphdplay')
             ? { data: players }
@@ -73,8 +82,8 @@ async function open(media = series, entry?: Partial<LibraryEntry>, players: unkn
                 ? { runtime: 48 }
                 : { 'season/1': season(1), 'season/2': season(2) },
         ),
-      ),
-    ),
+      )
+    }),
   )
   const saved = entry && { ...createEntry(media, 'watching', '2026-01-01T00:00:00Z'), ...entry }
   store.dispatch(guestLibraryLoaded(saved ? [saved] : []))
@@ -84,7 +93,8 @@ async function open(media = series, entry?: Partial<LibraryEntry>, players: unkn
     </Provider>,
   )
   fireEvent.click(screen.getByText('Open'))
-  await screen.findByRole('radiogroup', { name: 'Player' })
+  if (hold) await screen.findByRole('tablist')
+  else await screen.findByRole('radiogroup', { name: 'Player' })
 }
 
 const saved = (key: 'tv_1396' | 'movie_603') => selectLibraryEntry(store.getState(), key)
@@ -154,7 +164,7 @@ describe('choosing an episode', () => {
   })
 
   it('sends the choice to the TV', async () => {
-    const tv = { code: 'ABCD2345', now: null, watched: null }
+    const tv = { code: 'ABCD2345', now: null, watched: null, place: null }
     vi.mocked(useLinkedTv).mockReturnValue({ status: 'success', tv })
     await open()
     press(/S1E2/)
@@ -176,6 +186,79 @@ describe('choosing an episode', () => {
     expect(screen.queryByRole('tablist')).toBeNull()
     press('Watch the movie')
     expect(frame('The Matrix').src).toBe('https://three.test/')
+  })
+})
+
+describe('while the list of players is on its way', () => {
+  it('shows the episodes, and a pressed button opens the video as soon as it comes', async () => {
+    const answers: ((players: unknown[]) => void)[] = []
+    await open(series, {}, PLAYERS, (answer) => answers.push(answer))
+    expect(screen.queryByRole('radiogroup', { name: 'Player' })).toBeNull()
+    press(/S1E2/)
+    press('Watch S1E2')
+    expect(screen.queryByTitle(/Breaking Bad/)).toBeNull()
+    await act(async () => answers.forEach((answer) => answer(PLAYERS)))
+    await settle()
+    expect(frame('Breaking Bad S1E2').src).toContain('season=1&episode=2')
+  })
+})
+
+describe('where it was left', () => {
+  const begun = (minute: number) => ({
+    progress: { season: 1, episode: 1, watchedEpisodes: 1 },
+    place: { season: 2, episode: 1, minute },
+  })
+  const say = (event: string, time: number) =>
+    act(() => {
+      const data = { event, time }
+      window.dispatchEvent(new MessageEvent('message', { origin: 'https://three.test', data }))
+    })
+
+  it('goes on with the episode that was begun, from the same minute', async () => {
+    await open(series, begun(27))
+    expect(screen.getByText(/you stopped at 27m/i)).toBeInTheDocument()
+    press('Continue S2E1')
+    expect(frame('Breaking Bad S2E1').src).toBe('https://three.test/?season=2&episode=1&start=1620')
+  })
+
+  it('saves the minute while it plays, without opening the video again', async () => {
+    await open(series, begun(27))
+    press('Continue S2E1')
+    const { src } = frame('Breaking Bad S2E1')
+    await settle()
+    say('timeupdate', 30 * 60)
+    await settle()
+    expect(saved('tv_1396')?.place).toEqual({ season: 2, episode: 1, minute: 30 })
+    say('pause', 31 * 60)
+    await settle()
+    expect(saved('tv_1396')?.place?.minute).toBe(31)
+    expect(frame('Breaking Bad S2E1').src).toBe(src)
+  })
+
+  it('keeps the minute when the voice-over is changed', async () => {
+    await open(series, begun(27))
+    press('Continue S2E1')
+    await settle()
+    say('pause', 35 * 60)
+    fireEvent.click(screen.getAllByLabelText('Voice-over')[0]!)
+    fireEvent.click(screen.getByRole('option', { name: 'Studio B' }))
+    expect(frame('Breaking Bad S2E1').src).toContain('voice=1&season=2&episode=1&start=2100')
+  })
+
+  it('forgets the place once the episode is finished, and undo brings it back', async () => {
+    await open(series, begun(27))
+    press('Continue S2E1')
+    await watchTo(2765, 'Breaking Bad S2E1')
+    expect(saved('tv_1396')?.place).toBeNull()
+    fireEvent.click(within(after()!).getByRole('button', { name: /undo/i }))
+    await settle()
+    expect(saved('tv_1396')?.place?.episode).toBe(1)
+  })
+
+  it('opens a film where it was stopped, typed or saved', async () => {
+    await open(film, { stoppedAt: 83 })
+    press('Continue the movie')
+    expect(frame('The Matrix').src).toBe('https://three.test/?start=4980')
   })
 })
 

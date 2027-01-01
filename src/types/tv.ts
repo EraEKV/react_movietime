@@ -11,6 +11,8 @@ export interface TvNow {
   /** Null: the page with all the players. */
   player: number | null
   translation: string | null
+  /** Where to start, in whole minutes. */
+  minute: number
   /** When it was sent (ms): the same title sent again is a new value. */
   sentAt: number
 }
@@ -22,8 +24,14 @@ export interface TvWatched {
   at: number
 }
 
+/** Where the video on the TV is now, until a phone puts it into the library. */
+export interface TvPlace extends TvWatched {
+  minute: number
+}
+
 export interface LinkedTv {
   code: string
   now: TvNow | null
   watched: TvWatched | null
+  place: TvPlace | null
 }

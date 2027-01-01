@@ -22,7 +22,7 @@ const linked = (tv: LinkedTv | null) =>
 
 beforeEach(() => {
   sendToTv.mockClear()
-  linked({ code: 'ABCD2345', now: null, watched: null })
+  linked({ code: 'ABCD2345', now: null, watched: null, place: null })
 })
 
 it('is hidden without a linked TV', () => {
@@ -40,6 +40,7 @@ it('sends the title to the TV', async () => {
     title: 'The Matrix',
     kpId: 301,
     episode: null,
+    minute: 0,
     player: 3,
     translation: null,
   })

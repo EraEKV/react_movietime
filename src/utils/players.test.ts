@@ -74,6 +74,17 @@ describe('playerUrl', () => {
   })
 })
 
+describe('where the video starts', () => {
+  it('is told to each player in its own way', () => {
+    expect(playerUrl(third!, { minute: 27 })).toBe('https://three.test/?id=7&start=1620')
+    expect(playerUrl(second!, { minute: 27 })).toBe('https://two.test/movie/7?time=1620')
+    expect(playerUrl(players[1]!, { minute: 27 })).toBe('https://one.test/embed/1')
+  })
+  it('is left out at the beginning', () => {
+    expect(playerUrl(third!, { minute: 0 })).toBe('https://three.test/?id=7')
+  })
+})
+
 describe('toPlayerEpisode', () => {
   it('leaves ordinary seasons alone', () => {
     expect(toPlayerEpisode({ season: 2, episode: 3 }, 1)).toEqual({ season: 2, episode: 3 })

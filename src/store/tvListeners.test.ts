@@ -3,7 +3,7 @@ import { createEntry } from '../utils/library'
 import type { LibraryMedia } from '../types/library'
 import { guestLibraryLoaded, libraryNoticeDismissed, selectLibraryEntry } from './librarySlice'
 import { store } from './store'
-import { applyTvWatched } from './tvListeners'
+import { applyTvPlace, applyTvWatched } from './tvListeners'
 
 const series = {
   id: 1396,
@@ -76,4 +76,15 @@ it('says nothing when the episode was watched before', async () => {
 it('completes a film', async () => {
   await store.dispatch(applyTvWatched({ mediaKey: 'movie_603', episode: null, at: 1 }))
   expect(selectLibraryEntry(store.getState(), 'movie_603')?.status).toBe('completed')
+})
+
+it('remembers where the TV stopped, also for a title that was not in the library', async () => {
+  const place = { mediaKey: 'tv_1396', episode: { season: 2, episode: 4 }, at: 1 } as const
+  await store.dispatch(applyTvPlace({ ...place, minute: 12 }))
+  expect(entry()).toMatchObject({
+    status: 'watching',
+    place: { season: 2, episode: 4, minute: 12 },
+  })
+  await store.dispatch(applyTvPlace({ ...place, minute: 20 }))
+  expect(entry()?.place?.minute).toBe(20)
 })

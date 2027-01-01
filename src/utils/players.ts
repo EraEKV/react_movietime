@@ -18,6 +18,11 @@ export const BEST_PLAYER = 3
 
 export const reportsTime = (playerNumber: number): boolean => playerNumber === BEST_PLAYER
 
+/** How each player is told where to start, in seconds. Player 1 has no such parameter. */
+const START_PARAM: Record<number, string> = { 2: 'time', 3: 'start', 8: 't' }
+
+export const canStartAt = (playerNumber: number): boolean => playerNumber in START_PARAM
+
 /** The page with its own list of all the players: used when our list doesn't load. */
 export const allPlayersUrl = (kpId: number): string => `https://iframe.cloud/see/${kpId}`
 
@@ -77,13 +82,19 @@ export const pickTranslation = (
 /** The address that opens the player on an episode (films have none). */
 export function playerUrl(
   player: Player,
-  { translation, episode }: { translation?: string | null; episode?: EpisodeRef | null } = {},
+  {
+    translation,
+    episode,
+    minute = 0,
+  }: { translation?: string | null; episode?: EpisodeRef | null; minute?: number } = {},
 ): string {
   const url = new URL(pickTranslation(player, translation)?.url ?? player.url)
   if (episode) {
     url.searchParams.set('season', String(episode.season))
     url.searchParams.set('episode', String(episode.episode))
   }
+  const start = START_PARAM[player.number]
+  if (start && minute > 0) url.searchParams.set(start, String(minute * 60))
   return url.href
 }
 

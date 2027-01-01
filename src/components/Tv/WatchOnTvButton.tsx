@@ -18,7 +18,7 @@ interface WatchOnTvButtonProps {
   kp: KinopoiskSearch
   media: LibraryMedia
   /** What was chosen on the page: the episode, the player and the voice-over. */
-  request?: Pick<TvRequest, 'episode' | 'player' | 'translation'>
+  request?: Pick<TvRequest, 'episode' | 'player' | 'translation' | 'minute'>
   size?: ButtonSize
   disabled?: boolean
 }
@@ -27,8 +27,10 @@ interface WatchOnTvButtonProps {
 async function usualChoice(media: LibraryMedia, entry: LibraryEntry | undefined) {
   const choice = loadPlayerChoice()
   const { loadNextEpisode } = await import('../../services/playbackService')
+  const next = media.mediaType === 'tv' ? await loadNextEpisode(media.tmdbId, entry) : null
   return {
-    episode: media.mediaType === 'tv' ? await loadNextEpisode(media.tmdbId, entry) : null,
+    episode: next?.episode ?? null,
+    minute: next?.minute ?? entry?.stoppedAt ?? 0,
     player: choice?.number ?? BEST_PLAYER,
     translation: choice?.translation ?? null,
   }

@@ -14,6 +14,7 @@ const now: TvNow = {
   episode: { season: 2, episode: 3 },
   player: 3,
   translation: 'Studio A',
+  minute: 0,
   sentAt: 1,
 }
 const episodes = [1, 2, 3, 4].map((n) => ({
@@ -75,8 +76,11 @@ it('counts through the seasons when the series is numbered that way', async () =
 })
 
 it('shows the page with all the players when the list does not load', async () => {
+  vi.useFakeTimers()
   server(() => Promise.reject(new TypeError('Failed to fetch')))
   render(<TvPlayer code="ABCD2345" now={now} />)
+  await act(() => vi.advanceTimersByTimeAsync(20_000))
+  vi.useRealTimers()
   const iframe = await frame()
   expect(iframe).toHaveAttribute('src', 'https://iframe.cloud/see/404900')
   expect(iframe).toHaveAttribute('referrerpolicy', 'no-referrer')

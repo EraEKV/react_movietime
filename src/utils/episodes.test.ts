@@ -68,6 +68,11 @@ describe('startEpisode', () => {
   const entry = (status: 'watching' | 'completed', progress: SeriesProgress | null) => ({
     status,
     progress,
+    place: null,
+  })
+  it('is the one that was begun, wherever it is', () => {
+    const begun = { ...entry('watching', null), place: { season: 2, episode: 1, minute: 27 } }
+    expect(code(startEpisode(seasons, begun, day))).toBe('S2E1')
   })
   it('is the next one, or the newest when there is nothing new', () => {
     expect(code(startEpisode(seasons, undefined, day))).toBe('S1E1')

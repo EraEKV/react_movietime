@@ -24,6 +24,11 @@ interface IframePlayerProps {
   title?: string
   /** Called every second once the player was started, with the seconds it has been playing. */
   onPlaying?: (seconds: number) => void
+  /**
+   * Where the video is, in whole minutes: now and then, on a pause and when the player closes.
+   * Only from players that tell the time, and not during the credits.
+   */
+  onPlace?: (minute: number) => void
   /** When the video counts as watched; it may arrive after the player has started. */
   target?: WatchTarget | null
   /** The video is over, or the player went on to the next episode. */
@@ -34,6 +39,8 @@ interface IframePlayerProps {
 }
 
 const TICK_MS = 1000
+/** Often enough for another device, and few enough writes. */
+const PLACE_EVERY_MIN = 2
 
 /**
  * What the player page may do. The list leaves out `allow-popups` and
@@ -66,6 +73,7 @@ function Frame({
   source,
   title = 'Player',
   onPlaying,
+  onPlace,
   target = null,
   onSignal,
   fullPage = false,
@@ -76,6 +84,11 @@ function Frame({
   const reportPlaying = useEffectEvent((seconds: number) => onPlaying?.(seconds))
   const report = useEffectEvent((signals: WatchSignal[]) => signals.forEach((s) => onSignal?.(s)))
 
+  const reportPlace = useEffectEvent((seconds: number) => {
+    const minute = Math.floor(seconds / 60)
+    if (minute > 0 && !(target && seconds >= target.endsAt)) onPlace?.(minute)
+  })
+
   useEffect(() => tracker.setTarget(target), [tracker, target])
 
   useEffect(() => {
@@ -83,6 +96,15 @@ function Frame({
     let seconds = 0
     let position = 0
     let lastPosition = 0
+    let lastPlace = 0
+
+    /** Says where the video is, unless that has just been said. */
+    function tellPlace(atLeast: number) {
+      const minute = Math.floor(position / 60)
+      if (Math.abs(minute - lastPlace) < atLeast) return
+      lastPlace = minute
+      reportPlace(position)
+    }
 
     /** Player 3 is playing when its time has moved; the others when they are on the screen. */
     function isPlaying(): boolean {
@@ -108,6 +130,7 @@ function Frame({
       if (!message) return
       position = message.seconds
       report(tracker.time(position))
+      tellPlace(message.type === 'pause' ? 1 : PLACE_EVERY_MIN)
       if (message.type === 'pause') report(tracker.paused())
     }
 
@@ -118,11 +141,17 @@ function Frame({
       if (was && !fullscreen) report(tracker.left())
     }
 
+    // Closing the tab or locking the phone: the last chance to say it.
+    const handleHide = () => document.visibilityState === 'hidden' && tellPlace(1)
+
     window.addEventListener('message', handleMessage)
+    document.addEventListener('visibilitychange', handleHide)
     document.addEventListener('fullscreenchange', handleFullscreen)
     return () => {
       clearInterval(timer)
       window.removeEventListener('message', handleMessage)
+      document.removeEventListener('visibilitychange', handleHide)
+      tellPlace(1)
       document.removeEventListener('fullscreenchange', handleFullscreen)
       if (fullPage) report(tracker.left())
     }

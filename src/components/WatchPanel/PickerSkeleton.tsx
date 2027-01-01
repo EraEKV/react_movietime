@@ -25,6 +25,16 @@ export default function PickerSkeleton({ film }: { film: boolean }) {
           </div>
         </div>
       )}
+      <ControlsSkeleton />
+      <Skeleton width={200} height={52} radius="sm" />
+    </div>
+  )
+}
+
+/** The tip and the choice of a player, whose list takes longer than the episodes. */
+export function ControlsSkeleton() {
+  return (
+    <>
       <div className={tipStyles.place}>
         <Skeleton height="auto" radius="md" />
       </div>
@@ -32,7 +42,6 @@ export default function PickerSkeleton({ film }: { film: boolean }) {
         <Skeleton width={220} height={46} radius="pill" />
         <Skeleton width={260} height={44} radius="sm" />
       </div>
-      <Skeleton width={200} height={52} radius="sm" />
-    </div>
+    </>
   )
 }

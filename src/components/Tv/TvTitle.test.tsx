@@ -16,6 +16,7 @@ const series: TvNow = {
   episode: { season: 1, episode: 2 },
   player: 3,
   translation: null,
+  minute: 0,
   sentAt: 1,
 }
 const season = (number: number) => ({

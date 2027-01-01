@@ -3,14 +3,14 @@ import { endpoints, tmdbGet } from '../shared/api/tmdb'
 import i18n from '../shared/i18n'
 import { episodeCode } from '../shared/lib/format'
 import type { RawSeason, SeriesBase, MovieBase } from '../types/tmdb'
-import type { LinkedTv, TvWatched } from '../types/tv'
+import type { LinkedTv, TvPlace, TvWatched } from '../types/tv'
 import { progressAt } from '../utils/episodes'
 import { movieToLibraryMedia, seriesToLibraryMedia } from '../utils/library'
 import { parseMediaKey } from '../utils/media'
 import { startAppListening } from './listenerMiddleware'
-import { libraryNoticeShown } from './librarySlice'
+import { addToLibrary, libraryNoticeShown, selectLibraryEntry } from './librarySlice'
 import type { AppThunk, RootState } from './store'
-import { markEpisodeWatched, markMovieWatched } from './watchedThunks'
+import { markEpisodeWatched, markMovieWatched, savePlace } from './watchedThunks'
 
 /** Puts what the TV has reported into the library, with a short notice. */
 export const applyTvWatched =
@@ -48,6 +48,24 @@ export const applyTvWatched =
     }
   }
 
+/** Where the video on the TV is: another device goes on from there. */
+export const applyTvPlace =
+  ({ mediaKey, episode, minute }: TvPlace): AppThunk =>
+  async (dispatch, getState) => {
+    const media = parseMediaKey(mediaKey)
+    if (!media || (media.mediaType === 'tv' && !episode)) return
+    // Started on the TV and not in the library yet: now it is being watched.
+    if (!selectLibraryEntry(getState(), mediaKey)) {
+      const saved =
+        media.mediaType === 'movie'
+          ? movieToLibraryMedia(await tmdbGet<MovieBase>(endpoints.movieSummary(media.id)))
+          : seriesToLibraryMedia(await tmdbGet<SeriesBase>(endpoints.seriesSummary(media.id)))
+      const place = episode ? { place: { ...episode, minute } } : { stoppedAt: minute }
+      return void (await dispatch(addToLibrary(saved, 'watching', place)))
+    }
+    await dispatch(savePlace(mediaKey, { episode, minute }))
+  }
+
 const libraryIsHere = ({ library }: RootState) =>
   library.source === 'account' && library.status === 'ready'
 
@@ -66,22 +84,28 @@ export function registerTvListeners() {
       if (!uid) return
 
       let unsubscribe: (() => void) | undefined
-      /** The report being handled: a snapshot may bring the same one again. */
-      let handled = 0
+      /** The reports being handled: a snapshot may bring the same ones again. */
+      let handled = { watched: 0, place: 0 }
       try {
         const service = await api.pause(import('../services/tvService'))
 
         const pickUp = async (tv: LinkedTv | null) => {
-          if (!tv?.watched || tv.watched.at === handled) return
-          const { watched, code } = tv
-          handled = watched.at
+          const watched = tv?.watched && tv.watched.at !== handled.watched ? tv.watched : null
+          const place = tv?.place && tv.place.at !== handled.place ? tv.place : null
+          if (!tv || (!watched && !place)) return
+          handled = { watched: watched?.at ?? handled.watched, place: place?.at ?? handled.place }
           try {
             // Before the library is here, a new title can't be told from a saved one.
             if (!libraryIsHere(api.getState())) {
               await api.condition((_action, state) => libraryIsHere(state))
             }
-            await api.dispatch(applyTvWatched(watched))
-            await service.clearWatched(code)
+            // In this order: the place is in what came after the finished episode.
+            if (watched) await api.dispatch(applyTvWatched(watched))
+            if (place) await api.dispatch(applyTvPlace(place))
+            await service.clearReports(tv.code, {
+              ...(watched && { watched: null }),
+              ...(place && { place: null }),
+            })
           } catch (error) {
             if (error instanceof TaskAbortError) return
             // Still in the TV's document: the next visit tries again.

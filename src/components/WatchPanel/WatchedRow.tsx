@@ -10,8 +10,14 @@ import { mediaKey } from '../../utils/media'
 import { formatStopTime, parseStopTime } from '../../utils/stopTime'
 import styles from './WatchPanel.module.css'
 
+interface WatchedRowProps {
+  media: LibraryMedia
+  /** The player tells the time, so where it stopped is saved without typing. */
+  savesPlace?: boolean
+}
+
 /** Under the player: "Mark as watched", or the date it was marked. */
-export default function WatchedRow({ media }: { media: LibraryMedia }) {
+export default function WatchedRow({ media, savesPlace = false }: WatchedRowProps) {
   const { t } = useTranslation(['catalog', 'common'])
   const key = mediaKey(media.mediaType, media.tmdbId)
   const entry = useLibraryEntry(key)
@@ -34,7 +40,7 @@ export default function WatchedRow({ media }: { media: LibraryMedia }) {
 
   // Most players don't say where the video is, so for movies the user can type where they
   // stopped; it's shown again next time.
-  const canStop = entry !== undefined && media.mediaType === 'movie'
+  const canStop = !savesPlace && entry !== undefined && media.mediaType === 'movie'
   const stoppedAt = entry?.stoppedAt ?? null
 
   function handleStopSubmit(event: FormEvent) {
@@ -50,7 +56,7 @@ export default function WatchedRow({ media }: { media: LibraryMedia }) {
 
   return (
     <>
-      {stoppedAt !== null && !editing && (
+      {canStop && stoppedAt !== null && !editing && (
         <p className={styles.note}>
           <Icon name="clock" size={18} />
           {t('player.stoppedAt', { time: formatStopTime(stoppedAt) })}

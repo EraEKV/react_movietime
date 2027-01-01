@@ -14,7 +14,7 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore'
 import type { LibraryChanges, LibraryEntry, SeriesProgress } from '../types/library'
-import { isLibraryStatus, readEpisodeScores, type OrderUpdate } from '../utils/library'
+import { isLibraryStatus, readEpisodeScores, readPlace, type OrderUpdate } from '../utils/library'
 import { parseMediaKey } from '../utils/media'
 import { logActivity } from './activityService'
 import { db } from './firestore'
@@ -70,6 +70,7 @@ function toEntry(id: string, data: DocumentData): LibraryEntry | null {
     order: typeof data.order === 'number' ? data.order : null,
     kpId: typeof data.kpId === 'number' ? data.kpId : null,
     stoppedAt: typeof data.stoppedAt === 'number' ? data.stoppedAt : null,
+    place: readPlace(data.place),
     episodeScores: readEpisodeScores(data.episodeScores),
   }
 }
@@ -100,6 +101,7 @@ function toDocument(
     ...(entry.order !== null && { order: entry.order }),
     ...(entry.kpId !== null && { kpId: entry.kpId }),
     ...(entry.stoppedAt !== null && { stoppedAt: entry.stoppedAt }),
+    ...(entry.place !== null && { place: entry.place }),
     ...(Object.keys(entry.episodeScores).length > 0 && { episodeScores: entry.episodeScores }),
     ...dates,
   }

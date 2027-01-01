@@ -36,6 +36,7 @@ const base = {
   notes: '',
   order: null,
   kpId: null,
+  place: null,
   stoppedAt: null,
   episodeScores: {},
   progress: null,

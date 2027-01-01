@@ -227,6 +227,12 @@
     "afterNextEpisode": "Next episode",
     "afterLast": "That was the latest episode.",
     "done": "Done",
-    "afterLabel": "After watching"
+    "afterLabel": "After watching",
+    "stoppedHere": "You stopped at {{time}}. It will open from there.",
+    "stoppedMove": "You stopped at {{time}}. Move the player to this time to continue.",
+    "continueEpisode": "Continue {{code}}",
+    "continueFilm": "Continue the movie",
+    "reopensHere": "Changing these opens the video again from the same place.",
+    "insideEpisode": "Choose the episode in the player."
   }
 }

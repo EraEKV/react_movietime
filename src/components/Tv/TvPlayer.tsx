@@ -15,10 +15,12 @@ interface TvPlayerProps {
   onEpisode?: (episode: EpisodeRef) => void
   /** Watched to the end; null for a film. */
   onWatched?: (episode: EpisodeRef | null) => void
+  /** Where the video is, in whole minutes. */
+  onPlace?: (minute: number) => void
 }
 
 /** On the TV: the player over the whole page, opened on what was chosen. */
-export default function TvPlayer({ code, now, onEpisode, onWatched }: TvPlayerProps) {
+export default function TvPlayer({ code, now, onEpisode, onWatched, onPlace }: TvPlayerProps) {
   // Player 3 goes on to the next episodes by itself, so this moves along with it.
   const [passed, setPassed] = useState(0)
   const playback = useRequest(now.player ? `${now.mediaKey}:${now.sentAt}` : null, (_key, signal) =>
@@ -58,6 +60,18 @@ export default function TvPlayer({ code, now, onEpisode, onWatched }: TvPlayerPr
     }
   }
 
+  async function handlePlace(minute: number) {
+    if (!known) return
+    onPlace?.(minute)
+    const episode = current && { season: current.season, episode: current.number }
+    try {
+      const { reportPlace } = await import('../../services/tvService')
+      await reportPlace(code, { mediaKey: now.mediaKey, episode, minute })
+    } catch (error) {
+      console.warn('Could not report where the video is', error)
+    }
+  }
+
   // The page stays black, like the player, until the address is known.
   if (playback.status === 'loading') return null
 
@@ -65,6 +79,7 @@ export default function TvPlayer({ code, now, onEpisode, onWatched }: TvPlayerPr
     url: playerUrl(player, {
       translation: now.translation,
       episode: now.episode && toPlayerEpisode(now.episode, episodes[0]?.number ?? 1),
+      minute: now.minute,
     }),
     reportsTime: exact,
   }
@@ -75,6 +90,7 @@ export default function TvPlayer({ code, now, onEpisode, onWatched }: TvPlayerPr
       title={now.title}
       target={target.data}
       onSignal={(signal) => void handleSignal(signal)}
+      onPlace={(minute) => void handlePlace(minute)}
       fullPage
     />
   )

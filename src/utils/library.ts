@@ -1,7 +1,13 @@
 // Pure helpers for library entries: options, labels, building and changing entries.
 import i18n, { translatedOption } from '../shared/i18n'
 import type { Option } from '../shared/types/common'
-import type { LibraryChanges, LibraryEntry, LibraryMedia, LibraryStatus } from '../types/library'
+import type {
+  LibraryChanges,
+  LibraryEntry,
+  LibraryMedia,
+  LibraryStatus,
+  SeriesPlace,
+} from '../types/library'
 import type { MovieBase, SeriesBase } from '../types/tmdb'
 import { getYear } from '../shared/lib/format'
 import { mediaKey } from './media'
@@ -70,6 +76,7 @@ export function createEntry(media: LibraryMedia, status: LibraryStatus, now: str
     completedAt: status === 'completed' ? now : null,
     order: null,
     kpId: null,
+    place: null,
     stoppedAt: null,
     episodeScores: {},
   }
@@ -94,7 +101,12 @@ export function applyChanges(
       : changes.stoppedAt !== undefined
         ? changes.stoppedAt
         : entry.stoppedAt
-  return { ...entry, ...changes, updatedAt: now, completedAt, stoppedAt }
+  // The same for the started episode, also when the progress is set by hand. But a completed
+  // series can have a place again: someone is watching it once more.
+  const finished = status === 'completed' && entry.status !== 'completed'
+  const moved = finished || changes.progress !== undefined
+  const place = changes.place !== undefined ? changes.place : moved ? null : entry.place
+  return { ...entry, ...changes, updatedAt: now, completedAt, stoppedAt, place }
 }
 
 /** The key of an episode in `episodeScores`. */
@@ -109,6 +121,14 @@ export function readEpisodeScores(value: unknown): Record<string, number> {
         /^s\d+e\d+$/.test(key) && typeof score === 'number' && score >= 1 && score <= 10,
     ),
   )
+}
+
+/** A saved place as the app trusts it. */
+export function readPlace(value: unknown): SeriesPlace | null {
+  const { season, episode, minute } = (value ?? {}) as Partial<Record<keyof SeriesPlace, unknown>>
+  return Number.isInteger(season) && Number.isInteger(episode) && Number.isInteger(minute)
+    ? { season: Number(season), episode: Number(episode), minute: Number(minute) }
+    : null
 }
 
 /** 0…1 for series with known episode count and progress, otherwise null. */
