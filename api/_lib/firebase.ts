@@ -70,9 +70,11 @@ export async function readJson(request: Request, maxBytes = 8192): Promise<unkno
 
 /** Who is calling: Firebase checks the token's signature and expiry. */
 export async function verifyToken(env: FirebaseEnv, idToken: string): Promise<Caller | null> {
-  if (!ID_TOKEN.test(idToken)) return null
+  // Set only for local checks, like the hosts in admin.ts. The emulator's tokens have no signature.
+  const emulator = process.env.FIREBASE_AUTH_EMULATOR_HOST
+  if (!emulator && !ID_TOKEN.test(idToken)) return null
   const response = await fetch(
-    `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${env.apiKey}`,
+    `${emulator ? `http://${emulator}/` : 'https://'}identitytoolkit.googleapis.com/v1/accounts:lookup?key=${env.apiKey}`,
     {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

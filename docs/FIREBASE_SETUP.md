@@ -111,6 +111,17 @@ npm run emulators                       # Auth :9099, Firestore :8180, project d
 VITE_USE_EMULATORS=true npm run dev     # the dev app talks to the emulators, not to Firebase
 ```
 
+Online status needs the real Worker, which `vite` doesn't run. In two terminals:
+
+```bash
+npm run dev:live              # the Worker on :8787, with secrets from .env.local
+VITE_LIVE=true npm run dev    # the dev app connects to it
+```
+
+Without `VITE_LIVE` the dev app works as usual and shows no status. To use it with the emulators add
+`--var FIRESTORE_EMULATOR_HOST:127.0.0.1:8180 --var FIREBASE_AUTH_EMULATOR_HOST:127.0.0.1:9099` and a
+`FIREBASE_SERVICE_ACCOUNT` whose `project_id` is `demo-movietime`.
+
 `VITE_USE_EMULATORS` works only in `npm run dev` (`import.meta.env.DEV`); production builds drop
 the emulator code. Rule changes reload in the emulator without a restart. The emulator doesn't
 require composite indexes, so `firebase deploy --only firestore:indexes` is still needed for

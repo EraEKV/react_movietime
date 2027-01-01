@@ -83,14 +83,15 @@ custom domain. The site has none now, so every proxied call reaches TMDB.
 
 ### 5. Authenticated endpoints
 
-| Endpoint                                    | Who may call it                               | Limits                                                      |
-| ------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------- |
-| `/api/send-invite`, `/api/send-role-change` | A signed-in owner, for members they own       | Firebase ID token checked, body at most 8 KB                |
-| `/api/send-welcome`                         | A signed-in user, for their own verified mail | Once per account (`welcomedAt`)                             |
-| `/api/push`                                 | A signed-in user, for their own browsers      | At most 10 browsers per user, `429` after that              |
-| `/api/push-notify`                          | The server flow after a share or role change  | Token shape checked, body capped, recipients from Firestore |
-| `/api/ratings`                              | Anyone                                        | One IMDb id per call; OMDb's own limit is 1000 a day        |
-| `/api/calendar/<token>.ics`                 | Anyone who knows the secret token             | At most 100 plans per feed; a new link cancels the old one  |
+| Endpoint                                    | Who may call it                               | Limits                                                                                                                             |
+| ------------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/send-invite`, `/api/send-role-change` | A signed-in owner, for members they own       | Firebase ID token checked, body at most 8 KB                                                                                       |
+| `/api/send-welcome`                         | A signed-in user, for their own verified mail | Once per account (`welcomedAt`)                                                                                                    |
+| `/api/push`                                 | A signed-in user, for their own browsers      | At most 10 browsers per user, `429` after that                                                                                     |
+| `/api/push-notify`                          | The server flow after a share or role change  | Token shape checked, body capped, recipients from Firestore                                                                        |
+| `/api/ratings`                              | Anyone                                        | One IMDb id per call; OMDb's own limit is 1000 a day                                                                               |
+| `/api/live`                                 | Signed-in, verified email                     | WebSocket only; token checked before it opens, never in the address; 20 connections a person; short messages, unknown ones ignored |
+| `/api/calendar/<token>.ics`                 | Anyone who knows the secret token             | At most 100 plans per feed; a new link cancels the old one                                                                         |
 
 The handlers read Firestore with the caller's own token, so the security rules apply to them as
 well. `readJson` refuses a body above the cap before parsing it.

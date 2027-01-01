@@ -16,6 +16,10 @@
     // The worker sees only these; everything else is static and never runs code.
     "run_worker_first": ["/api/*", "/__/*"],
   },
+  // One object per signed-in person: it holds the WebSockets of their open pages (worker/live.ts).
+  // SQLite-backed, the only kind the free plan has. Never edit an old migration, add a new one.
+  "durable_objects": { "bindings": [{ "name": "PEOPLE", "class_name": "PersonObject" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PersonObject"] }],
   // Plain settings live here: a deploy replaces any variable set in the dashboard, so the
   // dashboard only holds secrets (TMDB_TOKEN, OMDB_API_KEY, RESEND_API_KEY, VAPID_PRIVATE_KEY,
   // FIREBASE_SERVICE_ACCOUNT). Emails are off: Resend needs RESEND_FROM on a domain of our own.

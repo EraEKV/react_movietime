@@ -191,16 +191,26 @@ navigating to a fresh copy starts with fresh state. `ShareDialog` only talks thr
 
 - **Two ways in:** a personal link (`/friends/invite/<code>`, survives sign-up and sign-in through
   the normal redirect) or a request to an email. Both need a verified email.
-- `useFriends` joins three live sources: `friendships`, then a `people` card and a `presence`
+- `useFriends` joins three live sources: `friendships`, then a `people` card and the online status
   document per friend. `useFriendships` alone is enough where only the relation matters.
 - **Friend page** (`/friends/:uid`): tabs Lists, Planner and Library. Friends see public lists and
   plans; the library tab is locked until both are close friends. It reuses `ListCard`, `Agenda`,
   `CalendarMonth` and `LibraryGrid` in read-only form.
 - `roleOf` gives a close friend the role `friend` on a private list or plan: read-only, like a
   link visitor. When the friendship ends, `useStillReadable` closes the open page.
-- **Presence** is a heartbeat in Firestore (`PresenceBeat` in the layout), not Realtime Database:
-  one small write every 4 minutes from people who have friends, and nothing else to set up. A short
-  look at another tab (under 20 seconds) writes nothing.
+- **Online status** comes over the live connection, not from a database. Each open tab of a
+  signed-in person with friends holds one WebSocket (`services/liveService.ts`, kept open by
+  `LiveConnection` in the layout) to that person's own Durable Object (`worker/live.ts`, the logic
+  in `worker/person.ts`). When the first tab connects or the last one closes, the object tells the
+  objects of the friends, and they pass it on to their tabs.
+  - The server decides who is a friend: the object reads `friendships` itself when a tab connects
+    and when a tab says that they changed.
+  - A reload doesn't blink: "offline" waits 10 seconds. A connection that died without a word is
+    found by a check every 2 minutes, because the page says "ping" every 30 seconds. Cloudflare
+    answers that by itself, so the object sleeps meanwhile.
+  - A tab hidden for a minute hangs up and comes back when it is shown.
+  - Without a connection everything else works, and no status is shown.
+  - Messages are typed in `api/_lib/live.ts`; both sides ignore types they don't know.
 - **Users** (`/users`): people who chose to be shown, by name, 12 at a time (`useDirectory`), each
   with their newest public lists. The search matches the beginning of the name, which is all
   Firestore can do. `useKnownPeople` tells whether to offer Add, Cancel, Accept or the friend

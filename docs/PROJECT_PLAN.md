@@ -416,12 +416,11 @@ Small fixes between phases go straight to `main`.
 
 ## 7. What may come next
 
-Ideas in the order they make sense; nothing here is built yet.
+Ideas in the order they make sense; what is done is crossed out.
 
 1. **Episode picker** before the player starts (end of section 3.6.1), for the TV first.
-2. **A WebSocket connection** through a Cloudflare Durable Object. First use: online status. The
-   server sees a closed connection by itself, so the repeated "I'm here" writes to Firestore go
-   away. Later uses: text chat, reactions and the signals that set up a voice call.
+2. ~~A WebSocket connection~~: done, for online status (`worker/person.ts`). Next uses: text chat,
+   reactions and the signals that set up a voice call.
 3. **A room for watching together**: text and voice chat and a shared countdown work with any
    player. Shared play, pause and seek need control of the player, which embedded ones don't give
    (Player 8 only takes a pause).

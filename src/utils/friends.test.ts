@@ -5,7 +5,6 @@ import {
   closenessOf,
   isInviteCode,
   isOnline,
-  ONLINE_MS,
   pairId,
   presenceLabel,
   relationOf,
@@ -28,18 +27,19 @@ it('is close only when both asked', () => {
 })
 
 describe('presence', () => {
-  it('is online only while the app is open and keeps reporting', () => {
-    expect(isOnline(seen(1000), NOW)).toBe(true)
-    expect(isOnline(seen(1000, false), NOW)).toBe(false)
-    expect(isOnline(seen(ONLINE_MS), NOW)).toBe(false)
-    expect(isOnline(null, NOW)).toBe(false)
+  it('is online only while the connection says so', () => {
+    expect(isOnline(seen(1000))).toBe(true)
+    expect(isOnline(seen(1000, false))).toBe(false)
+    expect(isOnline(null)).toBe(false)
+    expect(isOnline(undefined)).toBe(false)
   })
 
   it('says when someone was last seen', () => {
     expect(presenceLabel(seen(1000), NOW)).toBe('Online')
-    expect(presenceLabel(seen(10 * 60_000), NOW)).toBe('Last seen 10 minutes ago')
+    expect(presenceLabel(seen(10 * 60_000, false), NOW)).toBe('Last seen 10 minutes ago')
     expect(presenceLabel(seen(1000, false), NOW)).toBe('Was online just now')
-    expect(presenceLabel(null, NOW)).toBeNull()
+    expect(presenceLabel(null, NOW)).toBe('Not seen online yet')
+    expect(presenceLabel(undefined, NOW).trim()).toBe('')
   })
 
   it('sorts people online first, then by name', () => {
@@ -52,7 +52,7 @@ describe('presence', () => {
       presence,
     })
     const people = [friend('Bek', null), friend('Aru', seen(0, false)), friend('Dana', seen(0))]
-    expect(people.toSorted(byPresence(NOW)).map((f) => f.uid)).toEqual(['Dana', 'Aru', 'Bek'])
+    expect(people.toSorted(byPresence).map((f) => f.uid)).toEqual(['Dana', 'Aru', 'Bek'])
   })
 })
 

@@ -365,15 +365,6 @@ service cloud.firestore {
       allow delete: if signedIn() && uid() == userId;
     }
 
-    // "Online now": the app repeats seenAt while it is on screen. Only friends see it.
-    match /presence/{userId} {
-      allow get: if signedIn() && (uid() == userId || isFriend(userId));
-      allow create, update: if verified() && uid() == userId
-        && request.resource.data.keys().hasOnly(['active', 'seenAt'])
-        && request.resource.data.active is bool
-        && request.resource.data.seenAt == request.time;
-    }
-
     // A friend request to an email: <sender uid>_<email>, so there is one per pair. Like
     // sharing, it never says whether the address has an account: it waits for its owner. Or to a
     // person on the Users page: <sender uid>_<their uid>, without anybody's email in it.

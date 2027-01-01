@@ -16,13 +16,7 @@ import {
   type Unsubscribe,
   type WriteBatch,
 } from 'firebase/firestore'
-import type {
-  FriendInvite,
-  FriendRequest,
-  Friendship,
-  PersonCard,
-  Presence,
-} from '../types/friends'
+import type { FriendInvite, FriendRequest, Friendship, PersonCard } from '../types/friends'
 import { parseAvatar } from '../utils/avatar'
 import { newFeedToken } from '../utils/calendarFeed'
 import { closenessOf, pairId } from '../utils/friends'
@@ -138,29 +132,6 @@ export function watchPerson(
     onError,
   )
 }
-
-export function watchPresence(
-  uid: string,
-  onData: (presence: Presence | null) => void,
-  onError: (error: Error) => void,
-): Unsubscribe {
-  return onSnapshot(
-    doc(db, 'presence', uid),
-    (snapshot) => {
-      const data = snapshot.data()
-      onData(
-        data && data.seenAt instanceof Timestamp
-          ? { active: data.active === true, seenAt: data.seenAt.toMillis() }
-          : null,
-      )
-    },
-    onError,
-  )
-}
-
-/** "I'm here" (repeated while the app is on screen) or "I left". */
-export const beat = (uid: string, active: boolean): Promise<void> =>
-  setDoc(doc(db, 'presence', uid), { active, seenAt: serverTimestamp() })
 
 /** A request to an email. Nothing tells whether it has an account: the request waits for it. */
 export async function sendRequest(me: Me, rawEmail: string): Promise<void> {

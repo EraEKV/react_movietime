@@ -1,0 +1,12 @@
+{
+  // `npm run dev:live`: the Worker on this computer, for the WebSocket that `vite` can't answer.
+  // No built site is needed. Secrets and VITE_* come from .env.local; nothing here is deployed.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "react-movietime-dev",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "dev": { "port": 8787 },
+  "durable_objects": { "bindings": [{ "name": "PEOPLE", "class_name": "PersonObject" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PersonObject"] }],
+}

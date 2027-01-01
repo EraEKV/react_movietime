@@ -405,13 +405,13 @@ Anyone with a verified email may browse it (`orderBy nameLower`). It also opens 
 public lists to queries, but only those without members: a list document holds its members'
 emails. Deleting it closes both at once. Plans, email and online status are never opened by it.
 
-### `presence/{uid}`: online status
+### Online status: not in Firestore
 
-`active` (boolean), `seenAt` (Timestamp). Read by friends only. Firestore can't notice a closed
-connection, so the app writes `active: true` every 4 minutes while it is on screen and
-`active: false` when it has been hidden for 20 seconds. Someone is online while `active` and `seenAt`
-is under 6 minutes old, so a killed app (or a phone that froze it at once) shows as online for up to
-6 minutes. People without friends write nothing.
+Each signed-in person who has friends has a Cloudflare Durable Object (`worker/person.ts`) with its
+own small storage: `uid`, `friends` (uids, read from `friendships`), `status` (`{ online, at }`, where
+`at` is "online since" or "last seen") and `leftAt` while a closed tab may still come back. Only the
+objects of friends and the person's own tabs are told the status. The old `presence` collection is
+not used any more and no rule opens it.
 
 ## Business operations
 
