@@ -1,0 +1,42 @@
+// A small cache in Upstash Redis, shared by everyone and every Cloudflare location. Commands go
+// over HTTP (one fetch each), so no client library is needed. It is only ever an extra: without
+// the keys, or when Redis is slow or down, reads find nothing and writes do nothing.
+// Env: UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN.
+
+/** A cache that is slower than this is worse than none. */
+const TIMEOUT_MS = 1000
+
+async function command(...parts: (string | number)[]): Promise<unknown> {
+  const { UPSTASH_REDIS_REST_URL: url, UPSTASH_REDIS_REST_TOKEN: token } = process.env
+  if (!url || !token) return null
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify(parts),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    })
+    const { result, error } = (await response.json()) as { result?: unknown; error?: string }
+    if (error) throw new Error(error)
+    return result ?? null
+  } catch (error) {
+    console.error(`Redis ${parts[0]} failed`, error)
+    return null
+  }
+}
+
+/** The stored JSON value, or null when there is none (or no Redis). */
+export async function cacheGet(key: string): Promise<unknown> {
+  const text = await command('GET', key)
+  if (typeof text !== 'string') return null
+  try {
+    return JSON.parse(text)
+  } catch {
+    return null
+  }
+}
+
+/** Keeps a JSON value for `seconds`. */
+export async function cacheSet(key: string, value: unknown, seconds: number): Promise<void> {
+  await command('SET', key, JSON.stringify(value), 'EX', seconds)
+}

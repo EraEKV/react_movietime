@@ -151,7 +151,8 @@ project is connected to the repository and builds `main`.
   variable that was set in the dashboard, so only secrets live there.
 - **Secrets** (Worker → Settings → Variables and Secrets): `TMDB_TOKEN` (the TMDB read access
   token, server only: `api/tmdb` adds it to requests, so it never reaches the browser),
-  `OMDB_API_KEY` (ratings of other sites, free at omdbapi.com), `VAPID_PRIVATE_KEY`,
+  `OMDB_API_KEY` (ratings of other sites, free at omdbapi.com), `UPSTASH_REDIS_REST_URL` and
+  `UPSTASH_REDIS_REST_TOKEN` (a shared cache for them, free at upstash.com, optional), `VAPID_PRIVATE_KEY`,
   `FIREBASE_SERVICE_ACCOUNT`.
 - **Build variables** (Settings → Build → Variables): every `VITE_FIREBASE_*` value, because Vite
   inlines `VITE_*` variables at build time, so an old build doesn't see new values. Redeploy
