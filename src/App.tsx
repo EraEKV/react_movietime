@@ -31,6 +31,8 @@ const ListsPage = lazy(() => import('./pages/ListsPage'))
 const ListPage = lazy(() => import('./pages/ListPage'))
 const ListFormPage = lazy(() => import('./pages/ListFormPage'))
 const FriendsPage = lazy(() => import('./pages/FriendsPage'))
+const UsersPage = lazy(() => import('./pages/UsersPage'))
+const UserPage = lazy(() => import('./pages/UserPage'))
 const FriendPage = lazy(() => import('./pages/FriendPage'))
 const FriendInvitePage = lazy(() => import('./pages/FriendInvitePage'))
 const PlannerPage = lazy(() => import('./pages/PlannerPage'))
@@ -131,6 +133,12 @@ export default function App() {
               </Route>
               <Route path=":uid" element={<FriendPage />} />
               <Route path="invite/:code" element={<FriendInvitePage />} />
+            </Route>
+            <Route path="users">
+              <Route element={<ProfileLayout />}>
+                <Route index element={<UsersPage />} />
+              </Route>
+              <Route path=":uid" element={<UserPage />} />
             </Route>
             <Route path="tv/link" element={<TvLinkPage />} />
             <Route path="profile" element={<ProfileLayout />}>

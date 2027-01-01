@@ -11,6 +11,8 @@ describe('analyticsPath', () => {
     ['/lists/aB3xSecret/edit', '/lists/id/edit'],
     ['/library/movie_603/edit', '/library/id/edit'],
     ['/friends', '/friends'],
+    ['/users', '/users'],
+    ['/users/uidSecret', '/users/id'],
     ['/friends/uidSecret', '/friends/id'],
     ['/friends/invite/aB3xSecret', '/friends/invite/code'],
     ['/someone@example.com', '/not-found'],

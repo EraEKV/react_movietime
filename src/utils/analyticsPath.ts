@@ -15,6 +15,7 @@ const PLAIN = new Set([
   '/planner',
   '/planner/new',
   '/friends',
+  '/users',
   '/dashboard',
   '/profile',
   '/profile/settings',
@@ -33,6 +34,7 @@ export function analyticsPath(pathname: string): string {
   if (/^\/lists\/[^/]+\/edit$/.test(path)) return '/lists/id/edit'
   if (/^\/library\/[^/]+\/edit$/.test(path)) return '/library/id/edit'
   if (/^\/friends\/[^/]+$/.test(path)) return '/friends/id'
+  if (/^\/users\/[^/]+$/.test(path)) return '/users/id'
   if (/^\/friends\/invite\/[^/]+$/.test(path)) return '/friends/invite/code'
   return '/not-found'
 }

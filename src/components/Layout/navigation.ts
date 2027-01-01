@@ -33,5 +33,10 @@ export const TAB_BAR_NAV: NavItem[] = [
   { to: '/series', label: 'nav.discover', icon: 'compass', alsoActiveOn: ['/movies'] },
   { to: '/planner', label: 'nav.planner', icon: 'calendar' },
   { to: '/library', label: 'nav.library', icon: 'bookmark', alsoActiveOn: ['/lists'] },
-  { to: '/profile', label: 'nav.profile', icon: 'user', alsoActiveOn: ['/dashboard', '/friends'] },
+  {
+    to: '/profile',
+    label: 'nav.profile',
+    icon: 'user',
+    alsoActiveOn: ['/dashboard', '/friends', '/users'],
+  },
 ]

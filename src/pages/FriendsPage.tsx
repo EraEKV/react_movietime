@@ -63,6 +63,12 @@ export default function FriendsPage() {
     </Button>
   )
 
+  const findButton = (
+    <ButtonLink to="/users" icon="search">
+      {t('users.find')}
+    </ButtonLink>
+  )
+
   return (
     <section className={styles.page} aria-labelledby="friends-title">
       <title>{t('pageTitle')}</title>
@@ -77,7 +83,12 @@ export default function FriendsPage() {
               : ' '}
           </p>
         </div>
-        {me && addButton}
+        {me && (
+          <div className={styles.actions}>
+            {findButton}
+            {addButton}
+          </div>
+        )}
       </header>
 
       {!me ? (
@@ -110,7 +121,12 @@ export default function FriendsPage() {
                 icon="users"
                 title={t('emptyTitle')}
                 body={t('emptyBody')}
-                actions={addButton}
+                actions={
+                  <>
+                    {addButton}
+                    {findButton}
+                  </>
+                }
               />
             )
           ) : (

@@ -4,13 +4,13 @@ import styles from './ProfileLayout.module.css'
 
 const LINKS: {
   to: string
-  label:
-    'common:nav.profile' | 'common:nav.friends' | 'common:nav.settings' | 'common:nav.dashboard'
+  label: `common:nav.${'profile' | 'friends' | 'users' | 'settings' | 'dashboard'}`
   end: boolean
 }[] = [
   // `end`: "Profile" is active only on /profile itself, not on /profile/settings.
   { to: '/profile', label: 'common:nav.profile', end: true },
   { to: '/friends', label: 'common:nav.friends', end: false },
+  { to: '/users', label: 'common:nav.users', end: false },
   { to: '/profile/settings', label: 'common:nav.settings', end: false },
   // The avatar menu has it too, but phones don't show that menu.
   { to: '/dashboard', label: 'common:nav.dashboard', end: false },
