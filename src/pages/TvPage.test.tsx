@@ -36,7 +36,7 @@ it('shows a code, then waits, then opens what the phone sends', async () => {
   expect(screen.getByRole('heading', { name: 'The TV is ready' })).toBeInTheDocument()
 
   server({ ...film, sentAt: Date.now() })
-  expect(screen.getByTitle('The Matrix')).toHaveAttribute('src', 'https://iframe.cloud/iframe/301')
+  expect(screen.getByTitle('The Matrix')).toHaveAttribute('src', 'https://iframe.cloud/see/301')
 })
 
 it('does not start what was sent yesterday', async () => {

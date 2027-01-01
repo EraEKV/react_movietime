@@ -3,21 +3,24 @@ import { imageUrl } from '../../shared/api/tmdb'
 import type { SeriesListItem } from '../../types/tmdb'
 import ButtonLink from '../../shared/ui/ButtonLink/ButtonLink'
 import ProgressRing from '../ProgressRing/ProgressRing'
+import { cx } from '../../shared/lib/cx'
 import styles from './Home.module.css'
 
 interface HomeHeroProps {
   /** This week's trending series; their posters fill the stack. null while loading. */
   series: SeriesListItem[] | null
+  /** Keeps the room but shows nothing: it isn't known yet whether this is a guest. */
+  hidden?: boolean
 }
 
 /** Landing for guests: the pitch on the left, a fanned stack of real posters on the right. */
-export default function HomeHero({ series }: HomeHeroProps) {
+export default function HomeHero({ series, hidden = false }: HomeHeroProps) {
   const { t } = useTranslation('home')
   const posters = (series ?? []).filter((s) => s.poster_path).slice(0, 3)
   const featured = posters[0]
 
   return (
-    <section className={styles.hero} aria-labelledby="hero-title">
+    <section className={cx(styles.hero, hidden && styles.reserved)} aria-labelledby="hero-title">
       <div className={styles.pitch}>
         <p className={styles.kicker}>{t('hero.kicker')}</p>
         <h1 id="hero-title" className={styles.heroTitle}>

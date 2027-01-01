@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  animePath,
   catalogPath,
   countActiveFilters,
   filterKeys,
@@ -55,5 +56,25 @@ describe('catalogPath', () => {
     expect(path).toContain('/search/tv')
     expect(path).toContain('query=dark')
     expect(path).not.toContain('with_genres')
+  })
+})
+
+describe('anime', () => {
+  it('is Japanese animation for TMDB', () => {
+    const path = catalogPath('tv', parse('genre=anime', 'tv'), '', 1)
+    expect(path).toContain('with_genres=16')
+    expect(path).toContain('with_original_language=ja')
+    expect(path).toContain('sort_by=vote_count.desc')
+  })
+  it('keeps another language when one is chosen', () => {
+    const path = catalogPath('tv', parse('genre=anime&lang=zh', 'tv'), '', 1)
+    expect(path).toContain('with_original_language=zh')
+  })
+  it('stays when switching between movies and series', () => {
+    expect(sharedCatalogParams(new URLSearchParams('genre=anime')).get('genre')).toBe('anime')
+  })
+  it('browses anime when the word itself is searched, but not a title with it', () => {
+    expect(catalogPath('tv', parse('', 'tv'), 'Аниме', 2)).toBe(animePath('tv', 2))
+    expect(catalogPath('tv', parse('', 'tv'), 'anime supernova', 1)).toContain('/search/tv')
   })
 })

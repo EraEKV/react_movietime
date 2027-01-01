@@ -408,9 +408,10 @@ emails. Deleting it closes both at once. Plans, email and online status are neve
 ### `presence/{uid}`: online status
 
 `active` (boolean), `seenAt` (Timestamp). Read by friends only. Firestore can't notice a closed
-connection, so the app writes `active: true` every 2 minutes while it is on screen and
-`active: false` when it is hidden. Someone is online while `active` and `seenAt` is under 5 minutes
-old, so a killed app shows as online for up to 5 minutes. People without friends write nothing.
+connection, so the app writes `active: true` every 4 minutes while it is on screen and
+`active: false` when it has been hidden for 20 seconds. Someone is online while `active` and `seenAt`
+is under 6 minutes old, so a killed app (or a phone that froze it at once) shows as online for up to
+6 minutes. People without friends write nothing.
 
 ## Business operations
 
@@ -692,14 +693,15 @@ Sessions are queried inside one plan by `date` (single-field index, created auto
 
 ## localStorage keys (guests)
 
-| Key                        | Module                          | Content                                    |
-| -------------------------- | ------------------------------- | ------------------------------------------ |
-| `movietime.library.v1`     | `storage/libraryStorage.ts`     | Guest library entries                      |
-| `movietime.preferences.v1` | `storage/preferencesStorage.ts` | `{ theme, language }`                      |
-| `movietime.watchRegion.v1` | `storage/watchRegionStorage.ts` | Country for "Where to watch" (`US`)        |
-| `movietime.kpIds.v1`       | `hooks/useKinopoiskSearch.ts`   | Kinopoisk ids seen on this device          |
-| `movietime.tv.v1`          | `storage/tvStorage.ts`          | On a TV: its code and whether it is linked |
-| `movietime.watchlist.v1`   | (legacy, midterm)               | Migrated to the library once, then removed |
+| Key                        | Module                          | Content                                                           |
+| -------------------------- | ------------------------------- | ----------------------------------------------------------------- |
+| `movietime.library.v1`     | `storage/libraryStorage.ts`     | Guest library entries                                             |
+| `movietime.preferences.v1` | `storage/preferencesStorage.ts` | `{ theme, language }`                                             |
+| `movietime.watchRegion.v1` | `storage/watchRegionStorage.ts` | Country for "Where to watch" (`US`)                               |
+| `movietime.kpIds.v1`       | `hooks/useKinopoiskSearch.ts`   | Kinopoisk ids seen on this device                                 |
+| `movietime.tv.v1`          | `storage/tvStorage.ts`          | On a TV: its code and whether it is linked                        |
+| `movietime.home.v1`        | `storage/homeShapeStorage.ts`   | Home's last layout: signed in or not, sizes and counts, no titles |
+| `movietime.watchlist.v1`   | (legacy)                        | Migrated to the library once, then removed                        |
 
 ### Sessions that overlap
 

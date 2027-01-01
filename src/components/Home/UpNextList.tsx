@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { imageUrl } from '../../shared/api/tmdb'
 import { useAuth } from '../../hooks/useAuth'
@@ -23,7 +23,8 @@ import Card from '../../shared/ui/Card/Card'
 import EmptyState from '../../shared/ui/EmptyState/EmptyState'
 import ErrorState from '../../shared/ui/EmptyState/ErrorState'
 import ProgressBar from '../../shared/ui/ProgressBar/ProgressBar'
-import Skeleton from '../../shared/ui/Skeleton/Skeleton'
+import { updateHomeShape } from '../../storage/homeShapeStorage'
+import UpNextSkeleton from './UpNextSkeleton'
 import styles from './Home.module.css'
 
 const SHOWN = 2
@@ -62,35 +63,39 @@ export default function UpNextList() {
 
   if (next.length === 0) {
     return (
-      <Card>
-        <EmptyState
-          icon="calendar"
-          headingLevel="h3"
-          title={t('upNext.emptyTitle')}
-          body={t('upNext.emptyBody')}
-          actions={
-            <ButtonLink to="/planner/new" variant="primary" icon="plus">
-              {t('upNext.create')}
-            </ButtonLink>
-          }
-        />
-      </Card>
+      <Measured cards={0}>
+        <Card>
+          <EmptyState
+            icon="calendar"
+            headingLevel="h3"
+            title={t('upNext.emptyTitle')}
+            body={t('upNext.emptyBody')}
+            actions={
+              <ButtonLink to="/planner/new" variant="primary" icon="plus">
+                {t('upNext.create')}
+              </ButtonLink>
+            }
+          />
+        </Card>
+      </Measured>
     )
   }
 
   return (
     <>
-      <div className={styles.upNext}>
-        {next.map((item, i) => (
-          <UpNextCard
-            key={item.session.id}
-            item={item}
-            today={upcoming.today}
-            primary={i === 0}
-            onError={setError}
-          />
-        ))}
-      </div>
+      <Measured cards={next.length}>
+        <div className={styles.upNext}>
+          {next.map((item, i) => (
+            <UpNextCard
+              key={item.session.id}
+              item={item}
+              today={upcoming.today}
+              primary={i === 0}
+              onError={setError}
+            />
+          ))}
+        </div>
+      </Measured>
       {error && (
         <p className={styles.error} role="alert">
           {error}
@@ -98,6 +103,25 @@ export default function UpNextList() {
       )}
     </>
   )
+}
+
+/** Remembers how much room the block takes, for the placeholder of the next visit. */
+function Measured({ cards, children }: { cards: number; children: ReactNode }) {
+  const block = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const element = block.current
+    if (!element) return
+    // Observed, not read once: fonts and a rotated phone change the height later.
+    const observer = new ResizeObserver(() => {
+      const height = Math.round(element.getBoundingClientRect().height)
+      if (height > 0) updateHomeShape({ upNext: { cards, height, width: window.innerWidth } })
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [cards])
+
+  return <div ref={block}>{children}</div>
 }
 
 function UpNextCard({
@@ -184,15 +208,5 @@ function UpNextCard({
         )
       )}
     </article>
-  )
-}
-
-function UpNextSkeleton() {
-  const { t } = useTranslation('home')
-  return (
-    <div className={styles.upNext} aria-busy="true" aria-label={t('upNext.loading')}>
-      <Skeleton height={120} radius="md" />
-      <Skeleton height={120} radius="md" />
-    </div>
   )
 }

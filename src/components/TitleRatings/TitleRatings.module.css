@@ -4,7 +4,7 @@
   align-items: center;
   gap: var(--space-2) var(--space-5);
   /* The badge's height, so nothing moves when the ratings arrive. */
-  min-height: 36px;
+  min-height: 40px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -15,49 +15,54 @@
 }
 
 .percent {
-  font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 700;
 }
 
-/* As tall as the IMDb badge next to it. The colours are the rating scale's own. */
+/* Metacritic's own square: its size, corners and colours. 100 fits as well. */
 .metascore {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  min-width: 36px;
-  height: 36px;
-  padding: 0 var(--space-1);
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-xs);
-  font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 18px;
+  line-height: 24px;
   font-weight: 700;
-  color: var(--on-rating);
+  color: var(--on-metascore);
 }
 
 .good {
-  background: var(--rating-4);
+  background: var(--metascore-good);
 }
 
 .mixed {
-  background: var(--rating-3);
+  background: var(--metascore-mixed);
 }
 
 .bad {
-  background: var(--rating-1);
-  color: var(--on-rating-1);
+  background: var(--metascore-bad);
 }
 
 .tomato {
-  width: 28px;
-  height: 28px;
+  flex: none;
+  width: 32px;
+  height: 32px;
 }
 
 .red {
-  fill: var(--rating-1);
+  fill: var(--tomato-red);
 }
 
-.green {
-  fill: var(--rating-5);
+.leaf {
+  fill: var(--tomato-leaf);
+}
+
+.splat {
+  fill: var(--tomato-rotten);
 }
 
 .source {

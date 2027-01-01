@@ -306,10 +306,11 @@ Pure functions for the dashboard; inputs are library entries and `PlannedSession
 
 ## localStorage: `src/storage/`
 
-| Module                  | Status | Functions                                                                                            |
-| ----------------------- | :----: | ---------------------------------------------------------------------------------------------------- |
-| `libraryStorage.ts`     |   ✅   | `loadGuestLibrary()`, `saveGuestLibrary(entries)`, `clearGuestLibrary()`, `migrateLegacyWatchlist()` |
-| `preferencesStorage.ts` |   ✅   | `loadPreferences()`, `savePreferences({ theme, language })`                                          |
+| Module                  | Status | Functions                                                                                                                       |
+| ----------------------- | :----: | ------------------------------------------------------------------------------------------------------------------------------- |
+| `libraryStorage.ts`     |   ✅   | `loadGuestLibrary()`, `saveGuestLibrary(entries)`, `clearGuestLibrary()`, `migrateLegacyWatchlist()`                            |
+| `preferencesStorage.ts` |   ✅   | `loadPreferences()`, `savePreferences({ theme, language })`                                                                     |
+| `homeShapeStorage.ts`   |   ✅   | `loadHomeShape()`, `updateHomeShape(changes)`, `rememberGuest()`: the room Home reserves before the session and the data arrive |
 
 All of them catch storage errors (private mode, quota) and fall back to defaults.
 

@@ -2,13 +2,12 @@
 
 This document has two parts:
 
-1. **[Target architecture](#target-architecture-end-term)**: how the app is organized once
-   the end-term features from [PROJECT_PLAN.md](PROJECT_PLAN.md) are in.
-2. **[Current implementation](#current-implementation-midterm)**: how the existing code
-   works (catalog, title pages, heatmap, library) and which React patterns it uses. It
-   stays valid as the base the end-term builds on.
+1. **[Overview](#overview)**: how the app is organized (the features are in
+   [PROJECT_PLAN.md](PROJECT_PLAN.md)).
+2. **[Implementation details](#implementation-details)**: how the existing code
+   works (catalog, title pages, heatmap, library) and which React patterns it uses.
 
-## Target architecture (end-term)
+## Overview
 
 ### Folder structure
 
@@ -68,7 +67,7 @@ React.**
   own folder with a CSS Module. Dialogs use the native `<dialog>` element (`showModal()` gives
   the focus trap, Esc and the top layer).
 - Layout: ≥ 1024px a sticky header with the main nav; below, a compact header and a bottom tab
-  bar. Skip link to `#main`, TMDB attribution in the footer.
+  bar. Skip link to `#main`, TMDB attribution in the footer (on phones only on the About page; sections without a tab are in the header's menu, `MoreMenu`).
 
 ### Global state: Redux Toolkit
 
@@ -117,7 +116,7 @@ React.**
   series/:id                    SeriesPage           (lazy)
   library                       LibraryPage          (lazy)
   library/:mediaKey/edit        LibraryEditPage      (lazy)
-  watchlist/*                   → redirect to /library (midterm links)
+  watchlist/*                   → redirect to /library (old links)
   lists/:id                     ListPage             (lazy; public: owner / editor / viewer / link visitor)
   planner/:id                   PlanPage             (lazy; public: owner / editor / viewer / link visitor)
   dashboard                     DashboardPage        (lazy; public: guests see their local library)
@@ -200,7 +199,8 @@ navigating to a fresh copy starts with fresh state. `ShareDialog` only talks thr
 - `roleOf` gives a close friend the role `friend` on a private list or plan: read-only, like a
   link visitor. When the friendship ends, `useStillReadable` closes the open page.
 - **Presence** is a heartbeat in Firestore (`PresenceBeat` in the layout), not Realtime Database:
-  one small write every 2 minutes from people who have friends, and nothing else to set up.
+  one small write every 4 minutes from people who have friends, and nothing else to set up. A short
+  look at another tab (under 20 seconds) writes nothing.
 - **Users** (`/users`): people who chose to be shown, by name, 12 at a time (`useDirectory`), each
   with their newest public lists. The search matches the beginning of the name, which is all
   Firestore can do. `useKnownPeople` tells whether to offer Add, Cancel, Accept or the friend
@@ -342,7 +342,7 @@ confirms later. A failed write (for example `permission-denied`) is shown as an 
 | Firestore persistent cache | User data                       | Kept in sync by snapshots; offline writes queued                |
 | `localStorage`             | Guest library, preferences      | Written on change                                               |
 
-## Current implementation
+## Implementation details
 
 All planned phases are in place: TypeScript, UI foundation, auth, routing, movies, library,
 lists, sharing, planner, dashboard, profile, i18n, PWA and tests. Web push, email through Resend,

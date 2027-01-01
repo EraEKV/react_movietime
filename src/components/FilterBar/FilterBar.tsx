@@ -4,6 +4,7 @@ import type { Option } from '../../shared/types/common'
 import type { MediaType } from '../../types/media'
 import type { Genre } from '../../types/tmdb'
 import {
+  ANIME,
   DEFAULT_SORT,
   languageOptions,
   RATING_OPTIONS,
@@ -69,6 +70,7 @@ export default function FilterBar({
 
   const genreOptions: Option[] = [
     { value: '', label: t('filters.allGenres') },
+    { value: ANIME, label: t('filters.anime') },
     ...genres.map((g) => ({ value: String(g.id), label: g.name })),
   ]
 

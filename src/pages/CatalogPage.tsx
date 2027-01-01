@@ -18,6 +18,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useCatalog } from '../hooks/useCatalog'
 import { useCatalogFilters } from '../hooks/useCatalogFilters'
 import { useGenres } from '../hooks/useGenres'
+import { useScrollToResults } from '../shared/hooks/useScrollToResults'
 import type { MediaSummary, MediaType } from '../types/media'
 import { PAGE_SIZE_OPTIONS, parsePageSize } from '../utils/catalog'
 import { sharedCatalogParams } from '../utils/filters'
@@ -73,9 +74,10 @@ export default function CatalogPage({ mediaType }: { mediaType: MediaType }) {
   // re-runs its effect, and its cleanup aborts the previous request so older results can't win.
   const { status, data, error, reload } = useCatalog({ mediaType, filters, query, page, size })
 
+  const [resultsRef, scrollToResults] = useScrollToResults<HTMLDivElement>(page)
   function handlePageChange(nextPage: number) {
+    scrollToResults(nextPage)
     setPage(nextPage)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   // Movies ⇄ Series keeps what makes sense on both sides (query, year, rating, language…).
@@ -120,86 +122,89 @@ export default function CatalogPage({ mediaType }: { mediaType: MediaType }) {
         onReset={resetFilters}
       />
 
-      {(status === 'idle' || status === 'loading') && (
-        <SkeletonGrid count={size} label={t(`type.${mediaType}.loading`)} />
-      )}
+      {/* Always there, so a new page can be scrolled to while it is still loading. */}
+      <div ref={resultsRef} tabIndex={-1} className={styles.results}>
+        {(status === 'idle' || status === 'loading') && (
+          <SkeletonGrid count={size} label={t(`type.${mediaType}.loading`)} />
+        )}
 
-      {status === 'error' && (
-        <ErrorState
-          title={t(`type.${mediaType}.error`)}
-          body={t('errorKept', { message: error.message })}
-          onRetry={reload}
-        />
-      )}
-
-      {status === 'success' && data.items.length === 0 && (
-        <EmptyResults
-          mediaType={mediaType}
-          searchMode={searchMode}
-          query={query}
-          hasFilters={activeCount > 0}
-          page={page}
-          onClearSearch={() => setQuery('')}
-          onResetFilters={resetFilters}
-          onFirstPage={() => handlePageChange(1)}
-        />
-      )}
-
-      {status === 'success' && data.items.length > 0 && (
-        <div>
-          <h2 className="sr-only">{t('results')}</h2>
-          <MediaGrid
-            items={data.items}
-            genresById={genresById}
-            label={t(`type.${mediaType}.title`)}
-            renderActions={
-              // Lists need an account; guests use the title page's "Add to list" (→ sign in).
-              isAuthenticated
-                ? (item) => (
-                    <>
-                      <IconButton
-                        icon="list"
-                        label={t('addToList', { title: item.title })}
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => setListFor(item)}
-                      />
-                      {item.mediaType === 'tv' ? (
-                        <ButtonLink
-                          to={`/planner/new?series=${item.id}`}
-                          variant="secondary"
-                          size="sm"
-                          icon="calendar"
-                          aria-label={t('planWatching', { title: item.title })}
-                          title={t('planWatching', { title: item.title })}
-                          iconOnly
-                        />
-                      ) : (
-                        <IconButton
-                          icon="calendar"
-                          label={t('planWatching', { title: item.title })}
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => setPlanFor(item)}
-                        />
-                      )}
-                    </>
-                  )
-                : undefined
-            }
+        {status === 'error' && (
+          <ErrorState
+            title={t(`type.${mediaType}.error`)}
+            body={t('errorKept', { message: error.message })}
+            onRetry={reload}
           />
-          <Pagination
+        )}
+
+        {status === 'success' && data.items.length === 0 && (
+          <EmptyResults
+            mediaType={mediaType}
+            searchMode={searchMode}
+            query={query}
+            hasFilters={activeCount > 0}
             page={page}
-            totalPages={data.totalPages}
-            onPageChange={handlePageChange}
-            pageSize={{
-              value: `${size}`,
-              options: PAGE_SIZE_OPTIONS,
-              onChange: (value) => setSize(parsePageSize(value)),
-            }}
+            onClearSearch={() => setQuery('')}
+            onResetFilters={resetFilters}
+            onFirstPage={() => handlePageChange(1)}
           />
-        </div>
-      )}
+        )}
+
+        {status === 'success' && data.items.length > 0 && (
+          <div>
+            <h2 className="sr-only">{t('results')}</h2>
+            <MediaGrid
+              items={data.items}
+              genresById={genresById}
+              label={t(`type.${mediaType}.title`)}
+              renderActions={
+                // Lists need an account; guests use the title page's "Add to list" (→ sign in).
+                isAuthenticated
+                  ? (item) => (
+                      <>
+                        <IconButton
+                          icon="list"
+                          label={t('addToList', { title: item.title })}
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => setListFor(item)}
+                        />
+                        {item.mediaType === 'tv' ? (
+                          <ButtonLink
+                            to={`/planner/new?series=${item.id}`}
+                            variant="secondary"
+                            size="sm"
+                            icon="calendar"
+                            aria-label={t('planWatching', { title: item.title })}
+                            title={t('planWatching', { title: item.title })}
+                            iconOnly
+                          />
+                        ) : (
+                          <IconButton
+                            icon="calendar"
+                            label={t('planWatching', { title: item.title })}
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => setPlanFor(item)}
+                          />
+                        )}
+                      </>
+                    )
+                  : undefined
+              }
+            />
+            <Pagination
+              page={page}
+              totalPages={data.totalPages}
+              onPageChange={handlePageChange}
+              pageSize={{
+                value: `${size}`,
+                options: PAGE_SIZE_OPTIONS,
+                onChange: (value) => setSize(parsePageSize(value)),
+              }}
+            />
+          </div>
+        )}
+      </div>
 
       {planFor && (
         <PlanMovieDialog

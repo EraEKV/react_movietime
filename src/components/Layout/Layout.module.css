@@ -92,14 +92,22 @@
   margin-left: auto;
 }
 
-/* The wrappers add no box of their own. On phones a signed-in user gets a four-item bar
-   (logo, Tonight, search, bell): theme, language and the account are in Profile → Settings. */
-.account {
+/* The wrappers add no box of their own. On phones theme and language are in the menu (guests)
+   or in Settings, and a signed-in user's account is the Profile tab. */
+.account,
+.wide,
+.more {
   display: contents;
 }
 
+.bellRoom {
+  width: var(--touch-min);
+  height: var(--touch-min);
+}
+
 @media (max-width: 767px) {
-  .compactTools .account {
+  .compactTools .account,
+  .wide {
     display: none;
   }
 }
@@ -246,6 +254,15 @@
   background: var(--surface-raised);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-2);
+}
+
+/* Results of the previous letters, until the new ones are here. */
+.searchResults > * {
+  transition: opacity var(--dur-base);
+}
+
+.searchResults[data-stale] > * {
+  opacity: 0.6;
 }
 
 /* Under the field in the bar (from 1180px). */
@@ -433,7 +450,9 @@
   }
 }
 
+/* From 768px. Phones have the tab bar there; the same words are on the About page. */
 .footer {
+  display: none;
   padding: var(--space-6) var(--page-gutter);
   border-top: 1px solid var(--border);
   color: var(--text-subtle);
@@ -505,18 +524,15 @@
     padding-bottom: 0;
   }
 
-  .tabBar {
+  .footer {
+    display: block;
+  }
+
+  .more {
     display: none;
   }
-}
 
-/* The language button shows only "RU" on phones: the chevron costs 20px the bar doesn't have. */
-.langChevron {
-  display: none;
-}
-
-@media (min-width: 480px) {
-  .langChevron {
-    display: block;
+  .tabBar {
+    display: none;
   }
 }

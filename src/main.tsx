@@ -4,7 +4,7 @@ import { Provider } from 'react-redux'
 import { BrowserRouter } from 'react-router'
 import App from './App'
 import ErrorBoundary from './components/Layout/ErrorBoundary'
-import { initI18n } from './shared/i18n'
+import { initI18n, preloadDictionaries } from './shared/i18n'
 import { registerLibraryListeners } from './store/libraryListeners'
 import { registerPreferenceListeners, startAuthSync } from './store/listeners'
 import { store } from './store/store'
@@ -47,3 +47,5 @@ createRoot(root).render(
     </Provider>
   </StrictMode>,
 )
+
+preloadDictionaries()

@@ -118,6 +118,32 @@ export function languageOptions(locale = currentLocale()): Option[] {
 export const languageName = (code: string, locale = currentLocale()) =>
   languageNameWith(code, locale)
 
+/* ---------- Anime ---------- */
+
+/** Not a TMDB genre: there anime is "Animation" made in Japan. */
+export const ANIME = 'anime'
+const ANIMATION_GENRE = '16'
+/**
+ * "Popular" for anime. TMDB's own popularity puts endless family shows of Japanese TV first;
+ * the number of votes brings up what people elsewhere watch.
+ */
+const ANIME_POPULAR = 'vote_count.desc'
+
+/** "аниме" typed into a search means the kind, not a title with this word in it. */
+export const isAnimeQuery = (query: string) => /^(anime|аниме)$/i.test(query.trim())
+
+/** Genre and language as TMDB wants them. Another chosen language stays: Chinese "anime". */
+const genreParams = (genre: string, lang: string) =>
+  genre === ANIME
+    ? { genre: ANIMATION_GENRE, originalLanguage: lang || 'ja' }
+    : { genre, originalLanguage: lang }
+
+/** The most popular anime of one kind, for a search by that word. */
+export const animePath = (mediaType: MediaType, page = 1, year = '') => {
+  const params = { page, year, sortBy: ANIME_POPULAR, ...genreParams(ANIME, '') }
+  return mediaType === 'movie' ? endpoints.discoverMovies(params) : endpoints.discoverSeries(params)
+}
+
 /* ---------- Parsing ---------- */
 
 export type FilterKey = 'genre' | 'year' | 'rating' | 'lang' | 'status' | 'runtime'
@@ -140,7 +166,7 @@ export function parseFilters(searchParams: URLSearchParams, mediaType: MediaType
 
   return {
     // Genre ids come from TMDB, so only the format is checked here.
-    genre: /^\d+$/.test(get('genre')) ? get('genre') : '',
+    genre: get('genre') === ANIME || /^\d+$/.test(get('genre')) ? get('genre') : '',
     year: isOption(YEAR_OPTIONS, get('year')) ? get('year') : '',
     rating: isOption(RATING_OPTIONS, get('rating')) ? get('rating') : '',
     lang: LANGUAGE_CODES.includes(get('lang')) ? get('lang') : '',
@@ -169,6 +195,7 @@ export function catalogPath(
   query: string,
   tmdbPage: number,
 ): string {
+  if (isAnimeQuery(query)) return animePath(mediaType, tmdbPage, filters.year)
   if (query) {
     const params = { query, page: tmdbPage, year: filters.year }
     return mediaType === 'movie' ? endpoints.searchMovies(params) : endpoints.searchSeries(params)
@@ -181,13 +208,12 @@ export function catalogPath(
 
   const params = {
     page: tmdbPage,
-    sortBy: sort.sortBy,
+    sortBy: filters.genre === ANIME && filters.sort === 'popular' ? ANIME_POPULAR : sort.sortBy,
     releasedBefore: sort.releasedBefore,
     minVotes: Math.max(sort.minVotes ?? 0, ratingVotes) || undefined,
-    genre: filters.genre,
+    ...genreParams(filters.genre, filters.lang),
     year: filters.year,
     minRating: filters.rating,
-    originalLanguage: filters.lang,
   }
   return mediaType === 'movie'
     ? endpoints.discoverMovies({ ...params, maxRuntime: filters.runtime })
@@ -196,7 +222,8 @@ export function catalogPath(
 
 /**
  * Params worth keeping when switching between Movies and Series. Genres (different id
- * lists), status and runtime don't exist on the other side; the page starts over.
+ * lists, except our own "anime"), status and runtime don't exist on the other side; the page
+ * starts over.
  */
 const SHARED_PARAMS = ['q', 'year', 'rating', 'lang', 'sort', 'size']
 
@@ -206,5 +233,6 @@ export function sharedCatalogParams(searchParams: URLSearchParams): URLSearchPar
     const value = searchParams.get(key)
     if (value) next.set(key, value)
   }
+  if (searchParams.get('genre') === ANIME) next.set('genre', ANIME)
   return next
 }

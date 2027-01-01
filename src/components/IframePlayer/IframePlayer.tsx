@@ -27,9 +27,9 @@ const SANDBOX = [
 ].join(' ')
 
 /**
- * iframe.cloud has two players: /iframe plays the video itself, /see embeds other sites'
- * players with their ads. /iframe is used on every device; it goes to /see on its own when
- * it has no video for the title.
+ * iframe.cloud has two pages. /see is used: it lists all the players (1, 2, 3, 8…, whichever
+ * have the title). /iframe has one plain player and a link to /see, where it also ends up when
+ * it finds no video.
  *
  * The player reports nothing to this page, but it waits for a tap to start, and a tap inside an
  * iframe moves the page's focus to it. So focus on the iframe means "started". Pausing and
@@ -58,7 +58,7 @@ export default function IframePlayer({
     <div className={cx(styles.wrapper, fullPage && styles.fullPage)}>
       <iframe
         ref={frame}
-        src={`https://iframe.cloud/iframe/${kpId}`}
+        src={`https://iframe.cloud/see/${kpId}`}
         title={title}
         className={styles.iframe}
         sandbox={SANDBOX}

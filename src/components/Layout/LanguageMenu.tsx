@@ -5,7 +5,6 @@ import { languageChanged, selectLanguage } from '../../store/preferencesSlice'
 import { buttonClass } from '../../shared/ui/Button/variants'
 import Icon from '../../shared/ui/Icon/Icon'
 import Menu from '../../shared/ui/Menu/Menu'
-import styles from './Layout.module.css'
 
 /**
  * Header language switcher: "EN ▾" opens English / Русский / Қазақша. The choice goes
@@ -25,7 +24,7 @@ export default function LanguageMenu() {
       trigger={
         <>
           {current.short}
-          <Icon name="chevron-down" size={16} className={styles.langChevron} />
+          <Icon name="chevron-down" size={16} />
         </>
       }
       items={LANGUAGES.map((item) => ({

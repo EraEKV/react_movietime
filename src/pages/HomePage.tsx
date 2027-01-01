@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { endpoints } from '../shared/api/tmdb'
 import ContinueWatching from '../components/Home/ContinueWatching'
 import HeatmapTeaser from '../components/Home/HeatmapTeaser'
@@ -7,6 +7,7 @@ import HomeHero from '../components/Home/HomeHero'
 import TrendingSection from '../components/Home/TrendingSection'
 import UpNextSection from '../components/Home/UpNextSection'
 import { useAuth } from '../hooks/useAuth'
+import { loadHomeShape } from '../storage/homeShapeStorage'
 import { useFetch } from '../shared/hooks/useFetch'
 import type { Paginated, SeriesListItem } from '../types/tmdb'
 import styles from '../components/Home/Home.module.css'
@@ -27,20 +28,23 @@ export default function HomePage() {
   // and lifting the request up means one network call for both.
   const trendingSeries = useFetch<Paginated<SeriesListItem>>(endpoints.trending('tv'))
 
-  // While the session is being restored, show neither variant: no hero flash for users.
-  const guest = status !== 'loading' && !user
+  // While the session is being restored, show the variant this browser had last time, with
+  // placeholders in place of the data: the page is laid out once and nothing is pushed down.
+  // On the very first visit that is unknown, so the hero's room is kept empty for a moment.
+  const [last] = useState(loadHomeShape)
+  const signedIn = status === 'loading' ? last.signedIn : Boolean(user)
 
   return (
     <div className={styles.page}>
       <title>{t('pageTitle')}</title>
-      {guest ? (
-        <HomeHero series={trendingSeries.data?.results ?? null} />
+      {!signedIn ? (
+        <HomeHero series={trendingSeries.data?.results ?? null} hidden={signedIn === null} />
       ) : (
         <>
           {/* The page needs an h1; for users it is visually replaced by the section titles. */}
           <h1 className="sr-only">{t('heading')}</h1>
-          {user && <UpNextSection />}
-          {user && <ContinueWatching />}
+          <UpNextSection />
+          <ContinueWatching />
         </>
       )}
       <TrendingSection series={trendingSeries} />

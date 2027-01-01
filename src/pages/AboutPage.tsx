@@ -41,7 +41,7 @@ export default function AboutPage() {
         </ul>
       </section>
 
-      {/* TMDB's terms ask apps to credit them; the footer has a short version on every page. */}
+      {/* TMDB's terms ask apps to credit them; the footer (not on phones) has a short version. */}
       <Card className={styles.credit}>
         <Icon name="info" size={22} className={styles.creditIcon} />
         <p>

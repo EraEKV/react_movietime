@@ -12,7 +12,9 @@
     "settings": "Settings",
     "main": "Main",
     "friends": "Friends",
-    "users": "Users"
+    "users": "Users",
+    "about": "About us",
+    "more": "More"
   },
   "auth": {
     "signIn": "Sign in",
@@ -22,7 +24,6 @@
   },
   "layout": {
     "skip": "Skip to content",
-    "about": "About Movietime",
     "footer": "Movie and series data from <tmdb>TMDB</tmdb>. This product uses the TMDB API but is not endorsed or certified by TMDB.",
     "homeLink": "Movietime, home"
   },

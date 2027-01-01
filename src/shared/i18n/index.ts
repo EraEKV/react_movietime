@@ -9,6 +9,7 @@ import { formatNumberWith } from './intl'
  * - the first load fetches only `common` of the current language (plus the page's namespace);
  * - a page asks for its namespace (`useTranslation('planner')`) and suspends until it arrives,
  *   so the Suspense boundary in Layout shows the page skeleton meanwhile;
+ * - the rest follows in the background (preloadDictionaries);
  * - changeLanguage() fetches the new language for every namespace already in use before it
  *   switches, so the whole screen changes at once.
  * Files in `public/` keep their names, so the URL carries the build id: a new deploy changes it
@@ -57,6 +58,34 @@ export async function initI18n(language: Language, preload: string[] = []) {
   i18n.services.formatter?.add('number', (value: number, lng, options) =>
     formatNumberWith(value, lng ?? 'en', options as Intl.NumberFormatOptions),
   )
+}
+
+const NAMESPACES = [
+  'auth',
+  'catalog',
+  'collection',
+  'dashboard',
+  'friends',
+  'home',
+  'library',
+  'lists',
+  'notifications',
+  'person',
+  'planner',
+  'profile',
+  'sharing',
+] as const satisfies readonly (keyof CustomTypeOptions['resources'])[]
+
+/** Long enough for the first page to have asked for its own data and pictures. */
+const PRELOAD_DELAY_MS = 2000
+
+/**
+ * Fetches the other dictionaries (small files) once the first page is up. A dialog that opens
+ * with a dictionary of its own suspends, and the nearest boundary is the page's: without this
+ * the whole page disappears for a moment on the first tap.
+ */
+export function preloadDictionaries() {
+  setTimeout(() => void i18n.loadNamespaces(NAMESPACES), PRELOAD_DELAY_MS)
 }
 
 /**

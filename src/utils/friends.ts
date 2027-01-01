@@ -36,9 +36,11 @@ export function relationOf(
 }
 
 /** The app repeats "I'm here" this often while it is on screen. */
-export const BEAT_MS = 2 * 60 * 1000
-/** Two missed beats and a bit: the app was closed without saying goodbye. */
-export const ONLINE_MS = 5 * 60 * 1000
+export const BEAT_MS = 4 * 60 * 1000
+/** A missed beat and a bit: the app was closed without saying goodbye. */
+export const ONLINE_MS = 6 * 60 * 1000
+/** Away for less than this (a look at another tab) is not leaving. */
+export const LEAVE_MS = 20 * 1000
 
 export const isOnline = (presence: Presence | null, now: number) =>
   presence !== null && presence.active && now - presence.seenAt < ONLINE_MS

@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react'
 
+/**
+ * The pause in typing that starts a search. Long enough for slow typing on a phone: a search is
+ * several requests. Enter doesn't wait for it.
+ */
+export const SEARCH_PAUSE_MS = 700
+
 /** Returns `value` once it has stopped changing for `delay` ms. */
-export function useDebouncedValue<T>(value: T, delay = 400): T {
+export function useDebouncedValue<T>(value: T, delay = SEARCH_PAUSE_MS): T {
   const [debounced, setDebounced] = useState(value)
 
   useEffect(() => {

@@ -18,6 +18,7 @@ import Toast from '../shared/ui/Toast/Toast'
 import { useGenres } from '../hooks/useGenres'
 import { useLibrary } from '../hooks/useLibrary'
 import { useLibraryFilters } from '../hooks/useLibraryFilters'
+import { useScrollToResults } from '../shared/hooks/useScrollToResults'
 import { useTimedState } from '../shared/hooks/useTimedState'
 import { useAppDispatch, useAppSelector } from '../store/hooks'
 import {
@@ -107,9 +108,10 @@ export default function LibraryPage() {
     })
   }
 
+  const [resultsRef, scrollToResults] = useScrollToResults<HTMLDivElement>(page)
   function handlePageChange(next: number) {
+    scrollToResults(next)
     filters.setPage(next)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   let body
@@ -271,7 +273,14 @@ export default function LibraryPage() {
         <p className={styles.hint}>{t('reorder.hint')}</p>
       )}
 
-      <div id="library-results" role="tabpanel" aria-labelledby="library-title">
+      <div
+        id="library-results"
+        role="tabpanel"
+        aria-labelledby="library-title"
+        ref={resultsRef}
+        tabIndex={-1}
+        className={styles.results}
+      >
         {body}
       </div>
 
