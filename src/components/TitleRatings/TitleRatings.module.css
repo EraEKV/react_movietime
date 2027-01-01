@@ -65,16 +65,10 @@
   fill: var(--tomato-rotten);
 }
 
-/* As high as the line of text it stands for. */
+/* With the votes under it as high as the badge next to it. */
 .imdb {
-  display: block;
-  width: 35px;
-  height: 18px;
-  fill: var(--on-imdb);
-}
-
-.imdb rect {
-  fill: var(--imdb-yellow);
+  width: 48px;
+  height: 24px;
 }
 
 .source {

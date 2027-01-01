@@ -18,7 +18,7 @@ it('shows the IMDb mark as a link to the title', async () => {
   show(8.7)
   const link = await screen.findByRole('link', { name: 'IMDb' })
   expect(link).toHaveAttribute('href', 'https://www.imdb.com/title/tt0133093/')
-  expect(link.querySelector('svg')).toBeInTheDocument()
+  expect(link.querySelector('img')).toBeInTheDocument()
 })
 
 it('does not put the mark next to the rating of TMDB', async () => {
