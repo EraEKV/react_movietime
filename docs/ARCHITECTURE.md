@@ -68,7 +68,7 @@ React.**
   own folder with a CSS Module. Dialogs use the native `<dialog>` element (`showModal()` gives
   the focus trap, Esc and the top layer).
 - Layout: ≥ 1024px a sticky header with the main nav; below, a compact header and a bottom tab
-  bar. Skip link to `#main`, TMDB attribution in the footer.
+  bar. Skip link to `#main`, TMDB attribution in the footer (on phones only on the About page; sections without a tab are in the header's menu, `MoreMenu`).
 
 ### Global state: Redux Toolkit
 

@@ -14,20 +14,21 @@ import HeaderSearch, { HeaderSearchOverlay } from './HeaderSearch'
 import OfflinePill from '../Pwa/OfflinePill'
 import LanguageMenu from './LanguageMenu'
 import styles from './Layout.module.css'
+import MoreMenu from './MoreMenu'
 import { isNavItemActive, MAIN_NAV } from './navigation'
 
 // Separate chunk: the planner hooks and Firestore aren't part of the first paint.
 const TonightChip = lazy(() => import('./TonightChip'))
 const NotificationBell = lazy(() => import('../Notifications/NotificationBell'))
 
-/** From 768px: logo, main nav (icons only below 1024), search, theme, account. Below: compact bar, nav moves to the TabBar. */
+/** From 768px: logo, main nav (icons only below 1024), search, theme, account. Below: compact bar, nav moves to the TabBar and the rest to MoreMenu. */
 export default function Header() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const { theme, toggleTheme } = useTheme()
   const nextTheme = theme === 'dark' ? 'light' : 'dark'
   const { user, status } = useAuth()
-  // Signed in (or still being restored): theme, language and account live in Profile on phones.
+  // Signed in (or still being restored): the account lives in the Profile tab on phones.
   const compact = Boolean(user) || status === 'loading'
   // The bell arrives after the session and its own chunk: its room is kept, so the buttons
   // next to it don't move under the finger.
@@ -81,7 +82,7 @@ export default function Header() {
           >
             <Icon name="search" size={20} />
           </button>
-          <span className={styles.account}>
+          <span className={styles.wide}>
             <IconButton
               icon={theme === 'dark' ? 'sun' : 'moon'}
               label={t(nextTheme === 'dark' ? 'header.toDark' : 'header.toLight')}
@@ -98,6 +99,9 @@ export default function Header() {
           )}
           <span className={styles.account}>
             <UserMenu />
+          </span>
+          <span className={styles.more}>
+            <MoreMenu />
           </span>
         </div>
       </div>
