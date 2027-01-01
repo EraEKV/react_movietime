@@ -7,6 +7,7 @@ import {
   migrateLegacyWatchlist,
   saveGuestLibrary,
 } from '../storage/libraryStorage'
+import { updateHomeShape } from '../storage/homeShapeStorage'
 import { errorMessage } from '../utils/firebaseErrors'
 import { startAppListening } from './listenerMiddleware'
 import {
@@ -81,7 +82,11 @@ export function registerLibraryListeners(getState: () => RootState, dispatch: Ap
 
         unsubscribe = service.watchLibrary(
           uid,
-          (entries) => api.dispatch(accountLibrarySynced(entries)),
+          (entries) => {
+            api.dispatch(accountLibrarySynced(entries))
+            // The room "Continue watching" will need on the next visit to Home.
+            updateHomeShape({ watching: entries.filter((e) => e.status === 'watching').length })
+          },
           (error) => api.dispatch(librarySyncFailed(errorMessage(error))),
         )
         // Keep the subscription open until a newer run cancels this one.

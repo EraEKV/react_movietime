@@ -1,6 +1,7 @@
 import { isAnyOf, TaskAbortError } from '@reduxjs/toolkit'
 import { loadAuthService } from '../services/loadAuthService'
 import { setLanguage } from '../shared/i18n'
+import { rememberGuest, updateHomeShape } from '../storage/homeShapeStorage'
 import { savePreferences } from '../storage/preferencesStorage'
 import { authChanged, avatarSynced, completeGoogleRedirect } from './authSlice'
 import { EMAILS_ENABLED } from '../utils/emailsEnabled'
@@ -118,6 +119,12 @@ export function registerPreferenceListeners(getState: () => RootState) {
         unsubscribe?.()
       }
     },
+  })
+
+  // Home lays itself out by this before the session is restored (see HomePage).
+  startAppListening({
+    actionCreator: authChanged,
+    effect: ({ payload }) => (payload ? updateHomeShape({ signedIn: true }) : rememberGuest()),
   })
 
   /**

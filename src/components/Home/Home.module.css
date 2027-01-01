@@ -19,6 +19,11 @@
   padding-top: var(--space-4);
 }
 
+/* Room without content, for the moment before the session is known. */
+.reserved {
+  visibility: hidden;
+}
+
 .pitch {
   display: flex;
   flex-direction: column;
@@ -243,5 +248,10 @@
 @media (min-width: 1024px) {
   .upNext {
     grid-template-columns: 3fr 2fr;
+  }
+
+  /* The "no plans" card is not in the grid and takes the whole width. */
+  .upNextEmpty {
+    grid-template-columns: 1fr;
   }
 }

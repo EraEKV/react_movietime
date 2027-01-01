@@ -1,7 +1,9 @@
 /* Bleeds to the screen edge on phones, so a cut-off poster hints that the row scrolls. */
 .row {
+  --poster: 128px;
+
   display: grid;
-  grid-auto-columns: 128px;
+  grid-auto-columns: var(--poster);
   grid-auto-flow: column;
   gap: var(--space-3);
   margin: 0 calc(var(--page-gutter) * -1);
@@ -18,12 +20,16 @@
 }
 
 .row > * {
+  /* Poster, a title of two lines and the meta line (see PosterCard): the row is as tall with
+     short titles, and while loading, as it ever gets. */
+  min-height: calc(var(--poster) * 1.5 + 70px);
   scroll-snap-align: start;
 }
 
 @media (min-width: 1024px) {
   .row {
-    grid-auto-columns: 168px;
+    --poster: 168px;
+
     gap: var(--space-4);
     margin: 0;
     padding-inline: 0;

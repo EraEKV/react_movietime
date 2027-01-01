@@ -98,6 +98,11 @@
   display: contents;
 }
 
+.bellRoom {
+  width: var(--touch-min);
+  height: var(--touch-min);
+}
+
 @media (max-width: 767px) {
   .compactTools .account {
     display: none;

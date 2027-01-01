@@ -3,6 +3,7 @@ import { lazy, Suspense, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { cx } from '../../shared/lib/cx'
 import { useAuth } from '../../hooks/useAuth'
+import { loadHomeShape } from '../../storage/homeShapeStorage'
 import { useTheme } from '../../hooks/useTheme'
 import UserMenu from '../auth/UserMenu'
 import { buttonClass } from '../../shared/ui/Button/variants'
@@ -28,6 +29,11 @@ export default function Header() {
   const { user, status } = useAuth()
   // Signed in (or still being restored): theme, language and account live in Profile on phones.
   const compact = Boolean(user) || status === 'loading'
+  // The bell arrives after the session and its own chunk: its room is kept, so the buttons
+  // next to it don't move under the finger.
+  const [last] = useState(loadHomeShape)
+  const expectBell = status === 'loading' && last.signedIn === true
+  const bellRoom = <span className={styles.bellRoom} aria-hidden="true" />
   const [searchOpen, setSearchOpen] = useState(false)
   const searchButton = useRef<HTMLButtonElement>(null)
 
@@ -84,8 +90,9 @@ export default function Header() {
             <LanguageMenu />
           </span>
           {/* Unverified emails get nothing: the rules answer them with permission-denied. */}
+          {expectBell && !user && bellRoom}
           {user?.emailVerified && (
-            <Suspense fallback={null}>
+            <Suspense fallback={bellRoom}>
               <NotificationBell />
             </Suspense>
           )}

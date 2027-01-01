@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import type * as PlannerService from '../services/plannerService'
 import type { Plan, PlannedSession, PlanRole, PlanSession, PlanUnit } from '../types/plan'
 import { bookingsOf } from '../utils/conflicts'
@@ -132,7 +132,15 @@ export function useUpcoming() {
   const plans = usePlans()
   const today = localToday()
   const sessions = useSessionsOf(plans.plans, { from: today, to: addDays(today, 1) })
-  return { plans, today, ...sessions }
+  // The cached plans come first, then the server's: another set of plans opens new listeners.
+  // Until those answer, the sessions already on screen stay instead of a placeholder.
+  const uid = useAuth().user?.uid
+  const [shown, setShown] = useState({ uid, sessions: sessions.sessions })
+  if (shown.uid !== uid || (sessions.sessions && sessions.sessions !== shown.sessions)) {
+    setShown({ uid, sessions: sessions.sessions })
+  }
+  const kept = shown.uid === uid ? shown.sessions : null
+  return { plans, today, ...sessions, sessions: sessions.sessions ?? kept }
 }
 
 /**
