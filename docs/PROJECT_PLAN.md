@@ -314,6 +314,7 @@ Vitest + React Testing Library + jsdom, `npm test`:
 | ----------------------- | ------------------ | --------- | ---- |
 | `/`                     | `HomePage`         | public    |      |
 | `/about`                | `AboutPage`        | public    | ✓    |
+| `/mood`                 | `MoodPage`         | public    | ✓    |
 | `/login`                | `LoginPage`        | guest     |      |
 | `/signup`               | `SignupPage`       | guest     |      |
 | `/movies`, `/series`    | `CatalogPage`      | public    | ✓    |
@@ -424,7 +425,7 @@ Ideas in the order they make sense; what is done is crossed out.
 3. **A room for watching together**: text and voice chat and a shared countdown work with any
    player. Shared play, pause and seek need control of the player, which embedded ones don't give
    (Player 8 only takes a pause).
-4. **Search by mood in free words**: the server part is done (`POST /api/mood`), the page is next.
+4. **Search by mood in free words**: a first version is done: `/mood` and `POST /api/mood`. The look is not final.
    - Workers AI (`@cf/google/gemma-4-26b-a4b-it`) turns the words into limits, labels and ten titles,
      each with a reason. It was the best of six models on 18 requests in three languages: it follows
      the mood well, writes in all three, and costs about 24 of the 10,000 free neurons a day.

@@ -187,6 +187,17 @@ credentials after sign-in or email verification. `ListPage` renders `<ListView k
 navigating to a fresh copy starts with fresh state. `ShareDialog` only talks through callbacks
 (`useSharing`), and `PlanPage` reuses it for plans.
 
+### Find by mood
+
+- `/mood` (`MoodPage`) keeps the wish, the removed labels and the refinements in the address (`q`,
+  `without`, `refine`), so each change is a step Back can undo. `moodService` remembers the answers of
+  the visit: coming back from a title shows the same list without a request.
+- The answer has up to ten titles; eight are shown, the rest replace what is refused with "Not this
+  one". "Show more" asks again with the known titles in `exclude`.
+- Ways in: the last row of the header search, and the phone's menu.
+- The server side is in `api/mood.ts` and `api/_lib/mood*.ts`. In development it needs
+  `npm run dev:live` and `VITE_LIVE=true`; there the daily limit is off (`MOOD_NO_LIMITS`).
+
 ### Friends
 
 - **Two ways in:** a personal link (`/friends/invite/<code>`, survives sign-up and sign-in through
