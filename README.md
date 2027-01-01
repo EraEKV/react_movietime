@@ -87,6 +87,9 @@ role, and a shared movie marathon lets friends like and suggest films.
   Resend) are built but switched off, because they need a domain of our own. Push notifications (Settings → Notifications, Web Push) tell a friend
   about a share or a role change even when the app is closed. The app never checks whether an
   account exists: the notification waits for the verified email.
+- ✅ **Friends**: invite someone with a personal link or by email, see who is online, and open each
+  other's public lists and plans. **Close friends** share everything (library, all lists, the whole
+  planner), only when both agree; either one ends it for both at once. Enforced by Firestore rules.
 - ✅ **Watch on TV**: open `/tv` in the TV’s browser, scan the QR code once, then press _Watch on
   TV_ on a movie or series: the TV opens it in the player. No typing or signing in on the TV.
 - ✅ **Calendar link**: Settings → Calendar creates one secret address with every session of all
@@ -111,7 +114,7 @@ role, and a shared movie marathon lets friends like and suggest films.
 - ✅ **Installable PWA with offline support**: own Workbox service worker, precached app shell,
   cached TMDB responses and images, an offline pill and an update prompt (see
   [PWA notes](#pwa-notes)).
-- ✅ **Tests**: 527 unit and component tests in 75 files with Vitest and React Testing Library.
+- ✅ **Tests**: 620 unit and component tests in 94 files with Vitest and React Testing Library.
 
 ## Screenshots
 
@@ -198,7 +201,7 @@ npm test             # run once, as in CI
 npm run test:watch   # re-run on change
 ```
 
-527 tests in 75 files: pure logic (schedule, previews, stats, filters, validation, catalog paging,
+620 tests in 94 files: pure logic (schedule, previews, stats, filters, validation, catalog paging,
 the TMDB proxy allow-list, the edge cache), Redux slices, hooks (`useFetch`,
 `useDebouncedValue`), server handlers (mail, push, calendar feed) and components (pagination,
 signup validation, protected routes, the schedule step, session rows, and others). Vitest runs in
@@ -326,6 +329,8 @@ Worker checks it against an allow-list, adds the token and caches the answer
 | `/planner/:id`                            | Plan              | owner, members, link      |
 | `/dashboard`                              | Dashboard         | public (local for guests) |
 | `/profile`, `/profile/settings`           | Profile           | signed in                 |
+| `/friends`, `/friends/:uid`               | Friends, friend   | signed in                 |
+| `/friends/invite/:code`                   | Friend invitation | signed in                 |
 | `/offline`                                | Offline           | public                    |
 | `*`                                       | Not found         | public                    |
 

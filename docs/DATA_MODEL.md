@@ -104,8 +104,8 @@ export interface MediaSummary {
 and `color` one of `default`, `plan-1` … `plan-6` (the design system's plan tokens, shown as a tint
 of the colour on the surface). `photo` is a 256 × 256 square cropped in the app, written as a
 `data:image/webp;base64,…` (or `jpeg`) URL of at most 40 000 characters, around 10–20 KB, so no
-storage bucket is needed. Only the signed-in user sees their own avatar: lists and plans store
-names and emails, so other people see initials.
+storage bucket is needed. Lists and plans store names and emails, so their members see initials;
+friends see the real picture through the public card `people/{uid}` (see below).
 
 Created on first sign-in (`ensureProfile`). `settings` is written from the device only when the
 account has none; afterwards the account wins and a listener applies it on every device
@@ -345,6 +345,61 @@ an `answer` from the owner, for a suggestion that was pending before, `decision`
 new status, addressed to its author. Read, delete and mark read: `toUid == me`. Query:
 `where toUid == me orderBy createdAt desc limit 30` (index `toUid` + `createdAt`).
 
+### `notifications/{notificationId}`: friend notice
+
+A third kind, `type: "friend"`, written in the same batch as the change it is about.
+
+| `event`     | Addressed by | Accepted only when the same batch                                |
+| ----------- | ------------ | ---------------------------------------------------------------- |
+| `request`   | `toEmail`    | creates `friendRequests/{fromUid}_{toEmail}`                     |
+| `accepted`  | `toUid`      | creates the friendship of the two                                |
+| `close`     | `toUid`      | adds the writer to `close` as the first of the two               |
+| `closeBoth` | `toUid`      | adds the writer to `close` as the second: they are close friends |
+
+Other fields: `fromUid`, `fromName`, `createdAt`, `readAt`, as above. Ending a friendship or a
+close friendship sends nothing. Rules: `validFriendNotice`.
+
+### `friendships/{uidA}_{uidB}`: friendship
+
+The smaller uid comes first, so a pair has one document. It exists = the two are friends.
+
+| Field                    | Type      | Notes                                                                |
+| ------------------------ | --------- | -------------------------------------------------------------------- |
+| `uids`                   | string[2] | both people; the query is `where uids array-contains me`             |
+| `close`                  | string[]  | who asked to be close friends: 0, 1 or 2 uids. **2 = close friends** |
+| `code`                   | string    | only when it began with an invite link: that link's code             |
+| `createdAt`, `updatedAt` | Timestamp | `request.time`                                                       |
+
+- **Create:** only when the other person agreed beforehand: they sent a request to my verified
+  email (deleted in the same batch, so it can't be used twice), or I have the code of their link.
+- **Close friends** are reciprocal: each person can add only their own uid. Either one may set
+  `close` to `[]`, which ends it for both at once; starting again takes both again.
+- **Delete:** either one. Access through the friendship ends with the document.
+
+### `friendRequests/{fromUid}_{toEmail}`: friend request
+
+`fromUid`, `fromName`, `fromEmail`, `toEmail` (lowercase), `createdAt`. It waits for whoever
+verifies that email and never says whether an account exists. The sender can cancel it, the
+recipient accepts or declines it; each of these deletes it. No email is sent.
+
+### `friendInvites/{code}`: personal invite link
+
+`ownerUid`, `ownerName`, `createdAt`; the code is 32 URL-safe characters. `/friends/invite/<code>`
+can be used many times: whoever opens it and agrees becomes a friend. Codes can be opened but not
+listed. Removing a friend deletes the remover's link, so an old link can't bring that person back.
+
+### `people/{uid}`: public card
+
+`name`, `photoURL`, `avatar`, `updatedAt`. What friends, and people with a request from this
+person, may see. `users/{uid}` stays private because it holds the email and the calendar secret.
+
+### `presence/{uid}`: online status
+
+`active` (boolean), `seenAt` (Timestamp). Read by friends only. Firestore can't notice a closed
+connection, so the app writes `active: true` every 2 minutes while it is on screen and
+`active: false` when it is hidden. Someone is online while `active` and `seenAt` is under 5 minutes
+old, so a killed app shows as online for up to 5 minutes. People without friends write nothing.
+
 ## Business operations
 
 | Operation           | Writes (one batch)                                                                                                                                                                                                                                |
@@ -359,6 +414,8 @@ new status, addressed to its author. Read, delete and mark read: `toUid == me`. 
 | Answer a suggestion | owner only: proposal `accepted` / `rejected`; on accept the session's `units` and `minutes` swap and the plan's `totalMinutes` follows in the same batch, the session's likes are deleted and other open suggestions for it are rejected          |
 | Skip session        | session `skipped` + `doneBy` · a copy with the same units (`copyOf`) on the next plan weekday after the last session · plan `endDate`                                                                                                             |
 | Delete plan         | all sessions, likes and proposals, then the plan in the last batch (library entries stay)                                                                                                                                                         |
+| Accept a friend     | `friendships/{pair}` · the request deleted (when it began with one) · notice `accepted`                                                                                                                                                           |
+| Remove a friend     | the friendship deleted · the remover's invite links deleted                                                                                                                                                                                       |
 | Copy list           | new `lists/{id}` owned by the current user + copied items                                                                                                                                                                                         |
 
 ## Sharing and roles
@@ -389,6 +446,10 @@ The owner's access comes from `ownerUid`. Members are stored on the shared docum
   editor's library moves, never the owner's (rules only let a user write their own library).
 - Link visibility (`visibility == "link"`) allows **read** for anyone, including guests.
   It never allows writes.
+
+- **Friends** see each other's `visibility == "link"` lists and plans listed on the friend's page.
+- **Close friends** read everything of each other: private lists and plans and the whole library,
+  notes and scores included. They can't change anything.
 
 | Action                           | owner | editor | viewer | link visitor |
 | -------------------------------- | :---: | :----: | :----: | :----------: |
@@ -428,7 +489,17 @@ service cloud.firestore {
     function isMember(doc) { return verified() && email() in doc.memberEmails; }
     function isEditor(doc) { return verified() && doc.roles.get(email(), '') == 'editor'; }
     function isPublic(doc) { return doc.visibility == 'link'; }
-    function canRead(doc) { return isOwner(doc) || isMember(doc) || isPublic(doc); }
+
+    // friendships/{smaller uid}_{larger uid}; two uids in `close` = close friends.
+    function isFriend(other) { return verified() && exists(pairPath(other)); }
+    function isClose(other) { return isFriend(other) && get(pairPath(other)).data.close.size() == 2; }
+    function canRead(doc) {
+      return isOwner(doc) || isMember(doc) || isPublic(doc) || isClose(doc.ownerUid);
+    }
+    function canList(doc) {
+      return isOwner(doc) || isMember(doc)
+        || (isPublic(doc) && isFriend(doc.ownerUid)) || isClose(doc.ownerUid);
+    }
 
     function onlyChanges(keys) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
@@ -462,7 +533,8 @@ service cloud.firestore {
       allow create, update: if signedIn() && uid() == userId && validProfile();
 
       match /library/{mediaKey} {
-        allow read, delete: if signedIn() && uid() == userId;
+        allow read: if signedIn() && (uid() == userId || isClose(userId));
+        allow delete: if signedIn() && uid() == userId;
         // validLibraryEntry: only known fields, status/score/notes in range, and the
         // document id equals mediaType + "_" + tmdbId (see firestore.rules).
         allow create, update: if signedIn() && uid() == userId && validLibraryEntry(mediaKey);
@@ -476,9 +548,9 @@ service cloud.firestore {
     // ---------- lists ----------
     match /lists/{listId} {
       // get = one document by id (a shared link works for anyone); list = queries, only for
-      // owners and members, so nobody can enumerate every public list.
+      // owners, members and friends, so nobody can enumerate every public list.
       allow get: if canRead(resource.data);
-      allow list: if isOwner(resource.data) || isMember(resource.data);
+      allow list: if canList(resource.data);
       // validList: known fields only, name 1–60, description ≤ 300, itemCount ≥ 0, ≤ 4 covers,
       // and validSharing().
       allow create: if isOwner(request.resource.data) && validList()
@@ -507,7 +579,7 @@ service cloud.firestore {
     // validPlanProgress: 0 ≤ doneUnits ≤ totalUnits, nextDate null or a day, status enum.
     match /plans/{planId} {
       allow get: if canRead(resource.data);
-      allow list: if isOwner(resource.data) || isMember(resource.data);
+      allow list: if canList(resource.data);
       allow create: if isOwner(request.resource.data) && validPlan()
         && request.resource.data.doneUnits == 0;
       allow update: if (isOwner(resource.data)
@@ -545,12 +617,16 @@ service cloud.firestore {
 
 Notes:
 
+- An open listener isn't checked again when a friendship ends. The list and plan pages watch the
+  friendship themselves (`useStillReadable`) and close; any new read is refused by the rules.
 - **Rules are not filters.** A query must only ask for documents the user may read, otherwise
   the whole query is rejected. The app always queries lists and plans with
   `where("ownerUid", "==", uid)` or `where("memberEmails", "array-contains", email)`.
 - A link visitor opens one document by id (`getDoc` / `onSnapshot` on the doc). Queries are
-  a separate `list` permission (owner or member only), so a query like
-  `where("visibility", "==", "link")` is rejected: public lists can't be enumerated.
+  a separate `list` permission (owner, member or friend), so a query like
+  `where("visibility", "==", "link")` alone is rejected: public lists can't be enumerated. A
+  friend asks for `ownerUid == friend` with `visibility == "link"`, a close friend for
+  `ownerUid == friend`.
 - A link visitor can read the whole list document, `memberEmails` included. The UI shows
   member names only to the owner and members, but the emails are not secret from someone who
   has the link. Turn the link off for lists shared with people who mind.
@@ -587,6 +663,8 @@ Stored in `firestore.indexes.json`.
 | `plans`         | `ownerUid` ASC, `nextDate` ASC                  | My plans             |
 | `plans`         | `memberEmails` ARRAY_CONTAINS, `nextDate` ASC   | Plans shared with me |
 | `notifications` | `toEmail` ASC, `createdAt` DESC                 | My notifications     |
+
+Friend queries need no composite index: they filter by equality and sort on the client.
 
 Sessions are queried inside one plan by `date` (single-field index, created automatically).
 
