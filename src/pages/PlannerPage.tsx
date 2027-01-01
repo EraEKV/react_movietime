@@ -1,18 +1,14 @@
 import { translatedOption } from '../shared/i18n'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useSearchParams } from 'react-router'
-import Button from '../shared/ui/Button/Button'
 import ButtonLink from '../shared/ui/ButtonLink/ButtonLink'
-import CalendarMonth, {
-  type CalendarItem,
-  type DropHint,
-} from '../components/CalendarMonth/CalendarMonth'
+import CalendarMonth, { type DropHint } from '../components/CalendarMonth/CalendarMonth'
 import EmptyState from '../shared/ui/EmptyState/EmptyState'
 import ErrorState from '../shared/ui/EmptyState/ErrorState'
-import IconButton from '../shared/ui/IconButton/IconButton'
+import Agenda from '../components/Planner/Agenda'
+import MonthNav from '../components/Planner/MonthNav'
 import { ActivePlans, TodayCard } from '../components/Planner/PlanSide'
 import SegmentedControl from '../shared/ui/SegmentedControl/SegmentedControl'
-import SessionChip from '../components/SessionChip/SessionChip'
 import Skeleton from '../shared/ui/Skeleton/Skeleton'
 import Toast from '../shared/ui/Toast/Toast'
 import { useMediaQuery } from '../shared/hooks/useMediaQuery'
@@ -20,7 +16,7 @@ import { useAuth } from '../hooks/useAuth'
 import { usePlanActions, usePlanner } from '../hooks/usePlanner'
 import { useMemo } from 'react'
 import { useTimedState } from '../shared/hooks/useTimedState'
-import type { Plan, PlannedSession } from '../types/plan'
+import type { Plan } from '../types/plan'
 import {
   formatDay,
   formatMonth,
@@ -28,16 +24,14 @@ import {
   monthKey,
   monthOf,
   parseMonthKey,
-  relativeDay,
-  shiftMonth,
   type MonthRef,
 } from '../utils/calendar'
 import { noticeFromState } from '../shared/lib/notice'
-import { canEditSessions, planErrorMessage, sessionPoster } from '../utils/planner'
+import { canEditSessions, planErrorMessage } from '../utils/planner'
+import { chipTitle, isCollectionPlan, toCalendarItem } from '../utils/calendarItems'
 import { roleOf } from '../utils/sharing'
 import { bookingsOf } from '../utils/conflicts'
 import { dropInfo } from '../utils/dropInfo'
-import { unitsLabel } from '../utils/schedule'
 import styles from './PlannerPage.module.css'
 
 type Show = 'all' | 'mine' | 'shared'
@@ -46,25 +40,6 @@ const SHOWS = [
   translatedOption<Show>('mine', 'planner:show.mine'),
   translatedOption<Show>('shared', 'planner:show.shared'),
 ]
-
-const isCollectionPlan = (plan: Plan) => plan.sourceListId?.startsWith('collection:') === true
-
-const chipTitle = (plan: Plan) => plan.media?.title ?? plan.title
-
-function toItem({ plan, session }: PlannedSession, editable = false): CalendarItem {
-  return {
-    key: `${plan.id}/${session.id}`,
-    date: session.date,
-    color: plan.color,
-    title: chipTitle(plan),
-    range: unitsLabel(session.units),
-    time: session.time,
-    status: session.status,
-    posterPath: sessionPoster(plan, session.units),
-    to: `/planner/${plan.id}`,
-    movable: editable && session.status === 'pending',
-  }
-}
 
 /**
  * Month calendar of every plan (desktop), compact dots (tablet) or an agenda by day
@@ -175,28 +150,7 @@ export default function PlannerPage() {
     )
   }
 
-  const monthNav = (
-    <div className={styles.monthNav}>
-      <div className={styles.monthSwitch}>
-        <IconButton
-          icon="chevron-left"
-          label={t('common:calendar.previousMonth')}
-          onClick={() => goMonth(shiftMonth(month, -1))}
-        />
-        <h2 className={styles.month} aria-live="polite">
-          {formatMonth(month)}
-        </h2>
-        <IconButton
-          icon="chevron-right"
-          label={t('common:calendar.nextMonth')}
-          onClick={() => goMonth(shiftMonth(month, 1))}
-        />
-      </div>
-      <Button size="sm" onClick={() => goMonth(monthOf(today))}>
-        {t('today')}
-      </Button>
-    </div>
-  )
+  const monthNav = <MonthNav month={month} today={today} onChange={goMonth} />
 
   // Drop on another day: that one session moves, later ones stay (the plan page's
   // Reschedule can shift them too).
@@ -253,7 +207,7 @@ export default function PlannerPage() {
         compact={!desktop}
         items={monthSessions.map((item) => {
           const role = roleOf(item.plan, user)
-          return toItem(item, role !== null && canEditSessions(role))
+          return toCalendarItem(item, role !== null && canEditSessions(role))
         })}
         onMove={(key, date) => void moveSession(key, date)}
         hint={dropHint}
@@ -288,57 +242,5 @@ export default function PlannerPage() {
       </div>
       {toast && <Toast icon={toast.error ? 'alert' : 'check'}>{toast.text}</Toast>}
     </div>
-  )
-}
-
-/** Phones: the month's sessions grouped by day (from today on in the current month). */
-function Agenda({
-  sessions,
-  today,
-  month,
-}: {
-  sessions: PlannedSession[]
-  today: string
-  month: MonthRef
-}) {
-  const { t } = useTranslation('planner')
-  const current = monthKey(month) === monthKey(monthOf(today))
-  const inMonth = sessions.filter(
-    (s) =>
-      monthKey(monthOf(s.session.date)) === monthKey(month) &&
-      (!current || s.session.date >= today),
-  )
-  if (inMonth.length === 0) {
-    return <p className={styles.empty}>{t(current ? 'noMoreMonth' : 'noneMonth')}</p>
-  }
-  const days = new Map<string, PlannedSession[]>()
-  for (const s of inMonth) days.set(s.session.date, [...(days.get(s.session.date) ?? []), s])
-
-  return (
-    <ol className={styles.agenda}>
-      {[...days].map(([day, list]) => (
-        <li key={day} className={styles.agendaDay}>
-          <h3 className={styles.agendaTitle}>{relativeDay(day, today)}</h3>
-          <ul className={styles.agendaList}>
-            {list.map((item) => {
-              const chip = toItem(item)
-              return (
-                <li key={chip.key}>
-                  <SessionChip
-                    color={chip.color}
-                    title={chip.title}
-                    range={chip.range}
-                    time={chip.time}
-                    status={chip.status}
-                    posterPath={chip.posterPath}
-                    to={chip.to}
-                  />
-                </li>
-              )
-            })}
-          </ul>
-        </li>
-      ))}
-    </ol>
   )
 }
