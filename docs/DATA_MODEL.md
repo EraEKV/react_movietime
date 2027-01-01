@@ -352,6 +352,7 @@ A third kind, `type: "friend"`, written in the same batch as the change it is ab
 | `event`     | Addressed by | Accepted only when the same batch                                |
 | ----------- | ------------ | ---------------------------------------------------------------- |
 | `request`   | `toEmail`    | creates `friendRequests/{fromUid}_{toEmail}`                     |
+| `request`   | `toUid`      | creates `friendRequests/{fromUid}_{toUid}`                       |
 | `accepted`  | `toUid`      | creates the friendship of the two                                |
 | `close`     | `toUid`      | adds the writer to `close` as the first of the two               |
 | `closeBoth` | `toUid`      | adds the writer to `close` as the second: they are close friends |
@@ -371,7 +372,7 @@ The smaller uid comes first, so a pair has one document. It exists = the two are
 | `createdAt`, `updatedAt` | Timestamp | `request.time`                                                       |
 
 - **Create:** only when the other person agreed beforehand: they sent a request to my verified
-  email (deleted in the same batch, so it can't be used twice), or I have the code of their link.
+  email or my uid (both deleted in the same batch, so neither can be used twice), or I have the code of their link.
 - **Close friends** are reciprocal: each person can add only their own uid. Either one may set
   `close` to `[]`, which ends it for both at once; starting again takes both again.
 - **Delete:** either one. Access through the friendship ends with the document.
@@ -381,6 +382,9 @@ The smaller uid comes first, so a pair has one document. It exists = the two are
 `fromUid`, `fromName`, `fromEmail`, `toEmail` (lowercase), `createdAt`. It waits for whoever
 verifies that email and never says whether an account exists. The sender can cancel it, the
 recipient accepts or declines it; each of these deletes it. No email is sent.
+
+From the Users page the id is `{fromUid}_{toUid}` and the fields are `fromUid`, `fromName`, `toUid`,
+`toName`, `createdAt`: neither side learns the other's email. Only to someone in `directory`.
 
 ### `friendInvites/{code}`: personal invite link
 
@@ -392,6 +396,14 @@ listed. Removing a friend deletes the remover's link, so an old link can't bring
 
 `name`, `photoURL`, `avatar`, `updatedAt`. What friends, and people with a request from this
 person, may see. `users/{uid}` stays private because it holds the email and the calendar secret.
+
+### `directory/{uid}`: shown on the Users page
+
+`name`, `nameLower`, `photoURL`, `avatar`, `updatedAt`: a copy of the card, kept equal to it by
+`publishCard`. The document exists only while the person wants to be shown; nobody is at first.
+Anyone with a verified email may browse it (`orderBy nameLower`). It also opens the person's
+public lists to queries, but only those without members: a list document holds its members'
+emails. Deleting it closes both at once. Plans, email and online status are never opened by it.
 
 ### `presence/{uid}`: online status
 
@@ -415,6 +427,7 @@ old, so a killed app shows as online for up to 5 minutes. People without friends
 | Skip session        | session `skipped` + `doneBy` · a copy with the same units (`copyOf`) on the next plan weekday after the last session · plan `endDate`                                                                                                             |
 | Delete plan         | all sessions, likes and proposals, then the plan in the last batch (library entries stay)                                                                                                                                                         |
 | Accept a friend     | `friendships/{pair}` · the request deleted (when it began with one) · notice `accepted`                                                                                                                                                           |
+| Show me in Users    | `directory/{uid}` set from the card, or deleted (hide me)                                                                                                                                                                                         |
 | Remove a friend     | the friendship deleted · the remover's invite links deleted                                                                                                                                                                                       |
 | Copy list           | new `lists/{id}` owned by the current user + copied items                                                                                                                                                                                         |
 
@@ -448,6 +461,8 @@ The owner's access comes from `ownerUid`. Members are stored on the shared docum
   It never allows writes.
 
 - **Friends** see each other's `visibility == "link"` lists and plans listed on the friend's page.
+- **Anyone with a verified email** can find the `link` lists without members of a person who chose
+  to be on the Users page.
 - **Close friends** read everything of each other: private lists and plans and the whole library,
   notes and scores included. They can't change anything.
 
@@ -501,6 +516,12 @@ service cloud.firestore {
         || (isPublic(doc) && isFriend(doc.ownerUid)) || isClose(doc.ownerUid);
     }
 
+    // directory/{uid} exists = shown on the Users page.
+    function isListed(other) { return verified() && exists(/databases/$(database)/documents/directory/$(other)); }
+    function isOpenList(doc) {
+      return isPublic(doc) && doc.memberEmails == [] && isListed(doc.ownerUid);
+    }
+
     function onlyChanges(keys) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
     }
@@ -550,7 +571,8 @@ service cloud.firestore {
       // get = one document by id (a shared link works for anyone); list = queries, only for
       // owners, members and friends, so nobody can enumerate every public list.
       allow get: if canRead(resource.data);
-      allow list: if canList(resource.data);
+      // Also lists of people on the Users page.
+      allow list: if canList(resource.data) || isOpenList(resource.data);
       // validList: known fields only, name 1–60, description ≤ 300, itemCount ≥ 0, ≤ 4 covers,
       // and validSharing().
       allow create: if isOwner(request.resource.data) && validList()
@@ -626,7 +648,7 @@ Notes:
   a separate `list` permission (owner, member or friend), so a query like
   `where("visibility", "==", "link")` alone is rejected: public lists can't be enumerated. A
   friend asks for `ownerUid == friend` with `visibility == "link"`, a close friend for
-  `ownerUid == friend`.
+  `ownerUid == friend`. The Users page adds `memberEmails == []` to the friend's query.
 - A link visitor can read the whole list document, `memberEmails` included. The UI shows
   member names only to the owner and members, but the emails are not secret from someone who
   has the link. Turn the link off for lists shared with people who mind.

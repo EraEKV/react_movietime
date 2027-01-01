@@ -154,6 +154,8 @@ How it works in detail: [DATA_MODEL.md → Sharing](DATA_MODEL.md#sharing-and-ro
 ### 3.6.1 Friends
 
 - **Invite** with a personal link (friends at once) or a request to an email.
+- **Users page**: people who chose to be shown there, with their public lists; add them right
+  there. Nobody is shown until they press "Show me".
 - **Online now** or "last seen", for friends only.
 - **Friends** see each other's public lists and plans, i.e. the ones with link access on.
 - **Close friends** see everything of each other: library with scores and notes, all lists, all
@@ -282,7 +284,7 @@ Vitest + React Testing Library + jsdom, `npm test`:
 - **Hooks:** `useDebouncedValue` with fake timers, `useFetch` race condition (a slow old
   response must not overwrite a newer one) with a mocked `fetch`.
 - **Components:** signup form validation messages, `ProtectedRoute` redirect, `Pagination`.
-- 620 tests in 94 files (also server handlers, the TMDB proxy allow-list and the edge cache). Firestore security rules were checked by hand-written scripts against
+- 624 tests in 94 files (also server handlers, the TMDB proxy allow-list and the edge cache). Firestore security rules were checked by hand-written scripts against
   the emulator (owner, editor, viewer, unverified member, stranger, guest), not by `npm test`.
 
 ## 4. Pages and routes
@@ -309,6 +311,8 @@ Vitest + React Testing Library + jsdom, `npm test`:
 | `/profile`              | `ProfilePage`      | protected | ✓    | Profile                     |
 | `/profile/settings`     | `SettingsPage`     | protected | ✓    | nested route                |
 | `/friends`              | `FriendsPage`      | protected | ✓    |                             |
+| `/users`                | `UsersPage`        | protected | ✓    |                             |
+| `/users/:uid`           | `UserPage`         | protected | ✓    | dynamic route               |
 | `/friends/:uid`         | `FriendPage`       | protected | ✓    | dynamic route               |
 | `/friends/invite/:code` | `FriendInvitePage` | protected | ✓    | dynamic route               |
 | `/offline`              | `OfflinePage`      | public    | ✓    | PWA                         |
@@ -542,7 +546,7 @@ with verified emails, in two browser profiles or one normal and one private wind
 | Why doesn't the app check if the email has an account? | Answering "this email is registered" is an email-enumeration leak, and profiles are private. The notification is keyed by email and waits; the rules show it only to the verified owner of that email.                                                                                                                                                    |
 | How can an owner not spam strangers?                   | The rules accept a notification only in the same batch that adds that email as a member of the owner's own list or plan, at most 20 members, and never twice for the same member.                                                                                                                                                                         |
 | Why doesn't the app play movies?                       | Streams need licences. "Where to watch" shows where a title is officially offered in the viewer's country (TMDB `/watch/providers`, data by JustWatch, credited next to it) and plays nothing itself, so the project has no copyright exposure.                                                                                                           |
-| How do you test?                                       | `npm test`: 620 unit and component tests in 94 files (logic, slices, hooks, server handlers, components). Rules and UI flows were verified against the emulator and a mocked TMDB with scripts that aren't part of the repo.                                                                                                                              |
+| How do you test?                                       | `npm test`: 624 unit and component tests in 94 files (logic, slices, hooks, server handlers, components). Rules and UI flows were verified against the emulator and a mocked TMDB with scripts that aren't part of the repo.                                                                                                                              |
 | How is the site protected from bots and scrapers?      | The TMDB proxy answers only the requests the app makes and caches them at the edge; mail, push and the calendar feed need a Firebase token or a secret; Firestore rules guard user data; static files are cached for a year and do not run code; Cloudflare rules rate-limit `/api/*` and challenge page navigations. See [PROTECTION.md](PROTECTION.md). |
 
 ## Layered structure (FSD-like): `shared/` done, the rest is an idea

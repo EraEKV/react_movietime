@@ -129,6 +129,8 @@ React.**
     <Route element={<ProfileLayout />}>              (lazy; shared sub-navigation)
       profile, profile/settings  ProfilePage, SettingsPage
       friends                    FriendsPage
+    users                       UsersPage            (lazy, in ProfileLayout)
+    users/:uid                  UserPage             (lazy)
     friends/:uid                FriendPage           (lazy)
     friends/invite/:code        FriendInvitePage     (lazy)
   offline                       OfflinePage          (lazy)
@@ -199,6 +201,10 @@ navigating to a fresh copy starts with fresh state. `ShareDialog` only talks thr
   link visitor. When the friendship ends, `useStillReadable` closes the open page.
 - **Presence** is a heartbeat in Firestore (`PresenceBeat` in the layout), not Realtime Database:
   one small write every 2 minutes from people who have friends, and nothing else to set up.
+- **Users** (`/users`): people who chose to be shown, by name, 12 at a time (`useDirectory`), each
+  with their newest public lists. The search matches the beginning of the name, which is all
+  Firestore can do. `useKnownPeople` tells whether to offer Add, Cancel, Accept or the friend
+  page; `/users/:uid` of a friend redirects to `/friends/:uid`. Plans are not shown there.
 - **Push:** `/api/push-notify` with `kind: "friend"` reads the request or friendship back with the
   caller's own token and sends only if that document says it has just happened.
 
@@ -362,6 +368,8 @@ after (see "Hosting and the Worker" below). The sections above describe the desi
 | `/dashboard`                              | `DashboardPage`                  | public (local for guests) |
 | `/profile`, `/profile/settings`           | `ProfileLayout` → children       | signed in                 |
 | `/friends`                                | `FriendsPage` in `ProfileLayout` | signed in                 |
+| `/users`                                  | `UsersPage` in `ProfileLayout`   | signed in                 |
+| `/users/:uid`                             | `UserPage`                       | signed in                 |
 | `/friends/:uid`                           | `FriendPage`                     | signed in, friends        |
 | `/friends/invite/:code`                   | `FriendInvitePage`               | signed in                 |
 | `/offline`                                | `OfflinePage`                    | public                    |
@@ -598,7 +606,7 @@ with `index.html`, so deep links work on refresh. Only the paths in `run_worker_
 
 ### Tests
 
-Vitest + Testing Library in `jsdom` (`vitest.config.ts`, `src/test/setup.ts`): 620 tests in 94
+Vitest + Testing Library in `jsdom` (`vitest.config.ts`, `src/test/setup.ts`): 624 tests in 94
 files. Test files sit next to the code: planner schedule and preview edits, dashboard stats,
 catalog filters, validation, Redux slices, `useFetch` (race condition), `useDebouncedValue`,
 `Pagination`, `ProtectedRoute`, the signup form and the schedule step, plus the server side
