@@ -111,7 +111,9 @@ npm run emulators                       # Auth :9099, Firestore :8180, project d
 VITE_USE_EMULATORS=true npm run dev     # the dev app talks to the emulators, not to Firebase
 ```
 
-Online status needs the real Worker, which `vite` doesn't run. In two terminals:
+Online status and search by mood need the real Worker, which `vite` doesn't run. The language model
+always runs at Cloudflare, so sign in once with `npx wrangler login`; its free daily allowance is shared
+with production. In two terminals:
 
 ```bash
 npm run dev:live              # the Worker on :8787, with secrets from .env.local
