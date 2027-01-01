@@ -4,7 +4,9 @@ import type { KinopoiskSearch } from '../../hooks/useKinopoiskSearch'
 import { useLinkedTv } from '../../hooks/useLinkedTv'
 import { track } from '../../services/analytics'
 import { useTimedState } from '../../shared/hooks/useTimedState'
+import type { TvRequest } from '../../services/tvService'
 import Button from '../../shared/ui/Button/Button'
+import type { ButtonSize } from '../../shared/ui/Button/variants'
 import Toast from '../../shared/ui/Toast/Toast'
 import type { LibraryMedia } from '../../types/library'
 import { mediaKey } from '../../utils/media'
@@ -12,10 +14,20 @@ import { mediaKey } from '../../utils/media'
 interface WatchOnTvButtonProps {
   kp: KinopoiskSearch
   media: LibraryMedia
+  /** What was chosen on the page: the episode, the player and the voice-over. */
+  request?: Pick<TvRequest, 'episode' | 'player' | 'translation'>
+  size?: ButtonSize
+  disabled?: boolean
 }
 
 /** "Watch on TV": opens the title on the linked TV. Hidden until a TV is linked (Settings). */
-export default function WatchOnTvButton({ kp, media }: WatchOnTvButtonProps) {
+export default function WatchOnTvButton({
+  kp,
+  media,
+  request,
+  size,
+  disabled,
+}: WatchOnTvButtonProps) {
   const { t } = useTranslation('tv', { keyPrefix: 'button' })
   const { tv } = useLinkedTv()
   const [busy, setBusy] = useState(false)
@@ -37,6 +49,7 @@ export default function WatchOnTvButton({ kp, media }: WatchOnTvButtonProps) {
         mediaKey: key,
         title: media.title,
         kpId,
+        ...request,
       })
       showResult('sent')
       track('watch_on_tv', { content_id: key })
@@ -49,7 +62,13 @@ export default function WatchOnTvButton({ kp, media }: WatchOnTvButtonProps) {
 
   return (
     <>
-      <Button icon="tv" loading={busy} onClick={() => void send(tv.code)}>
+      <Button
+        icon="tv"
+        size={size}
+        loading={busy}
+        disabled={disabled}
+        onClick={() => void send(tv.code)}
+      >
         {t('label')}
       </Button>
       {result && <Toast icon={result === 'sent' ? 'check' : 'alert'}>{t(result)}</Toast>}

@@ -138,7 +138,7 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
             >
               {t('details.watchAction')}
             </Button>
-            <WatchOnTvButton kp={kp} media={movieMedia} />
+            <WatchOnTvButton kp={kp} media={movieMedia} disabled={kp.step === 'found'} />
             <PlanMovieButton media={movieMedia} />
             <LibraryButton media={movieMedia} />
             <AddToListButton media={libraryToListMedia(movieMedia)} />
