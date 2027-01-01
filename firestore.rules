@@ -29,6 +29,21 @@ service cloud.firestore {
         || (isPublic(doc) && isFriend(doc.ownerUid)) || isClose(doc.ownerUid);
     }
 
+    // directory/{uid} exists = the person chose to be shown on the Users page. Their public
+    // lists can then be found by everyone; not those with members, whose emails are in them.
+    function isListed(other) { return verified() && exists(/databases/$(database)/documents/directory/$(other)); }
+    function isOpenList(doc) {
+      return isPublic(doc) && doc.memberEmails == [] && isListed(doc.ownerUid);
+    }
+
+    // What others may see of a person, in people/ and directory/.
+    function validCard(d) {
+      return d.name is string && d.name.size() >= 1 && d.name.size() <= 40
+        && (d.photoURL == null || (d.photoURL is string && d.photoURL.size() <= 2000))
+        && (d.avatar == null || validAvatar(d.avatar))
+        && d.updatedAt == request.time;
+    }
+
     function onlyChanges(keys) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
     }
@@ -225,7 +240,10 @@ service cloud.firestore {
         && d.fromName is string && d.fromName.size() <= 80
         && d.createdAt == request.time
         && d.readAt == null
-        && ((d.event == 'request' && !('toUid' in d)
+        && ((d.event == 'request' && !('toEmail' in d)
+              && existsAfter(/databases/$(database)/documents/friendRequests/$(uid() + '_' + d.toUid))
+              && !exists(/databases/$(database)/documents/friendRequests/$(uid() + '_' + d.toUid)))
+            || (d.event == 'request' && !('toUid' in d)
               && existsAfter(/databases/$(database)/documents/friendRequests/$(uid() + '_' + d.toEmail))
               && !exists(/databases/$(database)/documents/friendRequests/$(uid() + '_' + d.toEmail)))
             || (d.event == 'accepted' && !('toEmail' in d)
@@ -327,15 +345,24 @@ service cloud.firestore {
     // calendar secret, so it stays private). Open to friends and to whoever they invited.
     match /people/{userId} {
       allow get: if signedIn() && (uid() == userId || isFriend(userId)
-        || (verified() && exists(/databases/$(database)/documents/friendRequests/$(userId + '_' + email()))));
+        || (verified() && (exists(/databases/$(database)/documents/friendRequests/$(userId + '_' + email()))
+          || exists(/databases/$(database)/documents/friendRequests/$(userId + '_' + uid())))));
       allow create, update: if signedIn() && uid() == userId
         && request.resource.data.keys().hasOnly(['name', 'photoURL', 'avatar', 'updatedAt'])
-        && request.resource.data.name is string
-        && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 40
-        && (request.resource.data.photoURL == null
-            || (request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 2000))
-        && (request.resource.data.avatar == null || validAvatar(request.resource.data.avatar))
-        && request.resource.data.updatedAt == request.time;
+        && validCard(request.resource.data);
+    }
+
+    // The Users page: only people who chose to be on it, a copy of their card. Deleting the
+    // document takes them off it, and their lists out of everyone's reach at once.
+    match /directory/{userId} {
+      allow get: if verified() || (signedIn() && uid() == userId);
+      allow list: if verified();
+      allow create, update: if verified() && uid() == userId
+        && request.resource.data.keys().hasOnly(['name', 'nameLower', 'photoURL', 'avatar', 'updatedAt'])
+        && request.resource.data.nameLower is string
+        && request.resource.data.nameLower.size() >= 1 && request.resource.data.nameLower.size() <= 80
+        && validCard(request.resource.data);
+      allow delete: if signedIn() && uid() == userId;
     }
 
     // "Online now": the app repeats seenAt while it is on screen. Only friends see it.
@@ -348,25 +375,37 @@ service cloud.firestore {
     }
 
     // A friend request to an email: <sender uid>_<email>, so there is one per pair. Like
-    // sharing, it never says whether the address has an account: it waits for its owner.
+    // sharing, it never says whether the address has an account: it waits for its owner. Or to a
+    // person on the Users page: <sender uid>_<their uid>, without anybody's email in it.
     match /friendRequests/{requestId} {
-      allow read: if signedIn() && (resource.data.fromUid == uid()
-        || (verified() && resource.data.toEmail == email()));
+      function isMine(d) {
+        return signedIn() && (d.fromUid == uid()
+          || (verified() && (d.toEmail == email() || d.toUid == uid())));
+      }
+      function toAnEmail(d) {
+        return d.keys().hasOnly(['fromUid', 'fromName', 'fromEmail', 'toEmail', 'createdAt'])
+          && d.fromEmail == email()
+          && d.toEmail is string && d.toEmail.size() <= 254
+          && d.toEmail == d.toEmail.lower()
+          && d.toEmail.matches('[^/ ]+@[^/ ]+')
+          && d.toEmail != email()
+          && requestId == uid() + '_' + d.toEmail;
+      }
+      function toAUser(d) {
+        return d.keys().hasOnly(['fromUid', 'fromName', 'toUid', 'toName', 'createdAt'])
+          && d.toName is string && d.toName.size() <= 80
+          && d.toUid != uid()
+          && requestId == uid() + '_' + d.toUid
+          && isListed(d.toUid) && !isFriend(d.toUid);
+      }
+      allow read: if isMine(resource.data);
       allow create: if verified()
-        && request.resource.data.keys().hasOnly(['fromUid', 'fromName', 'fromEmail', 'toEmail', 'createdAt'])
         && request.resource.data.fromUid == uid()
-        && request.resource.data.fromEmail == email()
         && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 80
-        && request.resource.data.toEmail is string
-        && request.resource.data.toEmail.size() <= 254
-        && request.resource.data.toEmail == request.resource.data.toEmail.lower()
-        && request.resource.data.toEmail.matches('[^/ ]+@[^/ ]+')
-        && request.resource.data.toEmail != email()
-        && requestId == uid() + '_' + request.resource.data.toEmail
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.createdAt == request.time
+        && (toAnEmail(request.resource.data) || toAUser(request.resource.data));
       // The sender takes it back; the recipient declines it, or accepts it (see friendships).
-      allow delete: if signedIn() && (resource.data.fromUid == uid()
-        || (verified() && resource.data.toEmail == email()));
+      allow delete: if isMine(resource.data);
     }
 
     // A person's invite link. Whoever has the code may open it and become a friend; it can't
@@ -386,11 +425,13 @@ service cloud.firestore {
         return request.resource.data.uids[0] == uid()
           ? request.resource.data.uids[1] : request.resource.data.uids[0];
       }
-      // The other person agreed beforehand: they sent a request to my email (used up by this
+      // The other person agreed beforehand: they sent me a request (used up by this
       // very batch, so it can't bring back a friendship they end later), or gave me their link.
       function invitedByRequest() {
-        return exists(/databases/$(database)/documents/friendRequests/$(other() + '_' + email()))
-          && !existsAfter(/databases/$(database)/documents/friendRequests/$(other() + '_' + email()));
+        return (exists(/databases/$(database)/documents/friendRequests/$(other() + '_' + email()))
+            || exists(/databases/$(database)/documents/friendRequests/$(other() + '_' + uid())))
+          && !existsAfter(/databases/$(database)/documents/friendRequests/$(other() + '_' + email()))
+          && !existsAfter(/databases/$(database)/documents/friendRequests/$(other() + '_' + uid()));
       }
       function invitedByLink() {
         return get(/databases/$(database)/documents/friendInvites/$(request.resource.data.code)).data.ownerUid == other();
@@ -421,9 +462,10 @@ service cloud.firestore {
     // ---------- lists ----------
     match /lists/{listId} {
       // get = open one document by id (a shared link works for anyone). list = queries:
-      // only for owners, members and friends, so nobody can enumerate every public list.
+      // only for owners, members and friends, and for lists of people on the Users page; so
+      // nobody can enumerate every public list.
       allow get: if canRead(resource.data);
-      allow list: if canList(resource.data);
+      allow list: if canList(resource.data) || isOpenList(resource.data);
       allow create: if isOwner(request.resource.data) && validList()
         && request.resource.data.itemCount == 0;
       allow update: if (isOwner(resource.data)
