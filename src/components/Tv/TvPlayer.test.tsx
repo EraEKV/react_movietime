@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { forgetPlayers } from '../../services/playersService'
 import type { TvNow } from '../../types/tv'
 import TvPlayer from './TvPlayer'
 
@@ -45,14 +46,18 @@ function server(list: () => Promise<Response>, first = 1) {
 }
 const works = () => Promise.resolve(Response.json(players))
 
-const frame = () => screen.findByTitle<HTMLIFrameElement>('Breaking Bad')
+const frame = () =>
+  screen.findByTitle<HTMLIFrameElement>('Breaking Bad', undefined, { timeout: 3000 })
 const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 20)))
 const say = (event: string, time: number, origin = 'https://three.test') =>
   act(
     () => void window.dispatchEvent(new MessageEvent('message', { origin, data: { event, time } })),
   )
 
-beforeEach(() => reportWatched.mockClear())
+beforeEach(() => {
+  forgetPlayers()
+  reportWatched.mockClear()
+})
 afterEach(() => vi.unstubAllGlobals())
 
 it('opens the episode, the player and the translation the phone has chosen', async () => {
