@@ -701,7 +701,7 @@ Sessions are queried inside one plan by `date` (single-field index, created auto
 | `movietime.kpIds.v1`       | `hooks/useKinopoiskSearch.ts`   | Kinopoisk ids seen on this device                                 |
 | `movietime.tv.v1`          | `storage/tvStorage.ts`          | On a TV: its code and whether it is linked                        |
 | `movietime.home.v1`        | `storage/homeShapeStorage.ts`   | Home's last layout: signed in or not, sizes and counts, no titles |
-| `movietime.watchlist.v1`   | (legacy, midterm)               | Migrated to the library once, then removed                        |
+| `movietime.watchlist.v1`   | (legacy)                        | Migrated to the library once, then removed                        |
 
 ### Sessions that overlap
 

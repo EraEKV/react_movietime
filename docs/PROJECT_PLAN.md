@@ -1,8 +1,7 @@
-# Movietime — End-Term Project Plan
+# Movietime — Project Plan
 
-This document describes the Movietime end-term project: the scope, the features, the order of
-work, how every grading requirement is covered, and notes for the defense (section 7). All
-planned phases are done and later work is merged: emails and web push, people and franchises,
+This document describes Movietime: the scope, the features, the order of work and what may come
+next (section 7). All planned phases are done and later work is merged: emails and web push, people and franchises,
 shared movie marathons, the calendar feed, avatars, new dashboard charts and the move to
 Cloudflare Workers with protection against bots (phases 17 to 27 in the roadmap).
 
@@ -32,7 +31,7 @@ What makes it different from a typical "movie catalog" project:
 
 ## 2. Entities
 
-| Entity        | Source                          | Role in the requirements                    |
+| Entity        | Source                          | Role                                        |
 | ------------- | ------------------------------- | ------------------------------------------- |
 | Title         | TMDB (movies + TV series)       | **Primary entity** (Items)                  |
 | Library entry | Firestore `users/{uid}/library` | Personalized data (status, score, progress) |
@@ -97,11 +96,11 @@ Full schemas: [DATA_MODEL.md](DATA_MODEL.md).
 
 ### 3.4 Library (personalized data)
 
-The evolved version of the midterm watchlist. One record per title with your **status**
+One record per title with your **status**
 (plan to watch / watching / completed / dropped), **score** (1–10), **notes** and **progress**
 (last watched season and episode).
 
-- **Guests** keep the library in `localStorage` (the midterm behaviour).
+- **Guests** keep the library in `localStorage`.
 - **Signed-in users** keep it in Firestore `users/{uid}/library`.
 - **On sign-in, the guest library is merged** into Firestore (titles that are already there
   are kept as they are), then local storage is cleared.
@@ -247,7 +246,7 @@ user's real library and plans:
 - `/profile/settings`: edit display name, theme, language, send verification email again,
   sign out. Notification switches from the design stay out: there is no push.
 
-| Profile requirement                   | How                                                                                                |
+| Profile part                          | How                                                                                                |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | Profile / Favorites / Purchases page  | `/profile`: account info, library / lists / plans counters (links), recent activity                |
 | ≥ 1 page only for authenticated users | `/profile/*` (also Lists, Planner) behind `ProtectedRoute`; guests go to `/login`                  |
@@ -311,34 +310,34 @@ Vitest + React Testing Library + jsdom, `npm test`:
 
 ## 4. Pages and routes
 
-| Route                   | Page               | Access    | Lazy | Requirement                 |
-| ----------------------- | ------------------ | --------- | ---- | --------------------------- |
-| `/`                     | `HomePage`         | public    |      | Home                        |
-| `/about`                | `AboutPage`        | public    | ✓    | About                       |
-| `/login`                | `LoginPage`        | guest     |      | Login                       |
-| `/signup`               | `SignupPage`       | guest     |      | Signup                      |
-| `/movies`, `/series`    | `CatalogPage`      | public    | ✓    | Items List                  |
-| `/movies/:id`           | `MoviePage`        | public    | ✓    | Item Details                |
-| `/series/:id`           | `SeriesPage`       | public    | ✓    | Item Details                |
-| `/library`              | `LibraryPage`      | public    | ✓    | Favorites (guest + user)    |
-| `/library/:key/edit`    | `LibraryEditPage`  | public    | ✓    |                             |
-| `/lists`                | `ListsPage`        | protected | ✓    | Secondary Entity Management |
-| `/lists/new`            | `ListFormPage`     | protected |      |                             |
-| `/lists/:listId`        | `ListPage`         | role/link |      | dynamic route               |
-| `/lists/:listId/edit`   | `ListFormPage`     | owner     |      |                             |
-| `/planner`              | `PlannerPage`      | protected | ✓    | Business feature            |
-| `/planner/new`          | `PlanCreatePage`   | protected |      |                             |
-| `/planner/:planId`      | `PlanPage`         | role/link |      | dynamic route               |
-| `/dashboard`            | `DashboardPage`    | public    | ✓    | Dashboard                   |
-| `/profile`              | `ProfilePage`      | protected | ✓    | Profile                     |
-| `/profile/settings`     | `SettingsPage`     | protected | ✓    | nested route                |
-| `/friends`              | `FriendsPage`      | protected | ✓    |                             |
-| `/users`                | `UsersPage`        | protected | ✓    |                             |
-| `/users/:uid`           | `UserPage`         | protected | ✓    | dynamic route               |
-| `/friends/:uid`         | `FriendPage`       | protected | ✓    | dynamic route               |
-| `/friends/invite/:code` | `FriendInvitePage` | protected | ✓    | dynamic route               |
-| `/offline`              | `OfflinePage`      | public    | ✓    | PWA                         |
-| `*`                     | `NotFoundPage`     | public    |      | 404                         |
+| Route                   | Page               | Access    | Lazy |
+| ----------------------- | ------------------ | --------- | ---- |
+| `/`                     | `HomePage`         | public    |      |
+| `/about`                | `AboutPage`        | public    | ✓    |
+| `/login`                | `LoginPage`        | guest     |      |
+| `/signup`               | `SignupPage`       | guest     |      |
+| `/movies`, `/series`    | `CatalogPage`      | public    | ✓    |
+| `/movies/:id`           | `MoviePage`        | public    | ✓    |
+| `/series/:id`           | `SeriesPage`       | public    | ✓    |
+| `/library`              | `LibraryPage`      | public    | ✓    |
+| `/library/:key/edit`    | `LibraryEditPage`  | public    | ✓    |
+| `/lists`                | `ListsPage`        | protected | ✓    |
+| `/lists/new`            | `ListFormPage`     | protected |      |
+| `/lists/:listId`        | `ListPage`         | role/link |      |
+| `/lists/:listId/edit`   | `ListFormPage`     | owner     |      |
+| `/planner`              | `PlannerPage`      | protected | ✓    |
+| `/planner/new`          | `PlanCreatePage`   | protected |      |
+| `/planner/:planId`      | `PlanPage`         | role/link |      |
+| `/dashboard`            | `DashboardPage`    | public    | ✓    |
+| `/profile`              | `ProfilePage`      | protected | ✓    |
+| `/profile/settings`     | `SettingsPage`     | protected | ✓    |
+| `/friends`              | `FriendsPage`      | protected | ✓    |
+| `/users`                | `UsersPage`        | protected | ✓    |
+| `/users/:uid`           | `UserPage`         | protected | ✓    |
+| `/friends/:uid`         | `FriendPage`       | protected | ✓    |
+| `/friends/invite/:code` | `FriendInvitePage` | protected | ✓    |
+| `/offline`              | `OfflinePage`      | public    | ✓    |
+| `*`                     | `NotFoundPage`     | public    |      |
 
 "role/link" pages are public routes: the page decides between owner, editor, viewer, and
 "no access" from the document and the rules' answer.
@@ -366,7 +365,7 @@ Small fixes between phases go straight to `main`.
 | 12  | `feat/pwa` ✅                                                             | Manifest, service worker, caching, offline page, status indicator, update prompt                                                                                      |
 | 13  | `feat/notifications` ✅                                                   | In-app notifications (bell, realtime), invite link (copy, Web Share, mailto), rules and index; web push stays out (see 3.10)                                          |
 | 14  | `test/unit-and-component` ✅                                              | Vitest + Testing Library: logic, slices, hooks, components (see 3.12)                                                                                                 |
-| 15  | `docs/final` ✅                                                           | Final README, screenshots, docs sync, defense notes                                                                                                                   |
+| 15  | `docs/final` ✅                                                           | Final README, screenshots, docs sync                                                                                                                                  |
 | 16  | `feat/player` ✅                                                          | "Where to watch" from TMDB `/watch/providers` with the JustWatch credit; no streaming of our own (see 7.4)                                                            |
 | 17  | `feat/web-push`, `feat/resend-emails` ✅                                  | Web Push on share and role change, invite / role / welcome emails through Resend, `FIREBASE_SERVICE_ACCOUNT` for the server                                           |
 | 18  | `feat/people`, `feat/collections` ✅                                      | Person and franchise pages, TMDB aggregate credits, a marathon from a collection                                                                                      |
@@ -380,138 +379,9 @@ Small fixes between phases go straight to `main`.
 | 26  | `fix/google-auth-domain`, `fix/fewer-chunks` ✅                           | Google sign-in on our own domain, 230 → 66 build files, immutable static caching                                                                                      |
 | 27  | `fix/design-audit-2` ✅                                                   | 44px touch targets, 4/8 spacing, weekday presets, finish line, catch-up banner, self-hosted fonts, compact phone header                                               |
 
-## 6. Requirements checklist
+## 6. How it works, in short
 
-### Deployment & routing (0.5)
-
-| Requirement                              | How                                                                                                  |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Public HTTPS deployment                  | Cloudflare Workers: https://react-movietime.kokenaoerasyl.workers.dev                                |
-| Everything works on the deployed version | Firebase is a hosted backend; our domain in Auth authorized domains, `/__/*` proxied                 |
-| Nested routes, shared layout             | `Layout` → `Outlet`; `/lists/*`, `/planner/*`, `/profile/*`, `/library/*`                            |
-| Dynamic routes                           | `/movies/:id`, `/series/:id`, `/person/:id`, `/collection/:id`, `/lists/:listId`, `/planner/:planId` |
-| Lazy loading ≥ 3 pages                   | Every page except Home, auth and 404 (`React.lazy` in `App.tsx`)                                     |
-| Custom 404                               | `NotFoundPage` (exists)                                                                              |
-| ≥ 1 authenticated-only page              | Profile, Lists, Planner                                                                              |
-
-### Architecture (0.5)
-
-| Requirement                                    | How                                                                                 |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------- |
-| pages / components / hooks / services / styles | `src/pages`, `src/components`, `src/hooks`, `src/services`, `src/shared/styles`     |
-| Logic outside components                       | Firestore and TMDB calls in `src/services` and `src/api`; pure logic in `src/utils` |
-| No `localStorage` in UI components             | Only in `src/storage/*` modules                                                     |
-| One page per file                              | `src/pages/*Page.tsx`                                                               |
-
-### API & data (0.5)
-
-| Requirement                                                | How                                                               |
-| ---------------------------------------------------------- | ----------------------------------------------------------------- |
-| ≥ 3 related resources                                      | Titles (TMDB) → Library/Lists (Firestore) → Plans/Sessions        |
-| ≥ 100 items                                                | TMDB: hundreds of thousands of movies and series                  |
-| List with search, 5 filters, sort, paging via query params | `/discover/*`, `/search/*`                                        |
-| Separate details endpoint, ≥ 7 fields                      | `/movie/:id`, `/tv/:id` (12+ fields)                              |
-| Documented data models                                     | [DATA_MODEL.md](DATA_MODEL.md), TS types in `src/types`           |
-| Loading / error / empty / invalid id                       | Skeletons, `ErrorState` with retry, empty states, not-found state |
-| Stale responses                                            | `AbortController` + ignore flag in `useFetch`                     |
-
-### Search & filtering (0.5)
-
-Debounced search, 5 filters, 5 sorts, page + page size, everything in `useSearchParams`,
-survives refresh and back/forward, request key is a stable string so unchanged values don't
-refetch, out-of-order responses are ignored.
-
-### CRUD & business logic (0.5)
-
-Lists: full CRUD with validation and feedback, persisted in Firestore. Library: add / edit /
-remove. Planner: schedule generation, complete / reschedule / skip sessions, updates library
-progress and status.
-
-### Authentication (1)
-
-Email/Password + Google, signup validation, login/logout, persistent session, `auth` slice in
-the Redux store, protected routes with redirect back, loading and error states, user in header,
-profile page, per-user Firestore data protected by rules, guest data merged on sign-in.
-
-### State management (1)
-
-Global state uses **Redux Toolkit** (an approved library in the requirements).
-
-| Global (Redux store)            | Local (`useState`)                        | URL                   |
-| ------------------------------- | ----------------------------------------- | --------------------- |
-| `auth`: user, status, error     | form values, open menus, selected episode | catalog filters, page |
-| `library`: entries, sync status | calendar month, dialog state              | library filters       |
-| `preferences`: theme, language  |                                           |                       |
-
-Lists and plans are not in the store: only the page that shows them needs them, so they stay
-in page-level hooks with Firestore subscriptions.
-
-Custom hooks (≥ 3 required):
-
-| Hook                                                                   | Kind                                            |
-| ---------------------------------------------------------------------- | ----------------------------------------------- |
-| `useDebouncedValue`                                                    | debounce                                        |
-| `useFetch`                                                             | data fetching (TMDB)                            |
-| `useSubscription`                                                      | data fetching (realtime Firestore subscription) |
-| `useLibrary` (dispatches library thunks, reads memoized selectors)     | business logic                                  |
-| `useMyLists`, `useSharedLists`, `useList`                              | business logic                                  |
-| `usePlanner`, `usePlan`                                                | business logic                                  |
-| `useDashboardStats`                                                    | derived data (`useMemo`)                        |
-| `useAuth`, `useOnlineStatus`, `useCatalogFilters`, `useEpisodeRatings` | misc                                            |
-
-### PWA (0.5)
-
-See 3.11.
-
-### UI/UX & dashboard (1)
-
-Responsive layout (exists), shared components (Button, cards, forms, skeletons, EmptyState/ErrorState,
-Toast), accessible forms (labels, `aria-invalid`, error text linked with `aria-describedby`),
-dashboard from 3.8.
-
-| Dashboard requirement                    | How                                                                                            |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| ≥ 4 calculated statistics from real data | 6 tiles: titles, completed (%), average score, hours watched, sessions this week, active plans |
-| ≥ 2 data breakdowns                      | 4: titles by status, top genres, movies vs series, sessions by weekday                         |
-| Interactive filtering                    | Period All time / 30 days / This year in `?period=`, re-derived without refetching             |
-| Navigation to records                    | Tiles and bars → `/library?status=` / `?genre=` / `?type=`; upcoming sessions → `/planner/:id` |
-| States                                   | Skeleton tiles, empty state for new users, error + retry per card, guest banner                |
-| Memoization                              | `createSelector` (library half) + `useMemo` (genres, plan figures) in `useDashboardStats`      |
-
-## 7. Defense preparation
-
-Production: https://react-movietime.kokenaoerasyl.workers.dev. Two accounts help: A (owner) and B (friend), both
-with verified emails, in two browser profiles or one normal and one private window.
-
-### 7.1 Demo script (about 7 minutes)
-
-1. **Catalog.** `/series`: type in the search box and show that the URL changes (`?q=`), set a
-   genre and a rating, change the page size to 40, reload and go back: nothing is lost. DevTools →
-   Network: a fast-typed query sends one request, older ones show as cancelled.
-2. **Details.** Open a series: seasons, trailer, cast and the **episode ratings heatmap** (click
-   an episode for its panel). Open a movie for the other details layout.
-3. **Auth.** Sign up as A (validation messages), verify the email, sign in. Show the persistent
-   session (reload) and that `/profile` redirects guests to `/login` and back after signing in.
-4. **Library.** Add titles from the catalog and a title page, set a status and a score, undo a
-   removal. Open the library in a private window as a guest: it is local; sign in and the
-   guest titles merge into the account.
-5. **Lists + sharing.** Create a list, add titles through the search picker, add B by email as
-   **editor**. As B, "Shared with me" shows it; B adds a title. Change B to **viewer**: B can't
-   edit any more. Open the list URL from an account that isn't a member: `permission-denied`
-   from Firestore, shown as a "no access" screen. Show `firestore.rules`.
-6. **Planner.** Create a plan from a series (weekdays, time, pace) and look at the preview, then
-   confirm. Calendar, "Today", **mark a session as watched**, reschedule one with "shift later
-   sessions", export `.ics`. Try the weekday presets and the finish line on the schedule step,
-   and drag a session to another day in the preview. Move a plan's sessions into the past to see
-   the "continue from today" banner.
-7. **Everything connected.** After marking the session: library progress moved, the activity feed
-   on `/profile` has a new record, `/dashboard` numbers changed (hours, sessions this week); click a
-   bar and the library opens with that filter.
-8. **Language and theme.** Switch EN → RU → KZ in the header: no reload, TMDB texts change.
-   Toggle the theme.
-9. **PWA.** See 7.3.
-
-### 7.2 Architecture in two minutes
+### 6.1 Architecture
 
 - `src/shared` holds everything without business meaning (UI kit, generic hooks, helpers, the
   TMDB client, i18n, styles) and may not import from the rest of `src` (ESLint rule). The rest
@@ -531,7 +401,7 @@ with verified emails, in two browser profiles or one normal and one private wind
 - **Bundle:** pages are lazy; Firebase Auth is in the main chunk, the Firestore SDK is loaded on
   demand; dictionaries load per feature. First-load JS is about 440 kB.
 
-### 7.3 Caching, invalidation, PWA and offline
+### 6.2 Caching, invalidation, PWA and offline
 
 - **Layers:** Workbox precache for the app shell, JS, CSS, icons and dictionaries; TMDB API
   network-first (5 s timeout, 1 day); TMDB images cache-first (300 entries, 30 days); fonts
@@ -542,34 +412,24 @@ with verified emails, in two browser profiles or one normal and one private wind
   activate. A new service worker takes over by itself, but an open page is reloaded only when the
   user presses "Reload" in the update toast, so a page is never swapped under the user. TMDB responses expire after a day.
   Firestore listeners keep the cache current by themselves.
-- **Demo:** DevTools → Application: manifest and "installable", service worker status, the cache
-  list. Install the app (address bar icon). Network → Offline, then reload: the app opens, visited
-  pages work, an offline pill appears in the header, library and lists come from the Firestore cache.
-  Make a change offline, go back online: it syncs. Open a route that has nothing cached: `/offline`.
 - **Not verified in a browser:** the update prompt itself (it needs two consecutive builds).
 
-### 7.4 Likely questions
+## 7. What may come next
 
-| Question                                               | Short answer                                                                                                                                                                                                                                                                                                                                              |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Why Redux Toolkit and not only Context?                | Auth, library and preferences are read on many routes and change from listeners (Firestore snapshots, other tabs). Slices, selectors and listener middleware give one place for that logic and easy tests. Context would re-render consumers and mix data with side effects.                                                                              |
-| Why are lists and plans not in the store?              | Only the page that shows them needs them, and `onSnapshot` already keeps them live. A copy in Redux would be a second source of truth.                                                                                                                                                                                                                    |
-| How do you avoid race conditions?                      | Each request effect aborts the previous request in its cleanup (`AbortController`) and ignores late results with a flag; search is also debounced (400 ms). `useFetch` has a test for exactly this.                                                                                                                                                       |
-| Why a custom `useFetch` and not React Query?           | The requirements ask for custom data-fetching hooks. The cost is no shared cache between components, which the service worker (network-first) and the small number of requests make acceptable.                                                                                                                                                           |
-| Where is the access control?                           | In `firestore.rules`: `canRead`, `isOwner`, `isEditor`, `isMember` helpers per document, plus field validators. The UI only hides buttons; calling the API directly still gets `permission-denied`.                                                                                                                                                       |
-| Can anyone list public lists?                          | No. A link visitor can read one document by id; `list` queries need ownership or membership.                                                                                                                                                                                                                                                              |
-| What happens to a guest's data on sign-in?             | The local library is merged into the account in one batch (account entries win), then local storage is cleared.                                                                                                                                                                                                                                           |
-| How does the planner build a schedule?                 | `buildSchedule(episodes, options)` is a pure function: it drops specials and unaired episodes, groups episodes into sessions by pace and puts each on the next chosen weekday. It has unit tests under two time zones.                                                                                                                                    |
-| Why `injectManifest` and not `generateSW`?             | Every caching rule is visible in our own `src/sw.ts`; the plugin only injects the precache list and the manifest.                                                                                                                                                                                                                                         |
-| What works offline?                                    | The shell, visited and lazy pages, cached TMDB responses and posters, the library and lists from the Firestore cache. New TMDB searches don't work offline and show an error with a retry button.                                                                                                                                                         |
-| Why TypeScript 6 and not 7?                            | `typescript-eslint` 8 doesn't support TS 7 yet.                                                                                                                                                                                                                                                                                                           |
-| What is not done?                                      | Scheduled reminders (Web Push is sent only on a share or a role change), UI check of the update prompt. Stored data keeps the language it was created in; Kazakh TMDB overviews often fall back to English.                                                                                                                                               |
-| Why not send the invitation by email?                  | It does, through Resend from a Worker endpoint that checks the caller's token and sends only to members of a list or plan the caller owns. The owner can also copy the link, use the phone's share sheet or a prefilled mail, and people who already use the app get a bell notification and a push.                                                      |
-| Why doesn't the app check if the email has an account? | Answering "this email is registered" is an email-enumeration leak, and profiles are private. The notification is keyed by email and waits; the rules show it only to the verified owner of that email.                                                                                                                                                    |
-| How can an owner not spam strangers?                   | The rules accept a notification only in the same batch that adds that email as a member of the owner's own list or plan, at most 20 members, and never twice for the same member.                                                                                                                                                                         |
-| Why doesn't the app play movies?                       | Streams need licences. "Where to watch" shows where a title is officially offered in the viewer's country (TMDB `/watch/providers`, data by JustWatch, credited next to it) and plays nothing itself, so the project has no copyright exposure.                                                                                                           |
-| How do you test?                                       | `npm test`: 624 unit and component tests in 94 files (logic, slices, hooks, server handlers, components). Rules and UI flows were verified against the emulator and a mocked TMDB with scripts that aren't part of the repo.                                                                                                                              |
-| How is the site protected from bots and scrapers?      | The TMDB proxy answers only the requests the app makes and caches them at the edge; mail, push and the calendar feed need a Firebase token or a secret; Firestore rules guard user data; static files are cached for a year and do not run code; Cloudflare rules rate-limit `/api/*` and challenge page navigations. See [PROTECTION.md](PROTECTION.md). |
+Ideas in the order they make sense; nothing here is built yet.
+
+1. **Episode picker** before the player starts (end of section 3.6.1), for the TV first.
+2. **A WebSocket connection** through a Cloudflare Durable Object. First use: online status. The
+   server sees a closed connection by itself, so the repeated "I'm here" writes to Firestore go
+   away. Later uses: text chat, reactions and the signals that set up a voice call.
+3. **A room for watching together**: text and voice chat and a shared countdown work with any
+   player. Shared play, pause and seek need control of the player, which embedded ones don't give
+   (Player 8 only takes a pause).
+4. **Search by mood in free words**: a language model turns the words into TMDB filters and titles,
+   and the results are our own cards.
+5. **Another database**: Neon (Postgres) with Prisma behind our own server code, instead of
+   Firestore. About 4000 lines of services, the rules and the data would have to move, so it waits
+   until there is a real need. A cache such as Redis would be a separate service.
 
 ## Layered structure (FSD-like): `shared/` done, the rest is an idea
 

@@ -2,13 +2,12 @@
 
 This document has two parts:
 
-1. **[Target architecture](#target-architecture-end-term)**: how the app is organized once
-   the end-term features from [PROJECT_PLAN.md](PROJECT_PLAN.md) are in.
-2. **[Current implementation](#current-implementation-midterm)**: how the existing code
-   works (catalog, title pages, heatmap, library) and which React patterns it uses. It
-   stays valid as the base the end-term builds on.
+1. **[Overview](#overview)**: how the app is organized (the features are in
+   [PROJECT_PLAN.md](PROJECT_PLAN.md)).
+2. **[Implementation details](#implementation-details)**: how the existing code
+   works (catalog, title pages, heatmap, library) and which React patterns it uses.
 
-## Target architecture (end-term)
+## Overview
 
 ### Folder structure
 
@@ -117,7 +116,7 @@ React.**
   series/:id                    SeriesPage           (lazy)
   library                       LibraryPage          (lazy)
   library/:mediaKey/edit        LibraryEditPage      (lazy)
-  watchlist/*                   → redirect to /library (midterm links)
+  watchlist/*                   → redirect to /library (old links)
   lists/:id                     ListPage             (lazy; public: owner / editor / viewer / link visitor)
   planner/:id                   PlanPage             (lazy; public: owner / editor / viewer / link visitor)
   dashboard                     DashboardPage        (lazy; public: guests see their local library)
@@ -343,7 +342,7 @@ confirms later. A failed write (for example `permission-denied`) is shown as an 
 | Firestore persistent cache | User data                       | Kept in sync by snapshots; offline writes queued                |
 | `localStorage`             | Guest library, preferences      | Written on change                                               |
 
-## Current implementation
+## Implementation details
 
 All planned phases are in place: TypeScript, UI foundation, auth, routing, movies, library,
 lists, sharing, planner, dashboard, profile, i18n, PWA and tests. Web push, email through Resend,

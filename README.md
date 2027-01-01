@@ -13,7 +13,6 @@ role, and a shared movie marathon lets friends like and suggest films.
 
 **Live demo:** https://react-movietime.kokenaoerasyl.workers.dev
 
-> React end-term project (KBTU), built on top of the midterm version.
 > **Status:** all planned features are implemented, deployed and covered by tests; see the
 > [roadmap](docs/PROJECT_PLAN.md#5-roadmap). The site runs on Cloudflare Workers; how it is
 > protected from bots and scrapers is in [docs/PROTECTION.md](docs/PROTECTION.md).
@@ -46,11 +45,11 @@ role, and a shared movie marathon lets friends like and suggest films.
 
 - ✅ **Authentication**: email/password with validation and email verification, Google
   sign-in, persistent session, protected routes.
-- ✅ **Library** (the midterm watchlist, now for movies and series): status, score 1–10 in halves, notes
+- ✅ **Library** (movies and series): status, score 1–10 in halves, notes
   and episode progress for each title; status tabs with counts, search, type, genre and sort in
   the URL, rows or poster grid, undo for changes and removals. Guests keep it in `localStorage`
   (synced across tabs), signed-in users in Firestore in real time. On sign-in the guest library
-  is merged into the account, and the midterm watchlist is moved into it once.
+  is merged into the account, and the old watchlist is moved into it once.
 - ✅ **Lists**: named collections of movies and series with an emoji cover and a poster
   collage; create, rename, delete with confirm; add titles from a search picker, from a title
   page or a catalog card; per-title notes; remove with undo. Stored in Firestore, live.
@@ -374,7 +373,7 @@ How it fits together, where each piece of state lives and why, and the React pat
 
 | Document                                    | Content                                                   |
 | ------------------------------------------- | --------------------------------------------------------- |
-| [PROJECT_PLAN.md](docs/PROJECT_PLAN.md)     | Features, roadmap, requirements checklist                 |
+| [PROJECT_PLAN.md](docs/PROJECT_PLAN.md)     | Features, roadmap, what may come next                     |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md)     | Folder structure, routing, state, caching, React patterns |
 | [API.md](docs/API.md)                       | Service modules, hooks                                    |
 | [DATA_MODEL.md](docs/DATA_MODEL.md)         | TMDB resources, Firestore schema, security rules          |
