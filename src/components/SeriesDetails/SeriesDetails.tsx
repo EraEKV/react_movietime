@@ -13,6 +13,7 @@ import { seriesToLibraryMedia } from '../../utils/library'
 import { libraryToListMedia } from '../../utils/lists'
 import { sortSeasons } from '../../utils/series'
 import { useKinopoiskSearch } from '../../hooks/useKinopoiskSearch'
+import { useWatchOnArrival } from '../../hooks/useWatchOnArrival'
 import AddToListButton from '../AddToList/AddToListButton'
 import BackButton from '../../shared/ui/BackButton/BackButton'
 import Button from '../../shared/ui/Button/Button'
@@ -50,6 +51,7 @@ export default function SeriesDetails({ seriesId }: { seriesId: string }) {
   } = useFetch<SeriesDetailsData>(endpoints.seriesDetails(seriesId, useTmdbLanguage()))
   const { genresById } = useGenres('tv')
   const kp = useKinopoiskSearch('tv', Number(seriesId), series?.external_ids?.imdb_id)
+  useWatchOnArrival(series !== null, kp.watch)
 
   if (status === 'idle' || status === 'loading') {
     return <DetailsSkeleton label={t('details.loadingSeries')} />

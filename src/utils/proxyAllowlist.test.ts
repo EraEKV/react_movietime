@@ -44,6 +44,8 @@ describe('the TMDB proxy allow-list', () => {
       ),
       endpoints.discoverSeries({}),
       endpoints.discoverMovies({}),
+      endpoints.discoverMovies({ minRuntime: '90', maxRuntime: '150' }),
+      endpoints.discoverSeries({ minRuntime: '150' }),
     ]
     for (const path of paths) expect(parse(path, language), path).not.toBeNull()
   })

@@ -10,11 +10,13 @@ export interface HomeShape {
   upNext: { cards: number; height: number; width: number } | null
   /** Titles in "Continue watching"; null when unknown. */
   watching: number | null
+  /** Tickets on the new Home; null when unknown. */
+  tickets: number | null
 }
 
 export const HOME_SHAPE_KEY = 'movietime.home.v1'
 
-const UNKNOWN: HomeShape = { signedIn: null, upNext: null, watching: null }
+const UNKNOWN: HomeShape = { signedIn: null, upNext: null, watching: null, tickets: null }
 
 const isCount = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0
@@ -29,11 +31,12 @@ export function loadHomeShape(): HomeShape {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(HOME_SHAPE_KEY) ?? 'null')
     if (typeof parsed !== 'object' || parsed === null) return UNKNOWN
-    const { signedIn, upNext, watching } = parsed as Record<string, unknown>
+    const { signedIn, upNext, watching, tickets } = parsed as Record<string, unknown>
     return {
       signedIn: typeof signedIn === 'boolean' ? signedIn : null,
       upNext: toUpNext(upNext),
       watching: isCount(watching) ? watching : null,
+      tickets: isCount(tickets) ? tickets : null,
     }
   } catch {
     return UNKNOWN

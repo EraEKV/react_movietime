@@ -10,6 +10,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useExperiment } from '../hooks/useExperiment'
 import { loadHomeShape } from '../storage/homeShapeStorage'
 import { useFetch } from '../shared/hooks/useFetch'
+import { useNewDesign } from '../shared/hooks/useNewDesign'
 import type { Paginated, SeriesListItem } from '../types/tmdb'
 import styles from '../components/Home/Home.module.css'
 
@@ -18,13 +19,15 @@ import styles from '../components/Home/Home.module.css'
 const SharedWithYou = lazy(() => import('../components/Home/SharedWithYou'))
 // Only for those who turned the experiment on.
 const MoodBlock = lazy(() => import('../components/Home/MoodBlock'))
+// The new design's Home is another page; its code is loaded only with the new design.
+const TonightPage = lazy(() => import('./TonightPage'))
 
 /**
  * Landing page. Guests get the pitch; signed-in users get their evening first.
  * Each section handles its own loading and error state, so one failed request
  * never blanks the whole page.
  */
-export default function HomePage() {
+function ClassicHome() {
   const { t } = useTranslation('home')
   const { user, status } = useAuth()
   // Fetched here, not in TrendingSection: the guest hero needs the same posters,
@@ -64,5 +67,14 @@ export default function HomePage() {
         </Suspense>
       )}
     </div>
+  )
+}
+
+export default function HomePage() {
+  if (!useNewDesign()) return <ClassicHome />
+  return (
+    <Suspense fallback={<div className={styles.tonightRoom} />}>
+      <TonightPage />
+    </Suspense>
   )
 }

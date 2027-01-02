@@ -13,6 +13,7 @@ import { registerTvListeners } from './store/tvListeners'
 import { isExperimentOn } from './storage/experimentsStorage'
 import { watchImageLoading } from './shared/lib/imageLoading'
 import { isCountryClosed } from './shared/lib/country'
+import { isNewDesign } from './shared/lib/design'
 import { recoverOnce } from './shared/lib/staleApp'
 import '@fontsource-variable/onest'
 import '@fontsource-variable/unbounded'
@@ -41,7 +42,9 @@ const countryClosed = isCountryClosed()
 // The first render waits for the `common` dictionary (a few kB) so no raw keys flash.
 await initI18n(
   store.getState().preferences.language,
-  window.location.pathname === '/' ? ['home', ...(isExperimentOn('mood') ? ['mood'] : [])] : [],
+  window.location.pathname === '/'
+    ? ['home', ...(isExperimentOn('mood') || isNewDesign() ? ['mood'] : [])]
+    : [],
 )
 
 const app = createRoot(root)

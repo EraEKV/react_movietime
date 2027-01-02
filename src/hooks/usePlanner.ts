@@ -127,11 +127,11 @@ export function useBookedSessions(plans: Plan[] | null, enabled = true) {
   )
 }
 
-/** Today's and tomorrow's sessions of all my plans: Home "Up next" and the header chip. */
-export function useUpcoming() {
+/** Sessions of all my plans from today on: Home and the header chip look one day ahead. */
+export function useUpcoming(days = 1) {
   const plans = usePlans()
   const today = localToday()
-  const sessions = useSessionsOf(plans.plans, { from: today, to: addDays(today, 1) })
+  const sessions = useSessionsOf(plans.plans, { from: today, to: addDays(today, days) })
   // The cached plans come first, then the server's: another set of plans opens new listeners.
   // Until those answer, the sessions already on screen stay instead of a placeholder.
   const uid = useAuth().user?.uid

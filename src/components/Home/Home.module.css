@@ -274,3 +274,8 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* The new design: room for the page while its code is on the way, so the footer stays below. */
+.tonightRoom {
+  min-height: 100dvh;
+}

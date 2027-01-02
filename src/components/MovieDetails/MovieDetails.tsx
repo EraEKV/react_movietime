@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useKinopoiskSearch } from '../../hooks/useKinopoiskSearch'
+import { useWatchOnArrival } from '../../hooks/useWatchOnArrival'
 import { ApiError, endpoints } from '../../shared/api/tmdb'
 import { useFetch } from '../../shared/hooks/useFetch'
 import { keyCrew } from '../../utils/person'
@@ -54,6 +55,7 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
   } = useFetch<MovieDetailsData>(endpoints.movieDetails(movieId, useTmdbLanguage()))
   const { genresById } = useGenres('movie')
   const kp = useKinopoiskSearch('movie', Number(movieId), movie?.imdb_id)
+  useWatchOnArrival(movie !== null, kp.watch)
 
   if (status === 'idle' || status === 'loading') {
     return <DetailsSkeleton label={t('details.loadingMovie')} />
