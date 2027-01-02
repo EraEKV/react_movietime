@@ -1,4 +1,4 @@
-import i18n from '../shared/i18n'
+import i18n, { currentLocale } from '../shared/i18n'
 import { relativeTime } from '../shared/lib/relativeTime'
 import { validateEmail } from '../shared/lib/validation'
 import type { Closeness, Friend, FriendRequest, Friendship, Relation } from '../types/friends'
@@ -71,3 +71,14 @@ export const isInviteCode = (value: string | undefined): value is string =>
   value !== undefined && INVITE_CODE.test(value)
 
 export const friendInviteUrl = (origin: string, code: string) => `${origin}/friends/invite/${code}`
+
+/** "Dana and Aidar", "Dana, Aidar, +2 more": the first `max` names and how many are left. */
+export function listNames(names: string[], max: number, locale = currentLocale()): string {
+  const rest = names.length - max
+  const shown = names.slice(0, max)
+  if (rest > 0) return [...shown, i18n.t('actions.more', { count: rest })].join(', ')
+  // Some browsers have no Kazakh data and would say "and" in another language.
+  return Intl.ListFormat.supportedLocalesOf(locale).length > 0
+    ? new Intl.ListFormat(locale).format(shown)
+    : shown.join(', ')
+}

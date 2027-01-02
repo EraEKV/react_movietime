@@ -64,5 +64,78 @@
     "credit": "Movie and series data and images are provided by <tmdb>TMDB</tmdb>. Movietime uses the TMDB API but is not endorsed or certified by TMDB.",
     "creditRatings": "IMDb, Rotten Tomatoes and Metacritic ratings come from <omdb>OMDb</omdb> (CC BY-NC 4.0).",
     "analytics": "Visits are counted with Google Analytics: which pages are opened, which movies and series are played, and which features are used, without your name, email or the contents of your library and lists."
+  },
+  "tonight": {
+    "deck": "Tonight's picks",
+    "search": "What do you feel like watching?",
+    "placeholder": "Beautiful, every shot like a painting",
+    "find": "Find",
+    "filters": "Filters",
+    "kind": {
+      "label": "What to look for",
+      "all": "All",
+      "movie": "Movie",
+      "tv": "Series"
+    },
+    "time": {
+      "label": "How much time",
+      "any": "Any length",
+      "short": "Up to 1.5 h",
+      "mid": "1.5–2.5 h",
+      "long": "Longer"
+    },
+    "who": {
+      "label": "Who is watching",
+      "one": "Alone",
+      "two": "Together"
+    },
+    "previous": "Previous card",
+    "next": "Next card",
+    "hint": "Browse with the ← → keys or by clicking the next card",
+    "until": "until {{time}}",
+    "episode": "episode {{time}}",
+    "skip": "Not this",
+    "skipNote": "We'll show another",
+    "skipped": "We won't suggest “{{title}}” again",
+    "save": "Plan to watch",
+    "saveNote": "Goes to your library",
+    "saved": "“{{title}}” is in Plan to watch",
+    "watch": "Watch",
+    "watchNote": "Opens the player",
+    "together": "Watch together",
+    "online": "{{names}} online",
+    "emptyTitle": "Nothing left for these filters",
+    "emptyBody": "Clear the filters or look in the catalog.",
+    "emptyMood": "Nothing fits all of this. Remove one of the conditions above.",
+    "confused": "We couldn't understand the request. Describe a mood, a length or a similar film.",
+    "reset": "Clear filters",
+    "catalog": "Open the catalog",
+    "error": "Couldn't load the picks",
+    "searchFailed": "The search didn't work. Your text is still here, try again.",
+    "limit": "No new searches left for today. They are back at {{time}}.",
+    "tickets": {
+      "title": "Tickets",
+      "all": "All tickets",
+      "loading": "Loading your tickets",
+      "error": "Couldn't load your tickets",
+      "new": "New ticket",
+      "newNote": "A film, a time and who to invite",
+      "session": "Session",
+      "date": "Date",
+      "time": "Time",
+      "film": "Film",
+      "episode": "Episode",
+      "alone": "Just you"
+    },
+    "whats": {
+      "title": "What people watch",
+      "show": "What to show",
+      "trending": "Trending",
+      "popular": "Popular",
+      "movies": "Movies",
+      "series": "Series",
+      "all": "All",
+      "error": "Couldn't load this"
+    }
   }
 }

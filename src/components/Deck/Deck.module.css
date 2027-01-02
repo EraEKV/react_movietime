@@ -1,0 +1,225 @@
+/* Only the new design uses this component, so its rules need no switch. */
+.deck {
+  /* A lower screen gets a smaller card, so that the actions stay above the tab bar. */
+  --width: clamp(220px, calc((100svh - 452px) / 1.5), 292px);
+  --near: calc(var(--width) * 0.95);
+  --far: calc(var(--width) * 1.81);
+  --near-scale: 0.84;
+  --far-scale: 0.7;
+
+  position: relative;
+  isolation: isolate;
+  height: calc(var(--width) * 1.5);
+  transition: opacity var(--dur-base);
+}
+
+@media (min-width: 768px) {
+  .deck {
+    --width: 336px;
+    --near: 326px;
+    --far: 584px;
+    --near-scale: 0.8;
+    --far-scale: 0.64;
+  }
+}
+
+.dimmed {
+  opacity: 0.45;
+}
+
+.card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--width);
+  aspect-ratio: 2 / 3;
+  margin-left: calc(var(--width) / -2);
+  overflow: hidden;
+  border-radius: var(--radius-hero);
+  background: var(--surface-hover);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    var(--shadow-card);
+  transition:
+    transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.3s,
+    filter 0.3s;
+  /* Vertical scrolling stays with the page, sideways the finger moves the card. */
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.card[data-place='0'] {
+  z-index: 5;
+}
+
+.card[data-place='1'],
+.card[data-place='-1'] {
+  z-index: 4;
+  filter: brightness(0.86);
+}
+
+.card[data-place='2'],
+.card[data-place='-2'] {
+  z-index: 3;
+  filter: brightness(0.62) saturate(0.85);
+}
+
+.card[data-place='3'],
+.card[data-place='-3'] {
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.card[data-place='1'] {
+  transform: translate(var(--near), 6px) rotate(4deg) scale(var(--near-scale));
+}
+
+.card[data-place='-1'] {
+  transform: translate(calc(var(--near) * -1), 6px) rotate(-4deg) scale(var(--near-scale));
+}
+
+.card[data-place='2'] {
+  transform: translate(var(--far), 12px) rotate(7deg) scale(var(--far-scale));
+}
+
+.card[data-place='-2'] {
+  transform: translate(calc(var(--far) * -1), 12px) rotate(-7deg) scale(var(--far-scale));
+}
+
+.card[data-place='3'] {
+  transform: translate(calc(var(--far) * 1.25), 16px) rotate(9deg) scale(0.5);
+}
+
+.card[data-place='-3'] {
+  transform: translate(calc(var(--far) * -1.25), 16px) rotate(-9deg) scale(0.5);
+}
+
+/* An answered card flies off to its side. */
+.card[data-place='left'],
+.card[data-place='right'] {
+  z-index: 6;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.card[data-place='left'] {
+  transform: translate(calc(var(--far) * -1), 30px) rotate(-18deg);
+}
+
+.card[data-place='right'] {
+  transform: translate(var(--far), 30px) rotate(18deg);
+}
+
+.card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.noPoster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  height: 100%;
+  padding: var(--space-6);
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 26px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.rating {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  pointer-events: none;
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.cover:focus-visible {
+  outline-offset: -6px;
+}
+
+.answer {
+  position: absolute;
+  top: 70px;
+  max-width: calc(100% - 36px);
+  padding: var(--space-2) 14px;
+  border: 3px solid currentColor;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.6);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.no {
+  right: 18px;
+  color: #ff9a8a;
+}
+
+.yes {
+  left: 18px;
+  color: #8ff0bd;
+}
+
+.arrow {
+  position: absolute;
+  top: calc(50% - 26px);
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) var(--glass), transparent);
+  box-shadow: var(--shadow-glass);
+  color: var(--text);
+  backdrop-filter: var(--glass-blur);
+  cursor: pointer;
+}
+
+.arrow:hover {
+  background: var(--surface-hover);
+}
+
+.previous {
+  left: 0;
+}
+
+.next {
+  right: 0;
+}
+
+/* Phones answer with a finger; the actions under the deck do the same. */
+@media (max-width: 767px) {
+  .arrow {
+    display: none;
+  }
+}
+
+.empty {
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

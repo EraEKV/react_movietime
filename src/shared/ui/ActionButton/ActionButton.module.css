@@ -1,0 +1,143 @@
+/* Only the new design uses this component, so its rules need no switch. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 66px;
+  padding: var(--space-2) 22px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  background: var(--control, var(--surface));
+  box-shadow: var(--control-shadow, none);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+:global([data-tint]) .action {
+  border-color: transparent;
+}
+
+.action:hover:not(:disabled) {
+  background: var(--control-on, var(--surface-hover));
+}
+
+.action:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.action:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+}
+
+.text b {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+}
+
+.note {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.action.main {
+  padding-right: 30px;
+  border-color: transparent;
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--on-accent);
+}
+
+.action.main:hover:not(:disabled) {
+  background: var(--accent);
+  filter: brightness(1.07);
+}
+
+.action.main:disabled {
+  background: var(--surface-hover);
+  color: var(--text-disabled);
+}
+
+.main b {
+  font-size: 19px;
+}
+
+.main .note {
+  color: inherit;
+}
+
+.action.save:not(:disabled) {
+  border-color: var(--save);
+}
+
+.save:not(:disabled) .icon {
+  color: var(--save);
+}
+
+/* Phones: the side actions are circles with a word under them. */
+@media (max-width: 767px) {
+  .action {
+    min-height: 56px;
+    justify-content: center;
+  }
+
+  .note {
+    display: none;
+  }
+
+  .action.main {
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    text-align: center;
+  }
+
+  .main b {
+    font-size: 17px;
+  }
+
+  .action:not(.main) {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    text-align: center;
+  }
+
+  .action:not(.main) .icon {
+    width: 56px;
+    height: 56px;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    background: var(--control, var(--surface));
+  }
+
+  .action.save:not(:disabled) .icon {
+    border-color: var(--save);
+  }
+
+  .action:not(.main) b {
+    font-size: 14px;
+    line-height: 16px;
+    font-weight: 600;
+  }
+}

@@ -1,0 +1,231 @@
+/* Only the new design uses this component, so its rules need no switch. */
+.ticket {
+  --notch: 11px;
+
+  position: relative;
+  display: flex;
+  min-height: 172px;
+  color: var(--ticket-ink);
+  /* On the wrapper, so that the shadow follows the cut-outs. */
+  filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.34));
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+:global([data-theme='light']) .ticket {
+  filter: drop-shadow(0 12px 18px rgba(40, 30, 10, 0.17));
+}
+
+.ticket:hover {
+  transform: translateY(-2px);
+}
+
+.poster {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 104px;
+  margin-right: -1px;
+  overflow: hidden;
+  border-radius: var(--radius-ticket) 0 0 var(--radius-ticket);
+  background: #ddd0b8;
+  color: var(--ticket-muted);
+}
+
+.poster img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.main,
+.stub {
+  background: var(--ticket) url('../../shared/assets/grain-paper.png');
+}
+
+/* Real holes on the tear line: what is under the ticket shows through them. */
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px var(--space-4);
+  mask:
+    radial-gradient(circle var(--notch) at 100% 0, transparent 96%, #000) 0 0 / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 100%, transparent 96%, #000) 0 100% / 100% 51%
+      no-repeat;
+}
+
+.stub {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 92px;
+  padding: 14px var(--space-2);
+  border-left: 2px dotted var(--ticket-muted);
+  border-radius: 0 var(--radius-ticket) var(--radius-ticket) 0;
+  text-align: center;
+  mask:
+    radial-gradient(circle var(--notch) at 0 0, transparent 96%, #000) 0 0 / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at 0 100%, transparent 96%, #000) 0 100% / 100% 51%
+      no-repeat;
+}
+
+.ticket small,
+.when dt {
+  display: block;
+  color: var(--ticket-muted);
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+/* The whole ticket is the link of its title. */
+.title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius-ticket);
+}
+
+.title a:focus-visible {
+  outline: none;
+}
+
+.ticket:has(a:focus-visible) {
+  border-radius: var(--radius-ticket);
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) 18px;
+  margin: 0;
+}
+
+.when dd {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+}
+
+.company {
+  /* The ring around the faces is the paper. */
+  --surface: var(--ticket);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: auto;
+  color: var(--ticket-muted);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.stub b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Decoration, not a code to scan. */
+.bars {
+  width: 60px;
+  height: 34px;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 2px,
+    transparent 2px 3px,
+    currentColor 3px 5px,
+    transparent 5px 8px
+  );
+  opacity: 0.75;
+}
+
+.place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 172px;
+  padding: var(--space-4);
+  border-radius: var(--radius-ticket);
+  text-align: center;
+}
+
+.new {
+  border: 2px dashed var(--border-strong);
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+/* Nothing planned: an offer, not a big empty box. */
+.new:only-child {
+  min-height: 112px;
+}
+
+.new:hover {
+  background: var(--surface);
+}
+
+.new b {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text);
+  font-size: 17px;
+  line-height: 22px;
+}
+
+.skeleton {
+  background: var(--surface-hover);
+}
+
+@media (max-width: 767px) {
+  .poster {
+    width: 76px;
+  }
+
+  .main {
+    padding: var(--space-3);
+  }
+
+  .stub {
+    width: 80px;
+  }
+
+  .title {
+    font-size: 16px;
+    line-height: 20px;
+  }
+
+  .new {
+    min-height: 112px;
+  }
+}
