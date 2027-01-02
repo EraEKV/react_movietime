@@ -236,6 +236,10 @@ people, on a computer, with Player 3 only: it is the one that takes commands and
   with everybody; the room only passes on how to connect. In every pair the smaller uid calls. Opus at
   32 kbit/s, next to nothing in silence and nothing with the microphone off. People in a call learn
   each other's IP address, as in any direct call.
+- **Noise** (`services/cleanVoice.ts`): the microphone goes through RNNoise in an audio worklet before
+  it is sent, loaded with the call (~220 kB) and only when wanted. Everybody switches it for their own
+  microphone; the choice stays on the device. When the filter can't start or breaks, the call goes on
+  with the plain microphone. It takes away noises, not other people's speech or the film's sound.
 - In development it needs `npm run dev:live` in a second terminal and `http://movietime.localhost:5173`
   (Player 3 refuses plain `localhost`). Two people need two browsers: the player doesn't start in two
   windows of one.

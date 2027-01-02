@@ -219,15 +219,24 @@
 
 /* ---------- The call: as high in every state ---------- */
 .voice {
-  display: flex;
   flex: none;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 68px;
   margin: 0 var(--space-3) var(--space-1);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   background: var(--surface-sunken);
+}
+
+.voiceRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+}
+
+.clean {
+  flex-direction: row-reverse;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
 }
 
 .voiceIcon {

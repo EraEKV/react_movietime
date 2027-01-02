@@ -173,6 +173,8 @@
     "denied": "No access to the microphone. Allow it in the browser and try again.",
     "no-mic": "No microphone was found.",
     "failed": "The call didn’t connect. Check the connection.",
+    "clean": "Remove noise",
+    "noisy": "Couldn’t remove the noise",
     "talking": "Talking",
     "muted": "Microphone off",
     "unreachable": "No sound: the connection failed"
