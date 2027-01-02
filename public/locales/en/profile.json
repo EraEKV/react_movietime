@@ -106,8 +106,9 @@
     },
     "experiments": {
       "title": "Experiments",
+      "note": "New features before everybody else gets them. They can still make mistakes or change. Turn on what you’d like to try; you can turn it off at any time. Works on this device.",
       "mood": "Find by mood",
-      "moodNote": "Describe in your own words what you feel like watching, and a language model picks films and series. The text you type is sent to Cloudflare’s AI service. It can take up to half a minute, and the picks can be wrong. Applies on this device.",
+      "moodNote": "Describe in your own words what you feel like watching, and a language model picks films and series. The text you type is sent to Cloudflare’s AI service. It can take up to half a minute, and the picks can be wrong.",
       "moodOpen": "Try it"
     },
     "watching": {
