@@ -11,6 +11,7 @@ import type { MoodEnv } from '../api/mood.js'
 import { LIVE_PATH } from '../api/_lib/live.js'
 import { ROOM_PATH } from '../api/_lib/room.js'
 import { cachedTmdb } from './cache.js'
+import { refuseCountry } from './country.js'
 import { connect, type LiveEnv } from './live.js'
 import { handleRoom, type RoomEnv } from './rooms.js'
 
@@ -62,6 +63,9 @@ function route(url: URL): { name: string; url: URL } | null {
 export default {
   async fetch(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
     const url = new URL(request.url)
+
+    const refused = refuseCountry(request, url)
+    if (refused) return refused
 
     if (url.pathname.startsWith('/__/')) {
       const upstream = new URL(url.pathname + url.search, `https://${env.FIREBASE_AUTH_HOST}`)

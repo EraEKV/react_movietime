@@ -31,9 +31,10 @@ against the plan (100 000 a day on the free plan): `/api/*` and `/__/*`.
 | 5   | Authenticated endpoints  | `api/*.ts`, `api/_lib/firebase.ts`           | Mail, push and calendar need a Firebase token or a secret; bodies are capped |
 | 6   | Firestore rules          | `firestore.rules`                            | User data is reachable only by its owner and members; nothing can be listed  |
 | 7   | `robots.txt`             | `public/robots.txt`                          | Tells well-behaved crawlers to stay out of `/api/`                           |
-| 8   | Cloudflare rules         | Cloudflare dashboard (not in the repository) | Rate limit, challenge and block rules in front of the Worker                 |
+| 8   | Countries                | `api/_lib/countries.ts`, `worker/country.ts` | Only Kazakhstan and Belgium get in; the calendar feed stays open             |
+| 9   | Cloudflare rules         | Cloudflare dashboard (not in the repository) | Rate limit, challenge and block rules in front of the Worker                 |
 
-Layers 1 to 7 ship with the code. Layer 8 is configuration of the Cloudflare zone and has to be
+Layers 1 to 8 ship with the code. Layer 9 is configuration of the Cloudflare zone and has to be
 repeated by hand when the site moves to another account or domain.
 
 ### 1. Fewer, cacheable files
@@ -111,7 +112,20 @@ public lists cannot be enumerated. Push subscriptions are in a collection no cli
 `public/robots.txt` disallows `/api/`. It only stops crawlers that obey it, so it is a courtesy
 and not protection.
 
-### 8. Cloudflare rules (dashboard)
+### 8. Countries
+
+The site is open only in Kazakhstan and Belgium (`api/_lib/countries.ts`).
+
+- The Worker answers every other country with 403 on `/api/*` and `/__/*` before any other code
+  runs. The country comes from Cloudflare, so a visitor cannot forge it with a header. Such a
+  request still counts against the 100 000 a day.
+- The pages stay static files, so a flood of page views costs nothing. The app reads the country
+  from `/cdn-cgi/trace` (no Worker request) and shows a notice instead of itself.
+- `/api/calendar/*` is open to all: Google Calendar reads it from servers in other countries.
+
+A VPN with an exit in one of the two countries gets through.
+
+### 9. Cloudflare rules (dashboard)
 
 **Not active now.** Security rules belong to a zone (a domain of our own), and the site is served
 from `*.workers.dev`, which has no zone. The list below is the configuration to restore under

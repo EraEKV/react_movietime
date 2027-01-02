@@ -76,6 +76,10 @@
     "more_other": "+{{count}} more",
     "showAll": "Show all {{count}}"
   },
+  "countryClosed": {
+    "title": "We don’t provide our service in your country",
+    "text": "Check your IP address. If you use a VPN, turn it off and reload the page."
+  },
   "states": {
     "loading": "Loading…",
     "loadingTitles": "Loading titles",

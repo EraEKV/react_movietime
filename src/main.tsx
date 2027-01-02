@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Provider } from 'react-redux'
 import { BrowserRouter } from 'react-router'
 import App from './App'
+import CountryClosed from './components/Layout/CountryClosed'
 import ErrorBoundary from './components/Layout/ErrorBoundary'
 import { initI18n, preloadDictionaries } from './shared/i18n'
 import { registerLibraryListeners } from './store/libraryListeners'
@@ -11,6 +12,7 @@ import { store } from './store/store'
 import { registerTvListeners } from './store/tvListeners'
 import { isExperimentOn } from './storage/experimentsStorage'
 import { watchImageLoading } from './shared/lib/imageLoading'
+import { isCountryClosed } from './shared/lib/country'
 import { recoverOnce } from './shared/lib/staleApp'
 import '@fontsource-variable/onest'
 import '@fontsource-variable/unbounded'
@@ -33,13 +35,17 @@ window.addEventListener('vite:preloadError', (event) => {
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root element in index.html')
 
+// Asked in parallel with the dictionary; the app does not wait for the answer.
+const countryClosed = isCountryClosed()
+
 // The first render waits for the `common` dictionary (a few kB) so no raw keys flash.
 await initI18n(
   store.getState().preferences.language,
   window.location.pathname === '/' ? ['home', ...(isExperimentOn('mood') ? ['mood'] : [])] : [],
 )
 
-createRoot(root).render(
+const app = createRoot(root)
+app.render(
   <StrictMode>
     <Provider store={store}>
       <BrowserRouter>
@@ -50,5 +56,9 @@ createRoot(root).render(
     </Provider>
   </StrictMode>,
 )
+
+void countryClosed.then((closed) => {
+  if (closed) app.render(<CountryClosed />)
+})
 
 preloadDictionaries()
