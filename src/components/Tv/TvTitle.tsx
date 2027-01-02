@@ -20,7 +20,7 @@ interface TvTitleProps {
 const keyOf = (episode: EpisodeRef | null) =>
   episode ? episodeKey(episode.season, episode.episode) : 'film'
 
-/** What the phone has sent: the player first, and behind it the choice of another episode. */
+/** What the phone has sent: the choice of an episode first, and the player after OK. */
 export default function TvTitle({ code, now, view, onView, onBack }: TvTitleProps) {
   const [opened, setOpened] = useState(now)
   const [at, setAt] = useState(now.episode)
