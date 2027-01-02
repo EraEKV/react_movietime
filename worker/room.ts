@@ -250,12 +250,14 @@ export class Room {
     const room = await this.load()
     if (!room) return 'gone'
     if (room.removed.includes(uid)) return 'removed'
-    const people = Object.values(room.members).map((member) => member.name)
     return {
       video: room.video,
       owner: room.members[room.owner]?.name ?? '',
-      people,
-      full: people.length >= MAX_PEOPLE && !room.members[uid],
+      people: Object.entries(room.members)
+        .filter(([member]) => member !== uid)
+        .map(([, member]) => member.name),
+      full: Object.keys(room.members).length >= MAX_PEOPLE && !room.members[uid],
+      inside: Boolean(room.members[uid]),
     }
   }
 

@@ -176,8 +176,11 @@ export type RoomClientMessage =
 export interface RoomPeek {
   video: RoomVideo
   owner: string
+  /** The others: whoever asks isn't among them. */
   people: string[]
   full: boolean
+  /** Whoever asks is in the room already, in another window or a moment ago. */
+  inside?: boolean
 }
 
 export const canControl = (room: Pick<RoomView, 'owner' | 'people'>, uid: string): boolean =>

@@ -78,6 +78,18 @@ it('opens the hall by the ticket', async () => {
   expect(screen.getByText('Inside')).toBeInTheDocument()
 })
 
+it('gives one seat to somebody who is in the room already, in another window', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }))
+  state.peek.mockResolvedValue({ ...ROOM, owner: 'Me', people: [], inside: true })
+  show()
+  expect(await screen.findByText(/You are in this room already/)).toBeInTheDocument()
+  expect(screen.queryByText(/invites you/)).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Use the ticket' }))
+  expect(screen.getByText('Only you are here so far')).toBeInTheDocument()
+  expect(screen.getByText('You')).toBeInTheDocument()
+  expect(screen.getAllByText('Free')).toHaveLength(4)
+})
+
 it('comes straight back after a reload', async () => {
   sessionStorage.setItem('movietime.room.v1', ID)
   show()

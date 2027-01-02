@@ -11,6 +11,8 @@ import Avatar from '../../shared/ui/Avatar/Avatar'
 import Button from '../../shared/ui/Button/Button'
 import ButtonLink from '../../shared/ui/ButtonLink/ButtonLink'
 import Icon from '../../shared/ui/Icon/Icon'
+import { selectAvatar } from '../../store/authSlice'
+import { useAppSelector } from '../../store/hooks'
 import type { MovieBase, SeriesBase } from '../../types/tmdb'
 import { mediaHref, parseMediaKey } from '../../utils/media'
 import styles from './JoinTicket.module.css'
@@ -27,9 +29,10 @@ interface JoinTicketProps {
  */
 export default function JoinTicket({ room, onEnter }: JoinTicketProps) {
   const { t } = useTranslation(['room', 'home'])
-  const { video, owner, people } = room
+  const { video, owner, people, inside = false } = room
   const { theme } = useTheme()
   const { user } = useAuth()
+  const avatar = useAppSelector(selectAvatar)
   const media = parseMediaKey(video.mediaKey)
   const film = media?.mediaType === 'movie'
   const id = media?.id ?? 0
@@ -63,6 +66,7 @@ export default function JoinTicket({ room, onEnter }: JoinTicketProps) {
                   <Avatar
                     name={user?.displayName || user?.email || ''}
                     photoUrl={user?.photoURL}
+                    avatar={avatar}
                     size={92}
                   />
                 ) : (
@@ -79,7 +83,9 @@ export default function JoinTicket({ room, onEnter }: JoinTicketProps) {
             </li>
           ))}
         </ul>
-        <h1 id="hall-title">{t(people.length > 0 ? 'entry.hall' : 'entry.hallAlone')}</h1>
+        <h1 id="hall-title">
+          {t(people.length > 0 ? 'entry.hall' : inside ? 'entry.hallOnlyYou' : 'entry.hallAlone')}
+        </h1>
         <p>{t('entry.hallNote')}</p>
         <div className={styles.actions}>
           <Button
@@ -133,16 +139,24 @@ export default function JoinTicket({ room, onEnter }: JoinTicketProps) {
           <b>
             {video.episode
               ? `${video.episode.season}×${String(video.episode.episode).padStart(2, '0')}`
-              : `${people.length}/${MAX_PEOPLE}`}
+              : `${people.length + Number(inside)}/${MAX_PEOPLE}`}
           </b>
           <i aria-hidden="true" />
         </div>
       </div>
       <h1 id="door-title">{t('entry.heading')}</h1>
-      <p>{owner ? t('entry.calls', { name: owner }) : t('entry.callsPlain')}</p>
-      <p className={styles.inside}>
-        {people.length > 0 ? t('lobby.inside', { names: people.join(', ') }) : t('lobby.empty')}
+      <p>
+        {inside
+          ? t('entry.already')
+          : owner
+            ? t('entry.calls', { name: owner })
+            : t('entry.callsPlain')}
       </p>
+      {(people.length > 0 || !inside) && (
+        <p className={styles.inside}>
+          {people.length > 0 ? t('lobby.inside', { names: people.join(', ') }) : t('lobby.empty')}
+        </p>
+      )}
       <div className={styles.actions}>
         <ButtonLink to={media ? mediaHref(media.mediaType, id) : '/'} size="lg">
           {t('entry.no')}

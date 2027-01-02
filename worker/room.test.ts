@@ -308,6 +308,12 @@ describe('coming and going', () => {
     expect(second.view.people).toHaveLength(2)
   })
 
+  it('does not count whoever asks among the others', async () => {
+    await watching('aidar')
+    expect(await room.peek('marat')).toMatchObject({ people: ['Dana', 'Aidar'], inside: false })
+    expect(await room.peek('aidar')).toMatchObject({ people: ['Dana'], inside: true })
+  })
+
   it('notices a connection that died without a word', async () => {
     const [dana, aidar] = await watching('aidar')
     await pass(DEAD_MS + GRACE_MS + 60_000, { silent: [aidar] })

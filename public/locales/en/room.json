@@ -207,7 +207,9 @@
     "micOn": "Microphone on",
     "start": "Start together",
     "free": "Free",
-    "seats": "Seats"
+    "seats": "Seats",
+    "already": "You are in this room already. If it is open in another window, it closes there.",
+    "hallOnlyYou": "Only you are here so far"
   },
   "host": {
     "title": "You run the room",
