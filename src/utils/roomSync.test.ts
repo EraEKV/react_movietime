@@ -150,6 +150,18 @@ describe('before the start', () => {
     expect(views).toEqual(['tap', 'loading', 'ready'])
   })
 
+  it('wakes up a film that says it plays but stands still', () => {
+    player.loading = true
+    roomIs('waiting', 0)
+    pass(11_000)
+    expect(player.commands).not.toContain('seek')
+    pass(3000)
+    expect(player.commands.filter((name) => name === 'seek')).toHaveLength(1)
+    player.loading = false
+    pass(1000)
+    expect(last()).toMatchObject({ type: 'status', status: 'ready' })
+  })
+
   it('catches up when the others are watching already', () => {
     roomIs('playing', 600)
     pass(6000)
@@ -333,4 +345,42 @@ it('leaves the player alone without a connection, and returns to the room after 
   expect(last()).toMatchObject({ type: 'status', status: 'ready' })
   expect(player.playing).toBe(true)
   expect(off()).toBeLessThan(DRIFT_S)
+})
+
+describe('a browser that interrupts the video by itself', () => {
+  /** The film goes on, but the player doesn't say "play" again. */
+  const interrupt = () => sync.event('pause', player.time)
+
+  it('a film that moves is ready, even without the word "play"', () => {
+    roomIs('waiting', 0)
+    pass(200)
+    interrupt()
+    pass(3000)
+    expect(sent[0]).toMatchObject({ type: 'status', status: 'ready' })
+  })
+
+  it('still does what the room says afterwards', () => {
+    watching()
+    interrupt()
+    roomIs('paused', player.time)
+    pass(3000)
+    expect(player.playing).toBe(false)
+    expect(off()).toBeLessThan(0.5)
+  })
+
+  it('a pause that is over at once doesn’t leave everybody paused', () => {
+    watching()
+    player.pause()
+    const { at } = last() as { at: number }
+    player.play()
+    // News about something else, such as the call, is no answer yet.
+    sync.update({ ...room! })
+    roomIs('paused', at)
+    pass(500)
+    expect(last()).toMatchObject({ type: 'play', seq })
+    roomIs('playing', player.time)
+    pass(3000)
+    expect(player.playing).toBe(true)
+    expect(off()).toBeLessThan(DRIFT_S)
+  })
 })

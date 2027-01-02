@@ -51,12 +51,17 @@ const TAP_MS = 12_000
 /** An advert takes up to half a minute; much longer means something is wrong. */
 const STUCK_MS = 75_000
 const START_AGAIN_MS = 3000
+/** The film says it plays but stands for this long: a seek to the same place wakes it up. */
+const WAKE_MS = 12_000
 /** Without adverts the film begins in three or four seconds; with them it takes much longer. */
 const ADVERTS_MS = 8000
 /** The player breaks off this soon after a start to show one more advert; people don't. */
 const BREAK_MS = 1000
 /** Whoever was waited for goes on playing while the room hears of it: a pause costs an advert. */
 const LEAD_MS = 1500
+/** So many steps in a row are a film that goes: two after "play", a whole second without it. */
+const MOVES = 2
+const MOVES_UNTOLD = 4
 /** The player goes on to the next episode by itself: from the last seconds to the first. */
 const END_S = 20
 const RESTART_S = 30
@@ -67,6 +72,7 @@ export class RoomSync {
   private view: PlayerView = 'loading'
   /** The film itself has moved: adverts are over and the player can be commanded. */
   private ready = false
+  /** Steps of the film in a row since the player last said something else. */
   private moves = 0
   private playing = false
   private playedAt = -Infinity
@@ -91,6 +97,10 @@ export class RoomSync {
   private tries = 0
   /** A wish of this person the room hasn't answered yet. */
   private askedAt = -Infinity
+  /** When this person's pause was sent; null once the room has changed. */
+  private pausedAt: number | null = null
+  /** The video went on before the room had heard of that pause. */
+  private again = false
   private drag: { to: number; at: number } | null = null
   private over = false
 
@@ -108,11 +118,16 @@ export class RoomSync {
   update(room: SyncRoom | null) {
     // Something new, or a refusal: either way the question is answered.
     this.askedAt = -Infinity
-    if (room?.play.seq !== this.room?.play.seq) {
+    const changed = room?.play.seq !== this.room?.play.seq
+    this.room = room
+    if (changed) {
       this.fresh = true
       this.tries = 0
+      const undone = this.again && this.pausing()
+      this.pausedAt = null
+      this.again = false
+      if (undone && room?.play.phase === 'paused') return this.ask('play')
     }
-    this.room = room
     this.follow()
   }
 
@@ -196,10 +211,17 @@ export class RoomSync {
     const before = this.position
     const step = seconds - before
     this.place(seconds)
+    // In a row: the film goes, not a single jump to the place to start from.
+    if (step > 0 && step < 5) this.moves++
+    else if (step !== 0) this.moves = 0
+    // A browser may stop the video and let it go on by itself (the microphone is turned on, an
+    // advert is over), and the player doesn't always say "play" again: the picture is right.
+    if (!this.playing && this.moves >= MOVES_UNTOLD) {
+      this.playing = true
+      this.advertAt = null
+    }
     if (!this.ready) {
-      // Two steps in a row: the film goes, not a single jump to the place to start from.
-      if (this.playing && step > 0 && step < 5) this.moves++
-      if (this.moves >= 2) this.begin()
+      if (this.playing && this.moves >= MOVES) this.begin()
       return
     }
     if (this.restarted(before, seconds)) return this.finish()
@@ -248,6 +270,7 @@ export class RoomSync {
   private played() {
     const now = this.deps.clock()
     this.playing = true
+    this.moves = 0
     this.playedAt = now
     this.heardAt ??= now
     if (!this.ready) {
@@ -259,12 +282,19 @@ export class RoomSync {
       this.advertAt = null
       return this.follow()
     }
-    if (this.wanted() || this.caused('play')) return
-    this.ask('play')
+    if (this.caused('play')) return
+    if (!this.wanted()) return this.ask('play')
+    // A browser that stops the video for a moment: the room is asked once it has paused.
+    this.again = this.pausing()
   }
+
+  /** The room is still busy with this person's pause. */
+  private pausing = () => this.pausedAt !== null && this.deps.clock() - this.pausedAt < REPLY_MS
 
   private paused(seconds: number) {
     this.playing = false
+    this.moves = 0
+    this.again = false
     this.place(seconds)
     if (!this.ready) return
     if (this.length !== null && seconds >= this.length - 1) return this.finish()
@@ -291,6 +321,7 @@ export class RoomSync {
     if (!this.room) return
     if (!this.room.control) return this.refuse()
     this.askedAt = this.deps.clock()
+    this.pausedAt = type === 'pause' ? this.askedAt : null
     this.commanded = null
     // Our own player goes already: the room's short start doesn't have to stop it again.
     if (type === 'play') this.leadUntil = this.askedAt + LEAD_MS
@@ -318,6 +349,12 @@ export class RoomSync {
   private start(now: number) {
     if (this.heardAt === null && now - this.actedAt > START_AGAIN_MS) {
       this.actedAt = now
+      this.deps.command({ api: 'play' })
+    }
+    // During adverts the player says "pause", so this is the film itself.
+    if (this.playing && now - Math.max(this.movedAt, this.playedAt, this.actedAt) > WAKE_MS) {
+      this.actedAt = now
+      this.deps.command({ api: 'seek', value: this.position })
       this.deps.command({ api: 'play' })
     }
     const silent =
