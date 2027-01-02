@@ -63,7 +63,7 @@
     "callOff": "Turn voice chat off",
     "you": "You",
     "owner": "Runs the room",
-    "remove": "Remove from the room: {{name}}",
+    "remove": "Remove from the room",
     "removeTitle": "Remove from the room?",
     "removeBody": "{{name}} won’t be able to come back by this link.",
     "removeYes": "Remove",
@@ -72,7 +72,11 @@
     "chat": "Chat",
     "episodes": "Episodes",
     "video": "Voice-over",
-    "ownerYou": "You run the room"
+    "ownerYou": "You run the room",
+    "manage": "Actions: {{name}}",
+    "mute": "Turn the microphone off",
+    "voiceClose": "Remove from the voice chat",
+    "voiceOpen": "Allow the voice chat"
   },
   "status": {
     "loading": "Loading",
@@ -160,7 +164,7 @@
   },
   "call": {
     "title": "Voice chat",
-    "note": "Better with headphones: the film’s sound can echo.",
+    "note": "Better with headphones: no echo",
     "join": "Join",
     "connecting": "Connecting…",
     "on_one": "In the call: {{count}}",
@@ -177,6 +181,12 @@
     "noisy": "Couldn’t remove the noise",
     "talking": "Talking",
     "muted": "Microphone off",
-    "unreachable": "No sound: the connection failed"
+    "unreachable": "No sound: the connection failed",
+    "notNow": "Not now",
+    "now": "There now: {{names}}",
+    "inside": "In the voice chat: {{names}}",
+    "closed": "Whoever runs the room has closed it for you",
+    "closedFor": "Voice chat closed",
+    "mutedForYou": "Your microphone was turned off. Only you can turn it on again."
   }
 }

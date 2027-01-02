@@ -21,6 +21,7 @@ import { episodeCode, formatRuntime } from '../../shared/lib/format'
 import Button from '../../shared/ui/Button/Button'
 import ErrorState from '../../shared/ui/EmptyState/ErrorState'
 import EmptyState from '../../shared/ui/EmptyState/EmptyState'
+import Toast from '../../shared/ui/Toast/Toast'
 import { useAppDispatch } from '../../store/hooks'
 import { savePlace } from '../../store/watchedThunks'
 import type { LibraryMedia } from '../../types/library'
@@ -41,6 +42,7 @@ import RoomClosed from './RoomClosed'
 import RoomPanel, { type PanelTab } from './RoomPanel'
 import RoomPlayer from './RoomPlayer'
 import StatusLine from './StatusLine'
+import VoiceInvite from './VoiceInvite'
 import styles from './Room.module.css'
 
 /** As long as the silence usually lasts; asking sooner only makes it longer. */
@@ -218,6 +220,20 @@ export default function Room({ id, me, mediaKey, kpId, onComeBack }: RoomProps) 
 
   return (
     <div className={cx(styles.room, kino && styles.kino, folded && styles.folded)}>
+      {room && (
+        <VoiceInvite
+          roomId={id}
+          people={room.people.filter((person) => person.uid !== me && person.voice)}
+          free={
+            call.state === 'off' &&
+            !fullscreen &&
+            !room.people.some((person) => person.uid === me && (person.voice || person.noVoice))
+          }
+          onJoin={call.join}
+        />
+      )}
+      {call.mutedForMe && call.muted && <Toast icon="mic-off">{t('room:call.mutedForYou')}</Toast>}
+
       {kino && (
         <header className={styles.kinoHead}>
           <span className={styles.kinoTitle}>{title}</span>
@@ -349,6 +365,8 @@ export default function Room({ id, me, mediaKey, kpId, onComeBack }: RoomProps) 
           unread={seen === null ? 0 : texts(seen)}
           call={call}
           onAllowCall={(on) => client.send({ type: 'voice-allowed', on })}
+          onMute={(uid) => client.send({ type: 'mute', uid })}
+          onVoiceAccess={(uid, on) => client.send({ type: 'voice-access', uid, on })}
           onRemove={(uid) => client.send({ type: 'remove', uid })}
           onLeave={leave}
           onClose={() => client.send({ type: 'close' })}

@@ -92,6 +92,8 @@ export class RoomCall {
   private servers: RTCIceServer[] = []
   private readonly peers = new Map<string, Peer>()
   private others: string[] = []
+  /** Whose microphone is off: not played even if their browser goes on sending. */
+  private silent: string[] = []
   private levels: ReturnType<typeof setInterval> | undefined
   private context: AudioContext | null = null
   private meter: AnalyserNode | null = null
@@ -220,9 +222,14 @@ export class RoomCall {
     this.others = room.people
       .filter((person) => person.uid !== this.deps.me && person.voice)
       .map((person) => person.uid)
-    if (this.snapshot.state !== 'on') return
-    // The one who runs the room has turned the call off.
-    if (!room.voice) return this.leave()
+    this.silent = room.people.filter(({ voice }) => voice?.muted).map(({ uid }) => uid)
+    for (const [uid, { audio }] of this.peers) audio.muted = this.silent.includes(uid)
+    const { state } = this.snapshot
+    if (state !== 'on' && state !== 'connecting') return
+    // The one who runs the room has turned the call off, or closed it for this person.
+    const me = room.people.find((person) => person.uid === this.deps.me)
+    if (!room.voice || me?.noVoice) return this.leave()
+    if (state !== 'on') return
     for (const uid of [...this.peers.keys()]) if (!this.others.includes(uid)) this.part(uid)
     this.meet()
   }
@@ -250,6 +257,7 @@ export class RoomCall {
     if (known) return known
     const connection = new RTCPeerConnection({ iceServers: this.servers })
     const peer: Peer = { connection, sender: null, audio: new Audio(), early: [], talkedAt: 0 }
+    peer.audio.muted = this.silent.includes(uid)
     this.peers.set(uid, peer)
 
     connection.onicecandidate = ({ candidate }) => {
