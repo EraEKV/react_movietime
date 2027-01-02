@@ -9,6 +9,7 @@ import PageViews from './components/Analytics/PageViews'
 import UpdatePrompt from './components/Pwa/UpdatePrompt'
 import HomePage from './pages/HomePage'
 import NotFoundPage from './pages/NotFoundPage'
+import { useNewDesign } from './shared/hooks/useNewDesign'
 
 // Each lazy() page becomes its own JS chunk, downloaded the first time its route renders.
 // The <Suspense> boundary that shows a skeleton meanwhile lives in Layout, around <Outlet>,
@@ -50,6 +51,10 @@ const TvLinkPage = lazy(() => import('./pages/TvLinkPage'))
 const OfflinePage = lazy(() => import('./pages/OfflinePage'))
 // Every base component in every state, for development only: a build has neither page nor route.
 const UiPage = import.meta.env.DEV ? lazy(() => import('./pages/UiPage')) : null
+
+/** Movies and series together are a page of the new design only. */
+const BothKinds = () =>
+  useNewDesign() ? <CatalogPage key="all" mediaType="all" /> : <Navigate to="/movies" replace />
 
 export default function App() {
   return (
@@ -104,6 +109,7 @@ export default function App() {
 
           {/* One CatalogPage for both catalogs. Different keys make React mount a new
               instance on Movies ⇄ Series instead of reusing the old one's state. */}
+          <Route path="catalog" element={<BothKinds />} />
           <Route path="movies">
             <Route index element={<CatalogPage key="movie" mediaType="movie" />} />
             <Route path=":id" element={<MoviePage />} />

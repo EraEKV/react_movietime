@@ -204,7 +204,7 @@ img[loading='lazy']:not([data-loaded]) {
 
 :where([data-design='2']) body {
   /* Film grain, barely visible. */
-  background-image: url('../assets/grain-page.png');
+  background-image: var(--grain-page);
   font-size: 15px;
   line-height: 22px;
 }
@@ -228,6 +228,17 @@ img[loading='lazy']:not([data-loaded]) {
 /* The colour of a tinted page is animated on <html>; a second transition would only lag behind. */
 :where([data-design='2'][data-tint]) body {
   transition: none;
+}
+
+/* The texture of the page and of a ticket; Settings → Look turns both off. */
+:root[data-design='2'] {
+  --grain-page: url('../assets/grain-page.png');
+  --grain-paper: url('../assets/grain-paper.png');
+}
+
+:root[data-design='2'][data-plain~='grain'] {
+  --grain-page: none;
+  --grain-paper: none;
 }
 
 /* Charts of the new design; outside of the statistics these colours are not used. */

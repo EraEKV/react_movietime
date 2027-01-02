@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { endsAt, firstSentence, fitsLength, interleave, placeInRing } from './deck'
+import { endsAt, firstSentence, fitsLength, placeInRing } from './deck'
+import { interleave } from './interleave'
 
 describe('the deck', () => {
   it('mixes two lists and keeps the rest of the longer one', () => {

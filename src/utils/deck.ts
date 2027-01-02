@@ -27,15 +27,6 @@ export const toDeckTitle = (item: MediaSummary, why: string | null = null): Deck
   why,
 })
 
-/** One from each list in turn: a mixed row doesn't start with twenty films. */
-export function interleave<T>(a: T[], b: T[]): T[] {
-  const mixed: T[] = []
-  for (let i = 0; i < Math.max(a.length, b.length); i++) {
-    for (const item of [a[i], b[i]]) if (item !== undefined) mixed.push(item)
-  }
-  return mixed
-}
-
 /** An unknown length passes: it is no reason to hide a title. */
 export function fitsLength(minutes: number | null, length: Length): boolean {
   const { min = 0, max = Infinity } = LENGTH_RANGE[length]

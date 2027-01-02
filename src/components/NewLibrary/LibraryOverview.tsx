@@ -116,7 +116,7 @@ export default function LibraryOverview() {
         title={t('shelf.emptyTitle')}
         text={t('shelf.emptyText')}
         actions={
-          <ButtonLink to="/movies" variant="primary" size="lg" icon="compass">
+          <ButtonLink to="/catalog" variant="primary" size="lg" icon="compass">
             {t('discover')}
           </ButtonLink>
         }

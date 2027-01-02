@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { imageUrl } from '../shared/api/tmdb'
+import { useLook } from '../shared/hooks/useLook'
 import { pickTint, tintColor, type Tint } from '../shared/lib/posterTint'
 import { savedTint, saveTint } from '../storage/tintStorage'
 
@@ -64,16 +65,17 @@ export function usePosterTint(
   next: (string | null | undefined)[],
   theme: 'light' | 'dark',
 ) {
+  const on = useLook('tint')
   useEffect(() => {
     if (path === undefined) return
     let ignore = false
-    void (path ? tintOf(path) : Promise.resolve(null)).then((tint) => {
+    void (path && on ? tintOf(path) : Promise.resolve(null)).then((tint) => {
       if (!ignore) paint(tint && tintColor(tint, theme))
     })
     return () => {
       ignore = true
     }
-  }, [path, theme])
+  }, [path, theme, on])
 
   const ahead = next.filter(Boolean).join(' ')
   useEffect(() => {

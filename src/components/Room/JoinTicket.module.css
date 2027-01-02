@@ -76,7 +76,7 @@
 
 .main,
 .stub {
-  background: var(--ticket) url('../../shared/assets/grain-paper.png');
+  background: var(--ticket) var(--grain-paper);
 }
 
 .main {

@@ -1,7 +1,7 @@
 import { useSearchParams, type NavigateOptions } from 'react-router'
-import type { MediaType } from '../types/media'
 import {
   maxCatalogPage,
+  maxMixedPage,
   pageAfterResize,
   parsePageSize,
   DEFAULT_PAGE_SIZE,
@@ -13,6 +13,7 @@ import {
   filterKeys,
   parseFilters,
   type CatalogFilters,
+  type CatalogKind,
   type FilterKey,
 } from '../utils/filters'
 import { parsePage } from '../shared/lib/format'
@@ -24,13 +25,16 @@ type ParamValue = string | number | null
  * links are shareable, refresh keeps them, and back/forward walks through them.
  * Every update creates a new URLSearchParams — the previous one is never mutated.
  */
-export function useCatalogFilters(mediaType: MediaType) {
+export function useCatalogFilters(mediaType: CatalogKind) {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const filters: CatalogFilters = parseFilters(searchParams, mediaType)
   const query = (searchParams.get('q') ?? '').trim()
   const size = parsePageSize(searchParams.get('size'))
-  const page = parsePage(searchParams.get('page'), maxCatalogPage(size))
+  const page = parsePage(
+    searchParams.get('page'),
+    mediaType === 'all' ? maxMixedPage(size) : maxCatalogPage(size),
+  )
   const activeCount = countActiveFilters(filters, mediaType)
 
   function update(changes: Record<string, ParamValue>, options?: NavigateOptions) {

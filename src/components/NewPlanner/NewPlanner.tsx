@@ -148,7 +148,7 @@ export default function NewPlanner() {
               <ButtonLink to="/planner/new" variant="primary" size="lg" icon="plus">
                 {t('newPlan')}
               </ButtonLink>
-              <ButtonLink to="/movies" size="lg" icon="search">
+              <ButtonLink to="/catalog" size="lg" icon="search">
                 {t('empty.find')}
               </ButtonLink>
             </>

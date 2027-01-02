@@ -6,13 +6,13 @@ import type { MediaKey } from '../types/media'
 import type { MovieListItem, Paginated, SeriesListItem } from '../types/tmdb'
 import {
   fitsLength,
-  interleave,
   LENGTH_RANGE,
   toDeckTitle,
   type DeckTitle,
   type Kind,
   type Length,
 } from '../utils/deck'
+import { interleave } from '../utils/interleave'
 import { fromMovie, fromSeries } from '../utils/media'
 import { useLibrary } from './useLibrary'
 import type { useMoodSearch } from './useMoodSearch'

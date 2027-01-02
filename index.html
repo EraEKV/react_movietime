@@ -38,6 +38,11 @@
           else design = localStorage.getItem(KEY)
         } catch (e) {}
         if (design === '2') document.documentElement.dataset.design = '2'
+        // What is turned off in its look: src/shared/lib/look.ts.
+        try {
+          var plain = localStorage.getItem('movietime.look.v1')
+          if (plain) document.documentElement.dataset.plain = plain
+        } catch (e) {}
       })()
     </script>
     <script>

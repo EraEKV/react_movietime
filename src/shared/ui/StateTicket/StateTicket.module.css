@@ -25,7 +25,7 @@
 
 .main,
 .stub {
-  background: var(--ticket) url('../../assets/grain-paper.png');
+  background: var(--ticket) var(--grain-paper);
   text-align: left;
 }
 

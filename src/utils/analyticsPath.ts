@@ -8,6 +8,7 @@ const PLAIN = new Set([
   '/',
   '/about',
   '/mood',
+  '/catalog',
   '/movies',
   '/series',
   '/library',

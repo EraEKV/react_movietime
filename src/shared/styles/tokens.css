@@ -325,6 +325,13 @@
   }
 }
 
+/* The person's own choice for the same thing (Settings → Look). */
+[data-design='2'][data-plain~='glass'] {
+  --glass: 100%;
+  --glass-bar: 100%;
+  --glass-blur: none;
+}
+
 /*
  * On a picture (components/Cover), and the header that lies on it: light on dark in both themes.
  * Panels and buttons there are glass.

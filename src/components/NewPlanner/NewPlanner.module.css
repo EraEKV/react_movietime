@@ -392,7 +392,7 @@
   padding: var(--space-3) var(--space-4) var(--space-4);
   border-top: 2px dotted var(--ticket-muted);
   border-radius: 0 0 var(--radius-ticket) var(--radius-ticket);
-  background: var(--ticket) url('../../shared/assets/grain-paper.png');
+  background: var(--ticket) var(--grain-paper);
   mask:
     radial-gradient(circle var(--notch) at 0 0, transparent 96%, #000) 0 0 / 51% 100% no-repeat,
     radial-gradient(circle var(--notch) at 100% 0, transparent 96%, #000) 100% 0 / 51% 100%

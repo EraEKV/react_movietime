@@ -45,10 +45,10 @@ export const TAB_BAR_NAV: NavItem[] = [
    switch inside it, lists belong to the library, the profile opens from the avatar. */
 const HOME: NavItem = { to: '/', label: 'nav.home', icon: 'home' }
 const CATALOG: NavItem = {
-  to: '/movies',
+  to: '/catalog',
   label: 'nav.catalog',
   icon: 'compass',
-  alsoActiveOn: ['/series', '/collection'],
+  alsoActiveOn: ['/movies', '/series', '/collection', '/person'],
 }
 const LIBRARY: NavItem = {
   to: '/library',

@@ -293,7 +293,7 @@ export default function TonightPage() {
                 </Button>
               )
             )}
-            <ButtonLink to="/movies">{t('tonight.catalog')}</ButtonLink>
+            <ButtonLink to="/catalog">{t('tonight.catalog')}</ButtonLink>
           </div>
         </div>
       )}

@@ -21,6 +21,6 @@ it('keeps the profile tab in the current design', () => {
 
 it('has people instead of the profile in the new one, and one catalogue for both kinds', () => {
   setNewDesign(true)
-  expect(tabs('/series/1')).toEqual(['/', '/movies', '/planner', '/library', '/friends'])
-  expect(screen.getByRole('link', { current: 'page' })).toHaveAttribute('href', '/movies')
+  expect(tabs('/series/1')).toEqual(['/', '/catalog', '/planner', '/library', '/friends'])
+  expect(screen.getByRole('link', { current: 'page' })).toHaveAttribute('href', '/catalog')
 })

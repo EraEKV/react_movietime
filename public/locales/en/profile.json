@@ -178,5 +178,15 @@
     "pinned": "Pinned shelves",
     "noPinned": "Pin a shelf and it will stand here.",
     "recent": "Recent"
+  },
+  "look": {
+    "title": "Look",
+    "glass": "Transparency",
+    "glassNote": "Panels and buttons over pictures let the colour through",
+    "tint": "Colour of the poster",
+    "tintNote": "On Home the background changes with the card",
+    "grain": "Grain",
+    "grainNote": "A light texture on the page and on tickets",
+    "system": "Applies to this device. With “Reduce transparency” on in the system, the site opens without it at once."
   }
 }

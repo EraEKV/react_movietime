@@ -1,5 +1,14 @@
 {
   "type": {
+    "all": {
+      "title": "All",
+      "search": "Search movies and series",
+      "placeholder": "Search by title",
+      "loading": "Loading the catalogue",
+      "error": "We couldn’t load the catalogue",
+      "noMatch": "Nothing matches these filters",
+      "nonePage": "Nothing on this page"
+    },
     "movie": {
       "title": "Movies",
       "search": "Search movies",

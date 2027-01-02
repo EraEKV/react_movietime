@@ -40,7 +40,7 @@
 
 .main,
 .stub {
-  background: var(--ticket) url('../../shared/assets/grain-paper.png');
+  background: var(--ticket) var(--grain-paper);
 }
 
 /* Real holes on the tear line: what is under the ticket shows through them. */

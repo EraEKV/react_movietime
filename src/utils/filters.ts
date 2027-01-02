@@ -146,10 +146,13 @@ export const animePath = (mediaType: MediaType, page = 1, year = '') => {
 
 /* ---------- Parsing ---------- */
 
+/** What a catalogue shows: one kind, or both together (the new design). */
+export type CatalogKind = MediaType | 'all'
+
 export type FilterKey = 'genre' | 'year' | 'rating' | 'lang' | 'status' | 'runtime'
 
-/** Five filters per catalog: the fifth is status for series and max runtime for movies. */
-export function filterKeys(mediaType: MediaType): FilterKey[] {
+/** Five filters per catalog: the fifth is status for series and max runtime for the rest. */
+export function filterKeys(mediaType: CatalogKind): FilterKey[] {
   return ['genre', 'year', 'rating', 'lang', mediaType === 'tv' ? 'status' : 'runtime']
 }
 
@@ -160,7 +163,10 @@ const isOption = <V extends string>(options: Option<V>[], value: string): value 
   options.some((o) => o.value === value)
 
 /** Reads filters from URL params, dropping anything that isn't a known option. */
-export function parseFilters(searchParams: URLSearchParams, mediaType: MediaType): CatalogFilters {
+export function parseFilters(
+  searchParams: URLSearchParams,
+  mediaType: CatalogKind,
+): CatalogFilters {
   const get = (key: string) => searchParams.get(key) ?? ''
   const sort = get('sort')
 
@@ -171,14 +177,13 @@ export function parseFilters(searchParams: URLSearchParams, mediaType: MediaType
     rating: isOption(RATING_OPTIONS, get('rating')) ? get('rating') : '',
     lang: LANGUAGE_CODES.includes(get('lang')) ? get('lang') : '',
     status: mediaType === 'tv' && isOption(STATUS_OPTIONS, get('status')) ? get('status') : '',
-    runtime:
-      mediaType === 'movie' && isOption(RUNTIME_OPTIONS, get('runtime')) ? get('runtime') : '',
+    runtime: mediaType !== 'tv' && isOption(RUNTIME_OPTIONS, get('runtime')) ? get('runtime') : '',
     sort: isOption(SORT_OPTIONS, sort) ? sort : DEFAULT_SORT,
   }
 }
 
 /** How many filters differ from the defaults — shown on the mobile Filters button. */
-export function countActiveFilters(filters: CatalogFilters, mediaType: MediaType): number {
+export function countActiveFilters(filters: CatalogFilters, mediaType: CatalogKind): number {
   const active = filterKeys(mediaType).filter((key) => filters[key] !== '').length
   return active + Number(filters.sort !== DEFAULT_SORT)
 }
@@ -215,9 +220,10 @@ export function catalogPath(
     year: filters.year,
     minRating: filters.rating,
   }
+  const both = { ...params, maxRuntime: filters.runtime }
   return mediaType === 'movie'
-    ? endpoints.discoverMovies({ ...params, maxRuntime: filters.runtime })
-    : endpoints.discoverSeries({ ...params, status: filters.status })
+    ? endpoints.discoverMovies(both)
+    : endpoints.discoverSeries({ ...both, status: filters.status })
 }
 
 /**
