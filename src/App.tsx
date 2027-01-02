@@ -47,6 +47,7 @@ const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const RoomPage = lazy(() => import('./pages/RoomPage'))
 const TvPage = lazy(() => import('./pages/TvPage'))
 const TvBetaPage = lazy(() => import('./pages/TvBetaPage'))
+const TvMsxPage = lazy(() => import('./pages/TvMsxPage'))
 const WelcomePage = lazy(() => import('./pages/WelcomePage'))
 const TvLinkPage = lazy(() => import('./pages/TvLinkPage'))
 const OfflinePage = lazy(() => import('./pages/OfflinePage'))
@@ -103,6 +104,14 @@ export default function App() {
           element={
             <Suspense fallback={<PageLoader />}>
               <TvBetaPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="tv-beta"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <TvMsxPage />
             </Suspense>
           }
         />

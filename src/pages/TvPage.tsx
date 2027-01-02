@@ -15,7 +15,7 @@ import styles from './TvPage.module.css'
  * /tv, opened once in the TV's browser. No header and no sign-in: a code to link the TV, then
  * a waiting screen, then whatever the phone sends: what to watch, and the player after OK.
  */
-export default function TvPage({ base = '/tv' }: { base?: '/tv' | '/tvbeta' }) {
+export default function TvPage({ base = '/tv' }: { base?: '/tv' | '/tvbeta' | '/tv-beta' }) {
   // `catalog` has the words of the picker: asked for here, so opening it doesn't wait for them.
   const { t } = useTranslation(['tv', 'catalog'])
   const { code, linked, now, failed } = useTvReceiver()

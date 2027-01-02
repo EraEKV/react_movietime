@@ -288,10 +288,13 @@ the movement. A line at the bottom tells what the TV really sends. What works mo
 ### Movietime in an app on the TV
 
 A page can't switch off the pointer of a Samsung browser, which keeps the arrow keys. Media Station X
-from the TV's store opens an address in its own web view, where the keys reach the page: it reads
-`public/msx/start.json`, and the `link:` in it leads to `/tv`. Its `parameter` is required, so
-`home.json` is a screen with one button, for coming back. Back is an ordinary key there
-(`isBackKey`).
+from the TV's store opens an address in its own web view, where the keys should reach the page: it
+reads `public/msx/start.json`, whose `parameter` leads to `home.json`, a screen with two buttons:
+`/tv` and `/tv-beta`. The second is the same page with a line at the bottom that tells which keys
+come (`RemoteReport`, also on `/tvbeta`). Back is an ordinary key there (`isBackKey`).
+
+On Home the search stands over the deck when the actions under the deck still fit the screen
+(`hooks/useSearchOnTop.ts`), otherwise under it; the deck takes its size from the height that is left.
 
 ### Friends
 
