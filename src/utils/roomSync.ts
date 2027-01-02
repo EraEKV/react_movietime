@@ -29,6 +29,8 @@ export interface SyncDeps {
 
 /** Smaller differences are left alone: every correction is a visible jump. */
 export const DRIFT_S = 1.5
+/** Right after a change or coming in, the picture jumps anyway. */
+const FRESH_DRIFT_S = 1
 const CORRECT_EVERY_MS = 10_000
 /** Paused, a correction disturbs nobody, so everybody stands on the same picture. */
 const PAUSED_DRIFT_S = 0.5
@@ -315,7 +317,10 @@ export class RoomSync {
     // A video that stands still isn't late, it is loading: a seek would only start that over.
     const { fresh } = this
     this.fresh = false
-    if (off > DRIFT_S && (fresh || (moving && now - this.correctedAt > CORRECT_EVERY_MS))) {
+    if (
+      off > (fresh ? FRESH_DRIFT_S : DRIFT_S) &&
+      (fresh || (moving && now - this.correctedAt > CORRECT_EVERY_MS))
+    ) {
       this.correctedAt = now
       this.seek(this.target() + SEEK_S)
     }
