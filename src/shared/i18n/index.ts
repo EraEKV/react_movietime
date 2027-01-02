@@ -1,6 +1,7 @@
 import i18n, { type BackendModule, type CustomTypeOptions, type ParseKeys } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import type { Language } from '../types/preferences'
+import { isNewDesign } from '../lib/design'
 import { formatNumberWith } from './intl'
 
 /**
@@ -15,20 +16,51 @@ import { formatNumberWith } from './intl'
  * Files in `public/` keep their names, so the URL carries the build id: a new deploy changes it
  * and nobody keeps an old dictionary from the browser cache.
  */
+const load = async (language: string, name: string): Promise<Dictionary> => {
+  const response = await fetch(`/locales/${language}/${name}.json?v=${__BUILD_ID__}`)
+  if (!response.ok) throw new Error(`Dictionary ${language}/${name}: ${response.status}`)
+  return response.json() as Promise<Dictionary>
+}
+
+type Dictionary = { [key: string]: string | Dictionary }
+
+/** The texts of `over` in place of the same ones in `base`. */
+function overlay(base: Dictionary, over: Dictionary): Dictionary {
+  const merged = { ...base }
+  for (const [key, value] of Object.entries(over)) {
+    const own = merged[key]
+    merged[key] = typeof value === 'object' && typeof own === 'object' ? overlay(own, value) : value
+  }
+  return merged
+}
+
+/**
+ * The new design calls a list a shelf. `shelves.json` holds only the texts that say so, by
+ * dictionary. Once the old design is gone they move into the dictionaries themselves.
+ */
+const shelves = new Map<string, Promise<Dictionary>>()
+function shelfTexts(language: string): Promise<Dictionary> {
+  // Without them the page still reads well, so a failure is not an error.
+  const texts = shelves.get(language) ?? load(language, 'shelves').catch(() => ({}))
+  shelves.set(language, texts)
+  return texts
+}
+
+async function dictionary(language: string, namespace: string): Promise<Dictionary> {
+  if (!isNewDesign()) return load(language, namespace)
+  const [base, all] = await Promise.all([load(language, namespace), shelfTexts(language)])
+  const over = all[namespace]
+  return typeof over === 'object' ? overlay(base, over) : base
+}
+
 const lazyBackend: BackendModule = {
   type: 'backend',
   init() {},
   read(language, namespace, callback) {
-    fetch(`/locales/${language}/${namespace}.json?v=${__BUILD_ID__}`)
-      .then((response) => {
-        if (!response.ok) throw new Error(`Dictionary ${language}/${namespace}: ${response.status}`)
-        return response.json() as Promise<Record<string, unknown>>
-      })
-      .then(
-        (resources) => callback(null, resources),
-        (error: unknown) =>
-          callback(error instanceof Error ? error : new Error(String(error)), null),
-      )
+    dictionary(language, namespace).then(
+      (resources) => callback(null, resources),
+      (error: unknown) => callback(error instanceof Error ? error : new Error(String(error)), null),
+    )
   },
 }
 

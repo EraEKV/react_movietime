@@ -1,0 +1,224 @@
+{
+  "auth": {
+    "signup": {
+      "subtitle": "Your library, shelves and plans — synced across devices.",
+      "nameHint": "How friends see you in shared shelves and plans."
+    },
+    "verified": {
+      "body": "You’re all set: shelves and plans shared with this email will show up for you."
+    }
+  },
+  "catalog": {
+    "addToList": "Put {{title}} on a shelf"
+  },
+  "collection": {
+    "actions": {
+      "addAll": "Put all on a shelf"
+    },
+    "dialog": {
+      "title": "Put the collection on a shelf",
+      "body": "{{movies}} from “{{name}}” go onto the shelf you choose. Films that are already there are skipped.",
+      "pick": "Choose a shelf",
+      "loading": "Loading shelves",
+      "loadError": "We couldn’t load your shelves. Check your connection and try again.",
+      "noLists": "You don’t have any shelves yet. Make one from this collection:",
+      "newList": "New shelf “{{name}}”",
+      "added": "Added {{movies}} to “{{shelf}}”.",
+      "addedSome": "Added {{added}}, skipped {{skipped}} already on “{{list}}”.",
+      "alreadyAll": "All films are already on “{{list}}”.",
+      "created": "Created the shelf “{{shelf}}” with {{movies}}.",
+      "open": "Open the shelf"
+    }
+  },
+  "common": {
+    "nav": {
+      "lists": "Shelves"
+    },
+    "verify": {
+      "text": "Verify <strong>{{email}}</strong> to use shared shelves and plans."
+    }
+  },
+  "friends": {
+    "emptyBody": "You’ll see who is online, and each other’s public shelves and plans.",
+    "close": {
+      "none": {
+        "text": "Share your whole library, shelves and planner with each other. It starts only when you both agree."
+      },
+      "opensLists": "all shelves, private ones too"
+    },
+    "remove": {
+      "body": "You’ll both stop seeing each other here, and being close ends too. Your invite link is replaced. Shelves and plans you shared by email stay shared."
+    },
+    "page": {
+      "lists": "Shelves",
+      "listsError": "Couldn’t load the shelves",
+      "noLists": "No shelves yet",
+      "noPublicLists": "No public shelves"
+    },
+    "invite": {
+      "body": "You’ll see when the other is online, and each other’s public shelves and plans. Everything else stays private."
+    },
+    "users": {
+      "subtitle": "People on Movietime and their public shelves",
+      "listsOf": "Public shelves of {{name}}",
+      "moreLists_one": "{{count}} more shelf",
+      "moreLists_other": "{{count}} more shelves",
+      "publicLists": "Public shelves",
+      "showsLists": "your shelves open by link, except those shared with other people"
+    }
+  },
+  "home": {
+    "shared": {
+      "all": "All shelves"
+    },
+    "about": {
+      "plannerText": "Pick a series or a shelf, choose your evenings, and get a schedule with a finish date.",
+      "sharingText": "Share shelves and plans by link, or invite friends as editors or viewers. Everyone marks progress together."
+    }
+  },
+  "lists": {
+    "pageTitle": "Shelves · Movietime",
+    "title": "Shelves",
+    "new": "New shelf",
+    "myLists": "My shelves",
+    "listsCount_one": "{{count}} shelf",
+    "listsCount_other": "{{count}} shelves",
+    "loadingLists": "Loading shelves",
+    "loadingShared": "Loading shared shelves",
+    "loadError": "We couldn’t load your shelves",
+    "sharedError": "We couldn’t load shared shelves",
+    "emptyTitle": "No shelves yet",
+    "emptyBody": "Collect titles for a mood, a marathon or a friend. You can share any shelf later.",
+    "createFirst": "Create your first shelf",
+    "verifyBanner": "Confirm your email to see shelves friends share with you.",
+    "sharedEmpty": "When a friend shares a shelf with {{email}}, it shows up here.",
+    "form": {
+      "newTitle": "New shelf",
+      "editTitle": "Edit shelf",
+      "create": "Create shelf",
+      "created": "Shelf created",
+      "loading": "Loading shelf",
+      "loadError": "We couldn’t load this shelf",
+      "cantEdit": "You can’t edit this shelf",
+      "goLists": "Go to shelves"
+    },
+    "validation": {
+      "nameRequired": "Give your shelf a name."
+    },
+    "items": {
+      "titlesIn": "Titles on this shelf",
+      "remove": "Take off the shelf"
+    },
+    "note": {
+      "placeholder": "Why is it on this shelf?"
+    },
+    "errors": {
+      "permission": "You don’t have permission to change this shelf.",
+      "notFound": "This shelf no longer exists."
+    },
+    "page": {
+      "missingTitle": "This shelf doesn’t exist",
+      "missingBody": "It may have been deleted, or the link is wrong. Private shelves open only for their owner and members.",
+      "goLists": "Go to shelves",
+      "loadError": "We couldn’t load this shelf",
+      "loading": "Loading shelf",
+      "removed": "Removed “{{title}}”",
+      "deleted": "Deleted “{{name}}”",
+      "left": "You left “{{name}}”",
+      "copied": "Copied “{{name}}” to your shelves",
+      "copy": "Copy to my shelves",
+      "emptyTitle": "This shelf is empty",
+      "viewerBanner": "You can view this shelf. Ask {{owner}} for editor access to add titles.",
+      "linkBannerUser": "You’re viewing a shared link. Copy it to your shelves to make changes.",
+      "linkBannerGuest": "You’re viewing a shared link. Sign in to copy it to your shelves.",
+      "deleteTitle": "Delete “{{name}}”?",
+      "deleteBody": "The shelf and its {{titles}} will be deleted. Your library isn’t affected.",
+      "deleteConfirm": "Delete shelf",
+      "leaveTitle": "Leave “{{name}}”?",
+      "leaveBody": "You’ll lose access to this shelf. To come back, ask {{owner}} to invite you again.",
+      "leaveConfirm": "Leave shelf",
+      "moreActions": "More shelf actions",
+      "editList": "Edit shelf",
+      "friendBanner": "You see this because you and {{owner}} are close friends. Copy it to your shelves to make changes."
+    }
+  },
+  "notifications": {
+    "emptyHint": "You will see it here when someone wants to be friends, shares a shelf or a plan with you, or suggests a film for your marathon.",
+    "shared": {
+      "lists": {
+        "editor": "{{name}} invited you to edit the shelf “{{title}}”",
+        "viewer": "{{name}} shared the shelf “{{title}}” with you to view"
+      }
+    }
+  },
+  "planner": {
+    "emptyBody": "Turn a series or a shelf into a schedule: pick your evenings and Movietime works out the finish date.",
+    "errors": {
+      "listMissing": "This shelf doesn’t exist or isn’t shared with you."
+    },
+    "new": {
+      "listError": "We couldn’t load this shelf",
+      "emptyList": "This shelf has no movies yet. Add some to the shelf, or pick a series instead."
+    },
+    "source": {
+      "list": "Shelf",
+      "yourLists": "Your shelves",
+      "listsError": "We couldn’t load your shelves",
+      "loadingLists": "Loading shelves",
+      "newList": "New shelf",
+      "noLists": "You don’t have any shelves yet. Make one with the movies for your marathon."
+    },
+    "start": {
+      "leftOut_one": "{{count}} series on this shelf is left out: a marathon plans movies. Plan a series on its own.",
+      "leftOut_other": "{{count}} series on this shelf are left out: a marathon plans movies. Plan a series on its own."
+    },
+    "preview": {
+      "pickFirst": "Pick a series or a shelf"
+    },
+    "one": {
+      "shelf": "Shelf"
+    }
+  },
+  "profile": {
+    "counters": {
+      "lists": "Shelves",
+      "listsUnit_one": "shelf",
+      "listsUnit_other": "shelves"
+    },
+    "activity": {
+      "emptyBody": "Titles you add, shelves you create and sessions you watch will show up here."
+    },
+    "feed": {
+      "createdList": "Created the shelf"
+    },
+    "settings": {
+      "verifyNote": "Verify it to share shelves and plans with friends.",
+      "push": {
+        "hint": "Get a notice when a friend shares a shelf or plan with you or changes your access. Works even when Movietime is closed."
+      },
+      "reset": {
+        "note": "If the app looks outdated or behaves oddly, clear everything it keeps on this device and load the latest version. You’ll need to sign in again; your library and shelves stay in your account."
+      }
+    },
+    "name": {
+      "hint": "Friends see this on shared shelves and plans. {{length}}/{{max}}"
+    }
+  },
+  "sharing": {
+    "share": {
+      "linkHint": "Read-only. Your friends also see it on your page, and everyone in Users if you’re shown there. Visitors can copy it to their own shelves after signing in."
+    },
+    "add": {
+      "title": "Add titles to “{{name}}”"
+    },
+    "addTo": {
+      "title": "Put “{{title}}” on a shelf",
+      "button": "Add to shelf",
+      "loadError": "We couldn’t load your shelves. Check your connection and try again.",
+      "empty": "You don’t have any shelves yet. Create one, then add “{{title}}” from here or from the shelf itself.",
+      "loading": "Loading shelves",
+      "yourLists": "Your shelves",
+      "new": "New shelf"
+    }
+  }
+}
