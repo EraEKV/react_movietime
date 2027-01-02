@@ -7,6 +7,8 @@ interface PosterRowProps {
   /** <li> items, usually PosterCards. */
   children: ReactNode
   label: string
+  /** For PosterGrid, which takes its place: a row has no columns. */
+  dense?: boolean
 }
 
 /** One horizontal, swipeable row of posters (Home sections). Scroll snaps to each poster. */

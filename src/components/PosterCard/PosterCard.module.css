@@ -166,3 +166,15 @@
   margin-top: -6px;
   font-size: 14px;
 }
+
+@media (max-width: 767px) {
+  :where(:global([data-design='2'])) .dense {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-2);
+  }
+
+  :where(:global([data-design='2'])) .dense .title {
+    font-size: 14px;
+    line-height: 18px;
+  }
+}

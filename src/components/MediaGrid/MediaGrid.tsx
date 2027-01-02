@@ -29,7 +29,7 @@ export default function MediaGrid({
   const newDesign = useNewDesign()
   const List = layout === 'row' ? PosterRow : PosterGrid
   return (
-    <List label={label}>
+    <List label={label} dense>
       {items.map((item) => (
         // The media key is unique across movies and series and stable between re-fetches.
         <li key={mediaKey(item.mediaType, item.id)}>
