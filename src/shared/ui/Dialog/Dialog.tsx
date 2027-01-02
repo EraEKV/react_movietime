@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { cx } from '../../lib/cx'
 import IconButton from '../IconButton/IconButton'
 import styles from './Dialog.module.css'
@@ -44,7 +45,9 @@ export default function Dialog({
     if (event.target === event.currentTarget) onClose()
   }
 
-  return (
+  // In <body>, not where it was opened: the top layer keeps the colours of its parent, and a
+  // dialog opened from a dark cover would be dark in the light theme.
+  return createPortal(
     <dialog
       ref={ref}
       className={cx(styles.dialog, variant === 'sheet' && styles.sheet)}
@@ -66,6 +69,7 @@ export default function Dialog({
       {/* Children mount only while open, so their state resets every time. */}
       {open && <div className={styles.body}>{children}</div>}
       {open && footer && <div className={styles.footer}>{footer}</div>}
-    </dialog>
+    </dialog>,
+    document.body,
   )
 }

@@ -11,7 +11,8 @@
 }
 
 /* An open menu hangs below the cover: over what comes next, under the header. */
-.cover:has([role='menu']) {
+.cover:has([role='menu']),
+.cover:has([role='dialog']) {
   z-index: 6;
 }
 

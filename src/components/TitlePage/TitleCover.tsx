@@ -1,23 +1,19 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../hooks/useAuth'
 import type { KinopoiskSearch } from '../../hooks/useKinopoiskSearch'
-import { useLibraryEntry } from '../../hooks/useLibrary'
 import { imageUrl } from '../../shared/api/tmdb'
 import { useImageFailed } from '../../shared/hooks/useImageFailed'
-import { formatNumber } from '../../shared/lib/format'
 import BackButton from '../../shared/ui/BackButton/BackButton'
-import Button from '../../shared/ui/Button/Button'
 import Chip from '../../shared/ui/Chip/Chip'
 import Icon from '../../shared/ui/Icon/Icon'
 import type { LibraryMedia } from '../../types/library'
 import type { Genre } from '../../types/tmdb'
 import { libraryToListMedia } from '../../utils/lists'
-import { mediaKey } from '../../utils/media'
 import AddToListButton from '../AddToList/AddToListButton'
 import Cover from '../Cover/Cover'
 import WatchOnTvButton from '../Tv/WatchOnTvButton'
-import YourScore from '../YourScore/YourScore'
+import RateButton from './RateButton'
 import RecommendButton from './RecommendButton'
 import SaveAction from './SaveAction'
 import ShareButton from './ShareButton'
@@ -33,6 +29,8 @@ interface TitleCoverProps {
   /** One line under the name: the original title, years, length, who made it. */
   line: string
   ratings: ReactNode
+  /** The line from the poster, when there is one. */
+  tagline?: string
   overview: string
   /** The big buttons that open the player. */
   watch: ReactNode
@@ -40,11 +38,10 @@ interface TitleCoverProps {
 
 /** The top of a title page: what it is and everything that can be done with it. */
 export default function TitleCover(props: TitleCoverProps) {
-  const { media, kp, backdropPath, genres, genreTo, line, ratings, overview, watch } = props
+  const { media, kp, backdropPath, genres, genreTo, line, ratings, tagline, overview, watch } =
+    props
   const { t } = useTranslation(['catalog', 'common'])
   const { user } = useAuth()
-  const entry = useLibraryEntry(mediaKey(media.mediaType, media.tmdbId))
-  const [rating, setRating] = useState(false)
   const poster = imageUrl(media.posterPath, 'w500')
   const image = useImageFailed(poster)
 
@@ -80,22 +77,14 @@ export default function TitleCover(props: TitleCoverProps) {
         </div>
         <div className={styles.about}>
           {ratings}
+          {tagline && <p className={styles.tagline}>{tagline}</p>}
           <p className={styles.overview}>{overview || t('common:title.noOverview')}</p>
           <div className={styles.actions}>
             {watch}
             <SaveAction media={media} />
           </div>
           <div className={styles.quiet}>
-            <Button
-              variant="ghost"
-              icon="star"
-              aria-expanded={rating}
-              onClick={() => setRating(!rating)}
-            >
-              {entry?.score
-                ? t('page.yourScore', { score: formatNumber(entry.score) })
-                : t('page.rate')}
-            </Button>
+            <RateButton media={media} />
             {user && <RecommendButton media={media} />}
             <AddToListButton
               media={libraryToListMedia(media)}
@@ -106,7 +95,6 @@ export default function TitleCover(props: TitleCoverProps) {
             <ShareButton title={media.title} />
             <WatchOnTvButton kp={kp} media={media} variant="ghost" disabled={kp.step === 'found'} />
           </div>
-          {rating && <YourScore media={media} />}
         </div>
       </div>
     </Cover>
