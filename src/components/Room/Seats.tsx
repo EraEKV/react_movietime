@@ -10,6 +10,7 @@ import { cx } from '../../shared/lib/cx'
 import Button from '../../shared/ui/Button/Button'
 import Icon from '../../shared/ui/Icon/Icon'
 import Menu, { type MenuItem } from '../../shared/ui/Menu/Menu'
+import MiniTicket from '../Ticket/MiniTicket'
 import PersonAvatar from './PersonAvatar'
 import styles from './Seats.module.css'
 
@@ -96,7 +97,7 @@ export default function Seats(props: SeatsProps) {
               onClick={onInvite}
             >
               <PersonAvatar person={guest} size={48} />
-              <span className={styles.ticket} aria-hidden="true" />
+              <MiniTicket width={58} className={styles.ticket} />
             </button>
             <b>{guest.name}</b>
           </li>

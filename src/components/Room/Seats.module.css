@@ -82,20 +82,25 @@
 }
 
 .awaited .face > :first-child {
-  opacity: 0.4;
+  opacity: 0.55;
 }
 
 .ticket {
   position: absolute;
-  top: 12px;
-  left: -4px;
-  width: 56px;
-  height: 26px;
-  border-radius: 7px;
-  background:
-    linear-gradient(var(--ticket-muted), var(--ticket-muted)) 38px 0 / 2px 100% no-repeat,
-    var(--ticket);
+  bottom: -5px;
+  left: -5px;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
   transform: rotate(-8deg);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.button:hover .ticket {
+  transform: rotate(-3deg) translateY(-2px);
+}
+
+.remind > button {
+  flex: none;
+  white-space: nowrap;
 }
 
 .remind {

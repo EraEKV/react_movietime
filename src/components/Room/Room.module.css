@@ -165,7 +165,17 @@
 
 .tabs {
   flex: none;
-  padding: 0 var(--space-1);
+  padding: var(--space-1) var(--space-3);
+}
+
+/* Two halves of the panel, as wide as the call above them. */
+.tabs > [role='tablist'] {
+  width: 100%;
+}
+
+.tabs > [role='tablist'] > * {
+  flex: 1;
+  justify-content: center;
 }
 
 .tabPanel {
@@ -494,7 +504,7 @@
   }
 }
 .since {
-  margin: 0 var(--space-1) 0 0;
+  margin: 0 var(--space-1) 0 var(--space-2);
   color: var(--text-muted);
   font-size: 14px;
   white-space: nowrap;
@@ -566,13 +576,14 @@
 }
 
 /* Somebody has come in: a small ticket with its stub torn off. */
-.event[data-event='joined']::before {
-  align-self: center;
-  width: 52px;
-  height: 24px;
-  border-radius: 6px;
-  background:
-    linear-gradient(var(--ticket), var(--ticket)) 0 0 / 34px 100% no-repeat,
-    linear-gradient(var(--ticket), var(--ticket)) 100% 0 / 14px 100% no-repeat;
-  content: '';
+.event[data-event='joined'] {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.event[data-event='joined'] > svg {
+  flex: none;
 }

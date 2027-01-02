@@ -5,6 +5,7 @@ import Button from '../../shared/ui/Button/Button'
 import IconButton from '../../shared/ui/IconButton/IconButton'
 import { cx } from '../../shared/lib/cx'
 import { eventText } from './eventText'
+import MiniTicket from '../Ticket/MiniTicket'
 import PersonAvatar from './PersonAvatar'
 import styles from './Room.module.css'
 
@@ -80,6 +81,7 @@ export default function RoomChat({ log, people, me, onSend }: RoomChatProps) {
           const event = eventText(entry, t)
           return (
             <li key={entry.id} className={styles.event} data-event={entry.kind}>
+              {entry.kind === 'joined' && <MiniTicket torn width={64} />}
               {event.text}
               {event.time && <span className={styles.time}>{event.time}</span>}
             </li>

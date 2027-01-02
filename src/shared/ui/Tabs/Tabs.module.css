@@ -4,6 +4,8 @@
   overflow-x: auto;
   scrollbar-width: none;
   align-self: flex-start;
+  /* As wide as its tabs, also in a plain box. */
+  width: fit-content;
   max-width: 100%;
   padding: var(--space-1);
   border: 1px solid var(--border-strong);
