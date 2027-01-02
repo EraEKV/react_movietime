@@ -521,11 +521,29 @@ describe('the chat and the call', () => {
 
   it('invites again only after a minute, and only from inside', async () => {
     await watching('aidar')
-    expect(await room.invite('marat', 'aliya')).toBe('forbidden')
-    expect(await room.invite('aidar', 'aliya')).toEqual({ title: 'Night Air', name: 'Aidar' })
-    expect(await room.invite('dana', 'aliya')).toBe('too-many')
+    const aliya = { name: 'Aliya', photoURL: null, avatar: null }
+    expect(await room.invite('marat', 'aliya', aliya)).toBe('forbidden')
+    expect(await room.invite('aidar', 'aliya', aliya)).toEqual({
+      title: 'Night Air',
+      name: 'Aidar',
+      again: false,
+    })
+    expect(await room.invite('dana', 'aliya', aliya)).toBe('too-many')
     now += 61_000
-    expect(await room.invite('dana', 'aliya')).toMatchObject({ name: 'Dana' })
+    expect(await room.invite('dana', 'aliya', aliya)).toMatchObject({ name: 'Dana', again: true })
+  })
+
+  it('shows who is awaited until they come, and not again after they leave', async () => {
+    const [dana] = await watching('aidar')
+    const card = { name: 'Aliya', photoURL: null, avatar: null }
+    await room.invite('dana', 'aliya', card)
+    now += 61_000
+    await room.invite('aidar', 'aliya', card)
+    expect(dana?.view.awaited).toEqual([{ ...card, uid: 'aliya', by: 'aidar', at: now }])
+    const aliya = await join('aliya')
+    expect(dana?.view.awaited).toEqual([])
+    await say(aliya, { type: 'leave' })
+    expect(dana?.view.awaited).toEqual([])
   })
 })
 

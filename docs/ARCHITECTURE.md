@@ -239,6 +239,9 @@ people, on a computer, with Player 3 only: it is the one that takes commands and
 - **Time together** (`togetherSince` in `RoomView`) is kept by the room, so a reload doesn't start it
   over; it does once somebody was alone. Whoever runs the room has a bar under the video: pause for
   everybody is the usual `pause`, "mute everybody" is a `mute` for each open microphone.
+- **Who hasn't come** (`awaited` in `RoomView`): the room remembers the invited until they enter.
+  "Remind" is the same invitation once more, at most once a minute and only by the friend who sent it:
+  it renews the one notification of this room and sends a push with `renotify`, so the phone sounds.
 - **The room decides** (`worker/room.ts`, a Durable Object behind `worker/rooms.ts`; messages in
   `api/_lib/room.ts`). It holds who is in, who runs the room, what is watched and the chat, and
   deletes all of it half an hour after the last person has left. Nothing of it is in Firestore.

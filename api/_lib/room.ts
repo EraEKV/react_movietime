@@ -61,6 +61,18 @@ export interface RoomPerson extends RoomCard {
   noVoice: boolean
 }
 
+/** Invited and not here yet. */
+export interface RoomGuest extends RoomCard {
+  uid: string
+  /** Who has invited them last: only a friend may remind them. */
+  by: string
+  /** Server time, ms. */
+  at: number
+}
+
+/** The same person gets an invitation or a reminder at most this often. */
+export const INVITE_AGAIN_MS = 60_000
+
 /** In the call; null on a person means they are not. */
 export interface VoiceState {
   muted: boolean
@@ -97,6 +109,8 @@ export interface RoomView {
   voice: boolean
   /** Since when there are at least two people, server time; null while somebody is alone. */
   togetherSince?: number | null
+  /** Who has a ticket and hasn't come, the first invited first. */
+  awaited?: RoomGuest[]
 }
 
 interface EntryBase {

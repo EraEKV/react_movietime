@@ -135,12 +135,23 @@ const ROOM_TITLE = {
   kk: (name: string) => `${name} бірге көруге шақырады`,
 } satisfies Record<Locale, (name: string) => string>
 
-/** An invitation to a room for watching together. */
-export function roomMessage(locale: Locale, p: { from: string; title: string; id: string }) {
+const REMIND_TITLE = {
+  en: (name: string) => `${name} is waiting for you`,
+  ru: (name: string) => `${name} ждёт вас в комнате`,
+  kk: (name: string) => `${name} сізді бөлмеде күтіп отыр`,
+} satisfies Record<Locale, (name: string) => string>
+
+/** An invitation to a room for watching together, or a reminder of it. */
+export function roomMessage(
+  locale: Locale,
+  p: { from: string; title: string; id: string; again?: boolean },
+) {
   return {
-    title: ROOM_TITLE[locale](p.from.slice(0, 80) || 'Movietime'),
+    title: (p.again ? REMIND_TITLE : ROOM_TITLE)[locale](p.from.slice(0, 80) || 'Movietime'),
     body: p.title.slice(0, 120),
     url: `/room/${p.id}`,
     tag: `room:${p.id}`,
+    // Without it the phone would swap the text in silence.
+    renotify: p.again === true,
   }
 }

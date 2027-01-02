@@ -226,5 +226,10 @@
     "top": "Movietime · Room",
     "bottom": "A session for two or more",
     "stub": "Seats"
+  },
+  "seats": {
+    "sent": "ticket sent",
+    "remind": "Remind",
+    "failed": "not sent, try again"
   }
 }

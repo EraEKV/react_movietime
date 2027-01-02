@@ -12,6 +12,7 @@ import Menu, { type MenuItem } from '../../shared/ui/Menu/Menu'
 import Tabs from '../../shared/ui/Tabs/Tabs'
 import { useNewDesign } from '../../shared/hooks/useNewDesign'
 import { clockTime } from '../../utils/roomLine'
+import { inviteToRoom } from '../../services/roomService'
 import InviteFriends from './InviteFriends'
 import Seats from './Seats'
 import VoiceBar, { MicButton, type Call } from './VoiceBar'
@@ -199,6 +200,9 @@ export default function RoomPanel(props: RoomPanelProps) {
       {newDesign ? (
         <Seats
           people={room.people}
+          awaited={room.awaited ?? []}
+          now={props.now}
+          onRemind={(uid) => inviteToRoom(room.id, uid)}
           me={me}
           owner={room.owner}
           talking={call.talking}
