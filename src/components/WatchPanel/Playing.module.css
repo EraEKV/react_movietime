@@ -35,17 +35,6 @@
   background: var(--surface);
 }
 
-.local {
-  margin-bottom: var(--space-3);
-  color: var(--warning);
-  font-size: 14px;
-  line-height: 20px;
-}
-
-.local a {
-  text-decoration: underline;
-}
-
 .reopens {
   display: flex;
   align-items: center;

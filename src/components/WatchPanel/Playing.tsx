@@ -21,6 +21,7 @@ import type { WatchSignal } from '../../utils/watchEnd'
 import EpisodeRow, { type EpisodeMarks } from '../EpisodePicker/EpisodeRow'
 import PlayerPicker from '../EpisodePicker/PlayerPicker'
 import IframePlayer from '../IframePlayer/IframePlayer'
+import LocalAddress from '../IframePlayer/LocalAddress'
 import AfterWatch from './AfterWatch'
 import { STARTED_SECONDS } from './started'
 import type { SeriesInfo } from './TitlePlayer'
@@ -150,7 +151,7 @@ export default function Playing({
   return (
     <div className={shown ? styles.withEpisodes : undefined}>
       <div className={styles.video}>
-        {import.meta.env.DEV && reportsTime(player.number) && <LocalAddress />}
+        {reportsTime(player.number) && <LocalAddress />}
         <IframePlayer
           kpId={kpId}
           source={{
@@ -264,21 +265,5 @@ export default function Playing({
         </div>
       )}
     </div>
-  )
-}
-
-/**
- * Only while developing. Player 3 answers "content not found" to an address without a dot, such
- * as localhost; the same server under movietime.localhost is fine.
- */
-function LocalAddress() {
-  const { protocol, hostname, port, pathname } = window.location
-  if (hostname !== 'localhost') return null
-  const address = `movietime.localhost:${port}`
-  return (
-    <p className={styles.local}>
-      Player 3 doesn’t work on localhost. Open{' '}
-      <a href={`${protocol}//${address}${pathname}`}>{address}</a> instead.
-    </p>
   )
 }

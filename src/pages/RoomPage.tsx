@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { isRoomId, type RoomPeek } from '../../api/_lib/room'
+import LocalAddress from '../components/IframePlayer/LocalAddress'
 import Room from '../components/Room/Room'
 import RoomClosed from '../components/Room/RoomClosed'
 import styles from '../components/Room/Door.module.css'
@@ -72,6 +73,7 @@ export default function RoomPage() {
   return (
     <>
       <title>{t('pageTitle')}</title>
+      <LocalAddress />
       {content}
     </>
   )

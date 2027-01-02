@@ -121,7 +121,7 @@
   "line": {
     "lost": "The connection is lost. Coming back…",
     "connecting": "Coming into the room…",
-    "tap": "Press play in the player: the browser doesn’t start the video by itself.",
+    "tap": "The video hasn’t started. Press play in the player.",
     "loading": "The video is loading. There may be an advert first.",
     "alone": "The video is ready. Invite friends or start now.",
     "waiting": "Waiting for: {{names}}",
