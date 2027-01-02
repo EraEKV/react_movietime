@@ -5,6 +5,7 @@ import styles from '../components/auth/AuthLayout.module.css'
 import Banner from '../shared/ui/Banner/Banner'
 import Button from '../shared/ui/Button/Button'
 import Icon from '../shared/ui/Icon/Icon'
+import { useNewDesign } from '../shared/hooks/useNewDesign'
 import { useAuth } from '../hooks/useAuth'
 import { safeRedirect } from '../shared/lib/redirect'
 
@@ -15,6 +16,7 @@ export default function VerifyEmailPage() {
   const [searchParams] = useSearchParams()
   const next = safeRedirect(searchParams.get('redirect'))
   const { user, pending, error, resendVerification, refreshUser, signOut } = useAuth()
+  const newDesign = useNewDesign()
   const [notice, setNotice] = useState<string | null>(null)
 
   const verified = user?.emailVerified ?? false
@@ -50,6 +52,52 @@ export default function VerifyEmailPage() {
         <p className={styles.subtitle}>{t('verified.body')}</p>
         <Button variant="primary" size="lg" block onClick={() => navigate(next, { replace: true })}>
           {t('verify.continue')}
+        </Button>
+      </>
+    )
+  }
+
+  if (newDesign) {
+    return (
+      <>
+        <title>{t('verify.pageTitle')}</title>
+        <div className={styles.heading}>
+          <h1 className={styles.title}>{t('verify.title')}</h1>
+          <p className={styles.subtitle}>{t('seat.verifyNote')}</p>
+        </div>
+        <div className={styles.letter}>
+          <span>
+            <small>{t('seat.sentTitle')}</small>
+            <b>{user?.email}</b>
+            <span>{t('seat.sentNote')}</span>
+          </span>
+          <span aria-hidden="true">
+            <Icon name="mail" size={24} />
+          </span>
+        </div>
+        {error && <Banner tone="warning">{error.message}</Banner>}
+        {notice && !error && (
+          <p className={styles.subtitle} role="status">
+            {notice}
+          </p>
+        )}
+        <Button
+          variant="primary"
+          size="lg"
+          block
+          loading={pending === 'verify'}
+          onClick={() => void handleCheck()}
+        >
+          {t('seat.done')}
+        </Button>
+        <div className={styles.pair}>
+          <Button disabled={pending !== null} onClick={() => void handleResend()}>
+            {t('verify.resend')}
+          </Button>
+          <Button onClick={handleChangeEmail}>{t('verify.change')}</Button>
+        </div>
+        <Button variant="ghost" onClick={() => navigate(next, { replace: true })}>
+          {t('seat.later')}
         </Button>
       </>
     )

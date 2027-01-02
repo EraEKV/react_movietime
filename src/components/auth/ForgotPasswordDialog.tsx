@@ -17,7 +17,7 @@ interface ForgotPasswordDialogProps {
 type Status = 'idle' | 'sending' | 'sent'
 
 // Local state only: nothing else in the app cares about a reset request.
-function ResetForm({ initialEmail, onClose }: Omit<ForgotPasswordDialogProps, 'open'>) {
+export function ResetForm({ initialEmail, onClose }: Omit<ForgotPasswordDialogProps, 'open'>) {
   const { t } = useTranslation('auth')
   const [email, setEmail] = useState(initialEmail)
   const [status, setStatus] = useState<Status>('idle')

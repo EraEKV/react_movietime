@@ -2,12 +2,14 @@ import { useTranslation } from 'react-i18next'
 import { useEffect, type FormEvent } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import styles from '../components/auth/AuthLayout.module.css'
+import AuthModes from '../components/auth/AuthModes'
 import GoogleButton from '../components/auth/GoogleButton'
 import Banner from '../shared/ui/Banner/Banner'
 import Button from '../shared/ui/Button/Button'
 import PasswordChecklist from '../shared/ui/PasswordChecklist/PasswordChecklist'
 import TextField from '../shared/ui/TextField/TextField'
 import { useAuth } from '../hooks/useAuth'
+import { useNewDesign } from '../shared/hooks/useNewDesign'
 import { useForm } from '../shared/hooks/useForm'
 import { errorField } from '../utils/firebaseErrors'
 import {
@@ -25,6 +27,7 @@ export default function SignupPage() {
   const { search } = useLocation()
   // An invite link carries the invited address; the person can still change it.
   const invitedEmail = useSearchParams()[0].get('email')?.trim().slice(0, 254) ?? ''
+  const newDesign = useNewDesign()
   const { signUp, pending, error, clearError } = useAuth()
   const form = useForm<Field>(
     { displayName: '', email: invitedEmail, password: '', confirm: '' },
@@ -59,8 +62,9 @@ export default function SignupPage() {
       <title>{t('signup.pageTitle')}</title>
       <div className={styles.heading}>
         <h1 className={styles.title}>{t('signup.title')}</h1>
-        <p className={styles.subtitle}>{t('signup.subtitle')}</p>
+        <p className={styles.subtitle}>{t(newDesign ? 'seat.signupNote' : 'signup.subtitle')}</p>
       </div>
+      {newDesign && <AuthModes />}
 
       {error && !serverField && <Banner tone="warning">{error.message}</Banner>}
 
@@ -77,6 +81,7 @@ export default function SignupPage() {
           hint={t('signup.nameHint')}
           maxLength={DISPLAY_NAME_MAX}
           autoComplete="nickname"
+          icon={newDesign ? 'user' : undefined}
         />
         <TextField
           label={t('email')}
@@ -87,6 +92,7 @@ export default function SignupPage() {
           error={fieldError('email')}
           autoComplete="email"
           placeholder={t('emailPlaceholder')}
+          icon={newDesign ? 'mail' : undefined}
         />
         <div className={styles.passwordGroup}>
           <TextField
@@ -121,12 +127,14 @@ export default function SignupPage() {
         </Button>
       </form>
 
-      <p className={styles.footer}>
-        {t('signup.haveAccount')}
-        <Link to={`/login${search}`} className={styles.link}>
-          {t('signup.signIn')}
-        </Link>
-      </p>
+      {!newDesign && (
+        <p className={styles.footer}>
+          {t('signup.haveAccount')}
+          <Link to={`/login${search}`} className={styles.link}>
+            {t('signup.signIn')}
+          </Link>
+        </p>
+      )}
     </>
   )
 }
