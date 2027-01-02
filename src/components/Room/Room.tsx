@@ -72,7 +72,10 @@ export default function Room({ id, me, mediaKey, kpId, mic = false, onComeBack }
     client.start()
     return () => client.stop()
   }, [client])
-  const { status, reason, room, log } = useSyncExternalStore(client.subscribe, client.getSnapshot)
+  const { status, reason, room, log, unsent } = useSyncExternalStore(
+    client.subscribe,
+    client.getSnapshot,
+  )
   useNow(1000)
   const call = useRoomCall(client, me)
 
@@ -404,7 +407,8 @@ export default function Room({ id, me, mediaKey, kpId, mic = false, onComeBack }
               log={log}
               people={room.people}
               me={me}
-              onSend={(text) => client.send({ type: 'text', text })}
+              unsent={unsent}
+              onSend={(text) => client.say(me, text)}
             />
           }
           video={

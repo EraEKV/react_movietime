@@ -101,7 +101,8 @@
     "label": "Chat of the room",
     "placeholder": "Message…",
     "send": "Send",
-    "new": "New messages"
+    "new": "New messages",
+    "sending": "Sending…"
   },
   "event": {
     "created": "The room is open",
