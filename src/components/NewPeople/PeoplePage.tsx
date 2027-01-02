@@ -14,6 +14,7 @@ import { useKnownPeople } from '../../hooks/useKnownPeople'
 import { imageUrl } from '../../shared/api/tmdb'
 import { useTimedState } from '../../shared/hooks/useTimedState'
 import { noticeFromState } from '../../shared/lib/notice'
+import { cx } from '../../shared/lib/cx'
 import Banner from '../../shared/ui/Banner/Banner'
 import Button from '../../shared/ui/Button/Button'
 import ButtonLink from '../../shared/ui/ButtonLink/ButtonLink'
@@ -209,7 +210,18 @@ function TopShelf({ uid, reach }: { uid: string; reach: ListsReach }) {
   if (lists.status === 'error') return <p className={styles.shelf}>{t('page.listsError')}</p>
   if (!lists.data) return <Skeleton height={140} radius="sm" />
   const list = lists.data.find((one) => one.pinned) ?? lists.data[0]
-  if (!list) return <p className={styles.shelf}>{t('page.noPublicLists')}</p>
+  if (!list) {
+    return (
+      <div className={styles.shelf}>
+        <span className={cx(styles.covers, styles.empty)} aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
+        <span>{t('people.noShelves')}</span>
+      </div>
+    )
+  }
   return (
     <Link to={`/lists/${list.id}`} className={styles.shelf}>
       <span className={styles.covers} aria-hidden="true">
@@ -334,13 +346,17 @@ function Everyone({ query, uid, say }: { query: string; uid: string; say: Say })
   const directory = useDirectory(query)
   const entry = useDirectoryEntry(uid)
   const known = useKnownPeople()
-  const people = directory.people.filter((person) => person.uid !== uid)
+  // Friends are above already; a search still finds them.
+  const friends = new Set(query ? [] : known?.friendships.map((friend) => friend.uid))
+  const people = directory.people.filter((person) => person.uid !== uid && !friends.has(person.uid))
   return (
     <section aria-labelledby="everyone">
-      <h2 id="everyone">{t('people.everyone')}</h2>
-      {query === '' && entry.status === 'success' && (
-        <ListedBanner uid={uid} listed={entry.data !== null} onMessage={say} />
-      )}
+      <div className={styles.everyoneHead}>
+        <h2 id="everyone">{t('people.everyone')}</h2>
+        {query === '' && entry.status === 'success' && (
+          <ListedBanner uid={uid} listed={entry.data !== null} onMessage={say} />
+        )}
+      </div>
       {directory.status === 'error' ? (
         <ErrorState title={t('users.loadError')} onRetry={directory.retry} headingLevel="h3" />
       ) : directory.status === 'loading' ? (

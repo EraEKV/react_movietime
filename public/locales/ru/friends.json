@@ -203,6 +203,8 @@
     "score": "Оценка {{score}}",
     "noneOnline": "Сейчас никого нет в сети",
     "plans": "Планы",
-    "unknown": "Друзья"
+    "unknown": "Друзья",
+    "befriend": "В друзья",
+    "noShelves": "Пока без полок"
   }
 }

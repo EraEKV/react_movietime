@@ -197,6 +197,8 @@
     "score": "Score {{score}}",
     "noneOnline": "Nobody is online right now",
     "plans": "Plans",
-    "unknown": "Friends"
+    "unknown": "Friends",
+    "befriend": "Add friend",
+    "noShelves": "No shelves yet"
   }
 }

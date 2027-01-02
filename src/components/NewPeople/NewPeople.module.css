@@ -80,7 +80,7 @@
 .statuses {
   display: grid;
   gap: var(--space-4);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
 }
 
 .everyone {
@@ -150,7 +150,7 @@
 
 .covers {
   display: grid;
-  grid-template-columns: repeat(3, 76px);
+  grid-template-columns: repeat(3, minmax(0, 76px));
   gap: 6px;
 }
 
@@ -193,8 +193,26 @@
   gap: var(--space-2);
 }
 
-.everyone {
-  margin-top: var(--space-4);
+.everyoneHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: 14px;
+}
+
+.listed {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-muted);
+}
+
+/* No shelf to show yet: the places for its posters. */
+.covers.empty span {
+  border: 2px dashed var(--border);
+  background: none;
 }
 
 .more {

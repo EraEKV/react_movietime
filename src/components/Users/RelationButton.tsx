@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFriendActions } from '../../hooks/useFriends'
+import { useNewDesign } from '../../shared/hooks/useNewDesign'
 import Button from '../../shared/ui/Button/Button'
 import ButtonLink from '../../shared/ui/ButtonLink/ButtonLink'
 import type { FriendRequest, Friendship } from '../../types/friends'
@@ -28,6 +29,7 @@ export default function RelationButton({
   onMessage,
 }: RelationButtonProps) {
   const { t } = useTranslation('friends')
+  const newDesign = useNewDesign()
   const actions = useFriendActions()
   const [busy, setBusy] = useState(false)
   const { uid, name } = person
@@ -99,13 +101,13 @@ export default function RelationButton({
   return (
     <Button
       size={size}
-      variant="primary"
+      variant={newDesign ? 'secondary' : 'primary'}
       icon="plus"
       loading={busy}
       aria-label={t('users.addName', { name })}
       onClick={() => void run(() => actions.sendToUser(person), t('add.sent', { email: name }))}
     >
-      {t('users.add')}
+      {t(newDesign ? 'people.befriend' : 'users.add')}
     </Button>
   )
 }

@@ -5,6 +5,8 @@ import Banner from '../../shared/ui/Banner/Banner'
 import Button from '../../shared/ui/Button/Button'
 import Dialog from '../../shared/ui/Dialog/Dialog'
 import { friendErrorMessage } from '../../utils/friends'
+import { useNewDesign } from '../../shared/hooks/useNewDesign'
+import people from '../NewPeople/NewPeople.module.css'
 import friends from '../Friends/Friends.module.css'
 
 interface ListedBannerProps {
@@ -16,6 +18,7 @@ interface ListedBannerProps {
 /** Nobody is on the Users page until they say so here, knowing what everyone will see. */
 export default function ListedBanner({ uid, listed, onMessage }: ListedBannerProps) {
   const { t } = useTranslation('friends')
+  const newDesign = useNewDesign()
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
 
@@ -32,24 +35,28 @@ export default function ListedBanner({ uid, listed, onMessage }: ListedBannerPro
     }
   }
 
+  const button = listed ? (
+    <Button size={newDesign ? 'md' : 'sm'} loading={busy} onClick={() => void change(false)}>
+      {t('users.hideMe')}
+    </Button>
+  ) : (
+    <Button size={newDesign ? 'md' : 'sm'} onClick={() => setAsking(true)}>
+      {t('users.showMe')}
+    </Button>
+  )
+
   return (
     <>
-      <Banner
-        icon={listed ? 'eye' : 'eye-off'}
-        action={
-          listed ? (
-            <Button size="sm" loading={busy} onClick={() => void change(false)}>
-              {t('users.hideMe')}
-            </Button>
-          ) : (
-            <Button size="sm" onClick={() => setAsking(true)}>
-              {t('users.showMe')}
-            </Button>
-          )
-        }
-      >
-        {t(listed ? 'users.listedText' : 'users.unlistedText')}
-      </Banner>
+      {newDesign ? (
+        <p className={people.listed}>
+          <span>{t(listed ? 'people.seenHere' : 'people.hiddenHere')}</span>
+          {button}
+        </p>
+      ) : (
+        <Banner icon={listed ? 'eye' : 'eye-off'} action={button}>
+          {t(listed ? 'users.listedText' : 'users.unlistedText')}
+        </Banner>
+      )}
       <Dialog
         open={asking}
         onClose={() => setAsking(false)}

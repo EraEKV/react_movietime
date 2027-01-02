@@ -128,7 +128,7 @@ function FriendView({ friend }: { friend: Friend }) {
       {newDesign && !params.has('tab') ? (
         <div className={people.page}>
           {view.close && <CloseLibrary uid={view.uid} />}
-          <FriendShelves uid={view.uid} close={view.close} />
+          <FriendShelves uid={view.uid} reach={view.close ? 'close' : 'friend'} />
           <ButtonLink to={`/friends/${view.uid}?tab=planner`} icon="calendar">
             {t('people.plans')}
           </ButtonLink>

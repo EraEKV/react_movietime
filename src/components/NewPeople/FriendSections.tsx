@@ -8,6 +8,7 @@ import ButtonLink from '../../shared/ui/ButtonLink/ButtonLink'
 import ErrorState from '../../shared/ui/EmptyState/ErrorState'
 import Icon from '../../shared/ui/Icon/Icon'
 import Skeleton from '../../shared/ui/Skeleton/Skeleton'
+import type { ListsReach } from '../../services/listsService'
 import { LIBRARY_STATUSES } from '../../utils/library'
 import { mediaHref } from '../../utils/media'
 import PosterCard from '../PosterCard/PosterCard'
@@ -127,9 +128,9 @@ export function CloseLibrary({ uid }: { uid: string }) {
 }
 
 /** Shelves a friend lets you see; the pinned ones first and wide. */
-export function FriendShelves({ uid, close }: { uid: string; close: boolean }) {
+export function FriendShelves({ uid, reach }: { uid: string; reach: ListsReach }) {
   const { t } = useTranslation('friends')
-  const lists = useFriendLists(uid, close ? 'close' : 'friend')
+  const lists = useFriendLists(uid, reach)
   return (
     <section aria-labelledby="their-shelves">
       <h2 id="their-shelves">{t('people.shelves')}</h2>
@@ -138,7 +139,9 @@ export function FriendShelves({ uid, close }: { uid: string; close: boolean }) {
       ) : !lists.data ? (
         <Skeleton height={280} radius="lg" />
       ) : lists.data.length === 0 ? (
-        <p className={styles.note}>{t(close ? 'page.noLists' : 'page.noPublicLists')}</p>
+        <p className={styles.note}>
+          {t(reach === 'close' ? 'page.noLists' : 'page.noPublicLists')}
+        </p>
       ) : (
         <div className={styles.shelves}>
           {lists.data
