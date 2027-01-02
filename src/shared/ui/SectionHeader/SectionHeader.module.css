@@ -22,7 +22,7 @@
   align-items: center;
   gap: var(--space-1);
   min-height: var(--touch-min);
-  color: var(--accent);
+  color: var(--link);
   font-size: 14px;
   font-weight: 600;
 }

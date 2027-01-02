@@ -139,7 +139,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--link);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -172,7 +172,7 @@
   height: 64px;
   border-radius: var(--radius-lg);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--link);
 }
 
 .strong {

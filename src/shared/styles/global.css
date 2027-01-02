@@ -76,7 +76,9 @@
 
 /* Increased contrast: hairlines become visible borders, muted text gets darker. */
 @media (prefers-contrast: more) {
-  :root {
+  :root,
+  /* The light block of the new design is more specific than :root. */
+  :root[data-design='2'][data-theme] {
     --border: var(--border-strong);
     --text-muted: var(--text);
     --text-subtle: var(--text-muted);
@@ -196,4 +198,22 @@ img[loading='lazy']:not([data-loaded]) {
   img[loading='lazy']:not([data-loaded]) {
     animation: none;
   }
+}
+
+/* ---------- The new design (data-design="2"). :where() adds no weight to the rules. ---------- */
+
+:where([data-design='2']) body {
+  /* Film grain, barely visible. */
+  background-image: url('../assets/grain-page.png');
+  font-size: 15px;
+  line-height: 22px;
+}
+
+:where([data-design='2']) :focus-visible {
+  outline-width: 3px;
+  outline-offset: 3px;
+}
+
+:where([data-design='2']) img[loading='lazy']:not([data-loaded]) {
+  background-color: var(--surface-hover);
 }

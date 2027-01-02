@@ -47,7 +47,7 @@
 }
 
 .card[aria-pressed='true'] .still {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--link);
   outline-offset: 3px;
 }
 

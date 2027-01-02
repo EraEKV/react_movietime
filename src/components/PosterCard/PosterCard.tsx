@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useImageFailed } from '../../shared/hooks/useImageFailed'
+import { useNewDesign } from '../../shared/hooks/useNewDesign'
 import Icon from '../../shared/ui/Icon/Icon'
 import type { IconName } from '../../shared/ui/Icon/icons'
 import RatingBadge from '../../shared/ui/RatingBadge/RatingBadge'
@@ -21,8 +22,8 @@ interface PosterCardProps {
   progress?: number
   /** Hover actions (Add, Plan) — buttons layered above the link. */
   actions?: ReactNode
-  /** Icon shown when there is no poster: film for movies, tv for series. */
-  placeholderIcon?: IconName
+  /** The type of the title: the icon when there is no poster, and the word under it. */
+  placeholderIcon?: Extract<IconName, 'film' | 'tv'>
 }
 
 export default function PosterCard({
@@ -39,7 +40,11 @@ export default function PosterCard({
 }: PosterCardProps) {
   const { t } = useTranslation()
   const poster = useImageFailed(posterUrl)
-  const metaLine = [year, meta].filter(Boolean).join(' · ')
+  const newDesign = useNewDesign()
+  const type = t(placeholderIcon === 'tv' ? 'title.series' : 'title.movie')
+  // The new design names the type itself: "Movie, 2024".
+  const date = newDesign ? [type, year].filter(Boolean).join(', ') : year
+  const metaLine = [date, meta].filter(Boolean).join(' · ')
 
   return (
     <div className={styles.card}>

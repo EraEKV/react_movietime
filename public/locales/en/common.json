@@ -116,6 +116,8 @@
     "pageTitle": "{{title}} · Movietime"
   },
   "title": {
+    "movie": "Movie",
+    "series": "Series",
     "genres": "Genres",
     "noVotes": "No votes yet",
     "noOverview": "No overview available yet.",

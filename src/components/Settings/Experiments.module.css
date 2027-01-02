@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: var(--space-5);
   padding: var(--space-4);
-  border: 1.5px solid var(--accent);
+  border: 1.5px solid var(--link);
   border-radius: var(--radius-lg);
   background: var(--accent-soft);
   /* Below the sticky header when a link leads here. */
@@ -80,7 +80,7 @@
 .icon {
   flex: none;
   margin-top: 2px;
-  color: var(--accent);
+  color: var(--link);
 }
 
 .body {

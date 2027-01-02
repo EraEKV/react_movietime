@@ -51,7 +51,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
-  color: var(--accent);
+  color: var(--link);
   cursor: pointer;
 }
 

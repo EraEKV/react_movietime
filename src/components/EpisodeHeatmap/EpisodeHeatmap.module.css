@@ -254,7 +254,7 @@
 }
 
 .code {
-  color: var(--accent);
+  color: var(--link);
   font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;

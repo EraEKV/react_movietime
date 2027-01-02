@@ -47,3 +47,28 @@
 .step5 {
   background: var(--rating-5);
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .badge {
+  min-width: 36px;
+  padding: 0 7px;
+  border-radius: var(--radius-badge);
+  font-size: 14px;
+}
+
+:where(:global([data-design='2'])) .lg {
+  min-width: 52px;
+  font-size: 17px;
+}
+
+/* Everything below 6.5 is one colour: the number says the rest. */
+:where(:global([data-design='2'])) .step1 {
+  background: var(--rating-2);
+  color: var(--on-rating);
+}
+
+/* Still seen as a badge on a card without a poster. */
+:where(:global([data-design='2'])) .step0 {
+  background: var(--surface);
+}

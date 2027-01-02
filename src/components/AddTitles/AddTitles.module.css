@@ -43,7 +43,7 @@
 }
 
 .row:has(input:checked:not(:disabled)) {
-  border-color: var(--accent);
+  border-color: var(--link);
   background: var(--surface-selected);
 }
 

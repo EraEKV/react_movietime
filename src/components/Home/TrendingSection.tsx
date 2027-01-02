@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { endpoints, imageUrl } from '../../shared/api/tmdb'
 import type { FetchState } from '../../shared/hooks/useFetch'
 import { useFetch } from '../../shared/hooks/useFetch'
+import { useNewDesign } from '../../shared/hooks/useNewDesign'
 import type { MovieListItem, Paginated, SeriesListItem } from '../../types/tmdb'
 import { getYear } from '../../shared/lib/format'
 import { fromMovie, fromSeries, mediaHref, mediaKey } from '../../utils/media'
@@ -21,6 +22,7 @@ interface TrendingSectionProps {
 
 export default function TrendingSection({ series }: TrendingSectionProps) {
   const { t } = useTranslation(['home', 'common'])
+  const newDesign = useNewDesign()
   const [tab, setTab] = useState<Tab>('series')
   // null path = no request: movies are fetched only once someone opens that tab.
   const movies = useFetch<Paginated<MovieListItem>>(
@@ -67,7 +69,11 @@ export default function TrendingSection({ series }: TrendingSectionProps) {
                 href={mediaHref(item.mediaType, item.id)}
                 posterUrl={imageUrl(item.posterPath, 'w342')}
                 year={getYear(item.date)}
-                meta={t(item.mediaType === 'movie' ? 'media.movie' : 'media.series')}
+                meta={
+                  newDesign
+                    ? undefined
+                    : t(item.mediaType === 'movie' ? 'media.movie' : 'media.series')
+                }
                 rating={item.rating}
                 placeholderIcon={item.mediaType === 'movie' ? 'film' : 'tv'}
               />

@@ -140,3 +140,29 @@
     grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
   }
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .art,
+:where(:global([data-design='2'])) .link {
+  border-radius: var(--radius-poster);
+}
+
+:where(:global([data-design='2'])) .art {
+  background: var(--surface-hover);
+}
+
+:where(:global([data-design='2'])) .placeholder {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+:where(:global([data-design='2'])) .title {
+  font-size: 16px;
+}
+
+:where(:global([data-design='2'])) .meta {
+  margin-top: -6px;
+  font-size: 14px;
+}

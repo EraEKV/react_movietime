@@ -98,3 +98,69 @@
     line-height: 30px;
   }
 }
+
+/*
+ * The type scale of the new design on the names the pages already use. :where() adds no weight,
+ * so a module that composes a style can still change it. Nothing is smaller than 14px.
+ */
+:where(:global([data-design='2'])) .displayXl {
+  font-size: 29px;
+  line-height: 36px;
+}
+
+:where(:global([data-design='2'])) .displayL {
+  font-size: 30px;
+  line-height: 38px;
+  letter-spacing: -0.02em;
+}
+
+:where(:global([data-design='2'])) .displayM {
+  letter-spacing: -0.02em;
+}
+
+:where(:global([data-design='2'])) .titleL {
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+:where(:global([data-design='2'])) .titleM {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+}
+
+:where(:global([data-design='2'])) .bodyL {
+  font-size: 18px;
+}
+
+:where(:global([data-design='2'])) .body {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+:where(:global([data-design='2'])) .caption {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 400;
+}
+
+:where(:global([data-design='2'])) .overline {
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+@media (min-width: 1024px) {
+  :where(:global([data-design='2'])) .displayXl {
+    font-size: 44px;
+    line-height: 52px;
+  }
+
+  :where(:global([data-design='2'])) .displayL {
+    font-size: 36px;
+    line-height: 44px;
+  }
+}

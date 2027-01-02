@@ -1,0 +1,59 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: var(--space-6) var(--page-gutter) var(--space-16);
+}
+
+.switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.heading {
+  composes: displayL from '../shared/styles/typography.module.css';
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  /* A wide row scrolls inside its block, not the page. */
+  min-width: 0;
+}
+
+.title {
+  composes: titleL from '../shared/styles/typography.module.css';
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.note {
+  color: var(--text-muted);
+}
+
+.narrow {
+  display: grid;
+  gap: var(--space-3);
+  width: min(100%, 280px);
+}
+
+.picture {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  max-width: 560px;
+  height: 200px;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background-position: 50% 30%;
+  background-size: cover;
+}

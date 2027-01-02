@@ -48,7 +48,7 @@
 .ready {
   align-items: center;
   text-align: center;
-  color: var(--accent);
+  color: var(--link);
 }
 
 .title {

@@ -60,7 +60,7 @@
   padding: 0 4px;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--link);
   font: inherit;
   font-size: 12px;
   cursor: pointer;
@@ -110,7 +110,7 @@
 
 .over {
   background: var(--surface-selected);
-  box-shadow: inset 0 0 0 2px var(--accent);
+  box-shadow: inset 0 0 0 2px var(--link);
 }
 
 /* The dragged chip with what it says about the day under it. */

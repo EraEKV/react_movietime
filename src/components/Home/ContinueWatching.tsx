@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { imageUrl } from '../../shared/api/tmdb'
 import { useState } from 'react'
 import { loadHomeShape } from '../../storage/homeShapeStorage'
+import { useNewDesign } from '../../shared/hooks/useNewDesign'
 import { useLibrary } from '../../hooks/useLibrary'
 import { episodeCode, formatRuntime } from '../../shared/lib/format'
 import { progressRatio } from '../../utils/library'
@@ -20,6 +21,7 @@ const MAX_PLACEHOLDERS = 8
  */
 export default function ContinueWatching() {
   const { t } = useTranslation('home')
+  const newDesign = useNewDesign()
   const { entries, status } = useLibrary()
   const [expected] = useState(() => loadHomeShape().watching ?? MAX_PLACEHOLDERS)
   const watching = entries.filter((e) => e.status === 'watching')
@@ -59,9 +61,9 @@ export default function ContinueWatching() {
                           ]
                             .filter(Boolean)
                             .join(' · ')
-                        : entry.mediaType === 'movie'
-                          ? t('media.movie')
-                          : t('media.series')
+                        : newDesign
+                          ? undefined
+                          : t(entry.mediaType === 'movie' ? 'media.movie' : 'media.series')
                   }
                   rating={entry.tmdbRating}
                   progress={progress ?? undefined}

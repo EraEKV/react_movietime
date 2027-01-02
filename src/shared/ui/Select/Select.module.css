@@ -109,7 +109,7 @@
 
 .check {
   flex: none;
-  color: var(--accent);
+  color: var(--link);
 }
 
 @keyframes pop {

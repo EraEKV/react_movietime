@@ -48,7 +48,7 @@
 }
 
 .note {
-  color: var(--accent);
+  color: var(--link);
   font-size: 11px;
   line-height: 14px;
 }
@@ -73,6 +73,50 @@
 /* Fingers need 44px; a mouse keeps the compact 38px control. */
 @media (pointer: coarse) {
   .option {
+    min-height: var(--touch-min);
+  }
+}
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .group {
+  padding: var(--space-1);
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+:where(:global([data-design='2'])) .option {
+  min-height: 40px;
+  padding: var(--space-1) 14px;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+:where(:global([data-design='2'])) .option[aria-checked='true'] {
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: none;
+}
+
+:where(:global([data-design='2'])) .note {
+  font-size: 14px;
+  line-height: 16px;
+  font-weight: 400;
+}
+
+:where(:global([data-design='2'])) .option[aria-checked='true'] .note {
+  color: inherit;
+}
+
+@media (max-width: 479px) {
+  :where(:global([data-design='2'])) .stacked .option {
+    padding: var(--space-1) var(--space-2);
+    font-size: 14px;
+  }
+}
+
+@media (pointer: coarse) {
+  :where(:global([data-design='2'])) .option {
     min-height: var(--touch-min);
   }
 }

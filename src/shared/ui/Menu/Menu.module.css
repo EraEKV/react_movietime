@@ -63,7 +63,7 @@
 }
 
 .item .check {
-  color: var(--accent);
+  color: var(--link);
 }
 
 .danger,
