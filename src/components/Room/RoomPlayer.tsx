@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { canControl, timeAt, type RoomView } from '../../../api/_lib/room'
 import type { RoomClient } from '../../services/roomService'
 import type { Player, EpisodeRef } from '../../types/player'
+import { createPlayerEar } from '../../utils/playerEar'
 import { playerUrl } from '../../utils/players'
 import { RoomSync, type PlayerView } from '../../utils/roomSync'
 import { createWatchTracker, readPlayerEvent, type WatchTarget } from '../../utils/watchEnd'
@@ -29,12 +30,15 @@ interface RoomPlayerProps {
 const TICK_MS = 250
 /** Often enough for another device, and few enough writes (as in IframePlayer). */
 const PLACE_EVERY_MIN = 2
+/** A player that stays silent is opened again this many times, then the person is asked. */
+const MAX_RELOADS = 3
 
 /** Player 3 that does what the room says, and tells the room what this person does in it. */
 export default function RoomPlayer(props: RoomPlayerProps) {
   const { client, room, me, player, episode, title, target } = props
   const { take } = room
   const frame = useRef<HTMLIFrameElement>(null)
+  const [reloads, setReloads] = useState(0)
   const [src] = useState(() =>
     playerUrl(player, {
       translation: room.video.translation,
@@ -65,6 +69,17 @@ export default function RoomPlayer(props: RoomPlayerProps) {
       onView: (view) => onView(view),
       onRefused: () => onRefused(),
     })
+
+    // Opened again: whatever was said about the last one is over.
+    if (reloads > 0) onView('loading')
+    const ear = createPlayerEar({
+      ask: () =>
+        frame.current?.contentWindow?.postMessage(JSON.stringify({ api: 'duration' }), origin),
+      reload: () => reloads < MAX_RELOADS && setReloads(reloads + 1),
+      clock: () => performance.now(),
+    })
+    const opened = frame.current
+    opened?.addEventListener('load', ear.loaded)
 
     let known: RoomView | null = null
     let start: ReturnType<typeof setTimeout> | undefined
@@ -98,6 +113,7 @@ export default function RoomPlayer(props: RoomPlayerProps) {
       onPlace(sync.at)
     }
     const timer = setInterval(() => {
+      ear.tick()
       sync.tick()
       if (sync.at === lastAt) return
       lastAt = sync.at
@@ -109,6 +125,7 @@ export default function RoomPlayer(props: RoomPlayerProps) {
       if (event.origin !== origin || event.source !== frame.current?.contentWindow) return
       const message = readPlayerEvent(event.data)
       if (!message) return
+      ear.heard()
       sync.event(message.event, message.seconds)
       if (message.event === 'timeupdate') {
         if (tracker.time(message.seconds).includes('watched')) onWatched()
@@ -122,14 +139,16 @@ export default function RoomPlayer(props: RoomPlayerProps) {
       stopListening()
       clearInterval(timer)
       clearTimeout(start)
+      opened?.removeEventListener('load', ear.loaded)
       window.removeEventListener('message', handleMessage)
       document.removeEventListener('visibilitychange', handleHide)
       tellPlace(1)
     }
-  }, [client, me, src, take, tracker])
+  }, [client, me, reloads, src, take, tracker])
 
   return (
     <iframe
+      key={reloads}
       ref={frame}
       src={src}
       title={title}
