@@ -175,7 +175,14 @@ export interface ExternalIds {
 }
 
 /** /tv/{id}?append_to_response=credits,aggregate_credits,videos,recommendations,translations,external_ids */
+/** A picture of a title. `vote_count` says how many people liked it. */
+export interface TitleImage {
+  file_path: string
+  vote_count: number
+}
+
 export interface SeriesDetails extends SeriesBase {
+  images?: { backdrops: TitleImage[] }
   credits: { cast: CastMember[]; crew: CrewMember[] }
   aggregate_credits?: { cast: AggregateCastMember[]; crew: AggregateCrewMember[] }
   videos: { results: Video[] }
@@ -213,6 +220,7 @@ export interface MovieBase {
 
 /** /movie/{id}?append_to_response=credits,videos,recommendations,translations */
 export interface MovieDetails extends MovieBase {
+  images?: { backdrops: TitleImage[] }
   credits: { cast: CastMember[]; crew: CrewMember[] }
   videos: { results: Video[] }
   recommendations: Paginated<MovieListItem>

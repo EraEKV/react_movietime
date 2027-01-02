@@ -4,7 +4,9 @@ import { useLibraryEntry } from '../../hooks/useLibrary'
 import { useMinute } from '../../shared/hooks/useMinute'
 import { formatDate, formatMoney, formatRuntime, getYear } from '../../shared/lib/format'
 import Section from '../../shared/ui/Section/Section'
-import type { MovieDetails } from '../../types/tmdb'
+import { endpoints } from '../../shared/api/tmdb'
+import { useFetch } from '../../shared/hooks/useFetch'
+import type { CollectionDetails, MovieDetails } from '../../types/tmdb'
 import { directorsOf } from '../../utils/credits'
 import { endsAt } from '../../utils/deck'
 import { languageName } from '../../utils/filters'
@@ -13,12 +15,17 @@ import { fromMovie, mediaKey, overviewOf, pickTrailer, tmdbStatusLabel } from '.
 import { keyCrew } from '../../utils/person'
 import CastList from '../CastList/CastList'
 import CollectionBlock from '../CollectionDetails/CollectionBlock'
+import CrewList from '../CrewList/CrewList'
+import FullCrew from '../FullCrew/FullCrew'
 import MediaGrid from '../MediaGrid/MediaGrid'
 import TitleRatings from '../TitleRatings/TitleRatings'
 import Trailer from '../Trailer/Trailer'
-import { Box, Crew, Facts } from './Facts'
+import { Box, Facts } from './Facts'
+import Frames from './Frames'
+import MoreFrom from './MoreFrom'
 import Progress from './Progress'
 import TitlePage from './TitlePage'
+import { pickFrames } from './pickFrames'
 import { countryNames, factLine } from './words'
 
 const SIMILAR_SHOWN = 10
@@ -36,8 +43,20 @@ export default function MoviePage({ movie, kp }: { movie: MovieDetails; kp: Kino
   const { cast, crew } = movie.credits
   const people = keyCrew(crew)
   const trailer = pickTrailer(movie.videos.results)
-  const similar = movie.recommendations.results.slice(0, SIMILAR_SHOWN).map(fromMovie)
-  const director = directorsOf(crew)
+  // The same request as in CollectionBlock, answered from the cache: what stands in its row isn't
+  // repeated in the next ones.
+  const collection = useFetch<CollectionDetails>(
+    movie.belongs_to_collection ? endpoints.collection(movie.belongs_to_collection.id) : null,
+  )
+  const shown = new Set([movie.id, ...(collection.data?.parts.map((film) => film.id) ?? [])])
+  const similar = movie.recommendations.results
+    .filter((film) => !shown.has(film.id))
+    .slice(0, SIMILAR_SHOWN)
+    .map(fromMovie)
+  const directors = directorsOf(crew)
+  const director = crew.find((member) => member.job === 'Director')
+
+  const frames = pickFrames(movie.images, movie.backdrop_path)
 
   const parts = [
     trailer && {
@@ -49,34 +68,61 @@ export default function MoviePage({ movie, kp }: { movie: MovieDetails; kp: Kino
         </Section>
       ),
     },
+    frames.length > 0 && {
+      id: 'frames',
+      label: t('page.frames'),
+      content: (
+        <Section title={t('page.frames')}>
+          <Frames images={frames} title={movie.title} />
+        </Section>
+      ),
+    },
     cast.length > 0 && {
       id: 'cast',
       label: t('page.cast'),
+      wide: true,
       content: (
         <Section title={t('details.cast')}>
           <CastList cast={cast} />
         </Section>
       ),
     },
-    (similar.length > 0 || movie.belongs_to_collection) && {
+    people.length > 0 && {
+      id: 'crew',
+      label: t('person:crewLabel'),
+      wide: true,
+      content: (
+        <Section title={t('person:crewLabel')}>
+          <CrewList crew={people} />
+          <FullCrew crew={crew} />
+        </Section>
+      ),
+    },
+    movie.belongs_to_collection && {
+      id: 'collection',
+      label: t('page.collection'),
+      wide: true,
+      content: <CollectionBlock collection={movie.belongs_to_collection} currentId={movie.id} />,
+    },
+    director && {
+      id: 'director',
+      label: t('details.director'),
+      wide: true,
+      content: <MoreFrom director={director} skip={shown} />,
+    },
+    similar.length > 0 && {
       id: 'similar',
       label: t('page.similar'),
+      wide: true,
       content: (
-        <>
-          {movie.belongs_to_collection && (
-            <CollectionBlock collection={movie.belongs_to_collection} currentId={movie.id} />
-          )}
-          {similar.length > 0 && (
-            <Section title={t('page.similar')}>
-              <MediaGrid
-                items={similar}
-                genresById={NO_GENRES}
-                label={t('details.recommendations')}
-                layout="row"
-              />
-            </Section>
-          )}
-        </>
+        <Section title={t('page.similar')}>
+          <MediaGrid
+            items={similar}
+            genresById={NO_GENRES}
+            label={t('details.recommendations')}
+            layout="row"
+          />
+        </Section>
       ),
     },
   ].filter((part) => !!part)
@@ -96,7 +142,7 @@ export default function MoviePage({ movie, kp }: { movie: MovieDetails; kp: Kino
           // "Released" is the usual case; only the others are worth a word.
           movie.status !== 'Released' && tmdbStatusLabel(movie.status),
         ],
-        director && t('page.by', { role: t('details.director'), names: director }),
+        directors && t('page.by', { role: t('details.director'), names: directors }),
       )}
       ratings={
         <TitleRatings
@@ -107,6 +153,7 @@ export default function MoviePage({ movie, kp }: { movie: MovieDetails; kp: Kino
           tmdbVotes={movie.vote_count}
         />
       }
+      tagline={movie.tagline}
       overview={overviewOf(movie)}
       watch={{
         title: t(minute > 0 ? 'page.continue' : 'details.watchAction'),
@@ -147,11 +194,6 @@ export default function MoviePage({ movie, kp }: { movie: MovieDetails; kp: Kino
               ]}
             />
           </Box>
-          {people.length > 0 && (
-            <Box title={t('person:crewLabel')}>
-              <Crew people={people} everyone={crew} />
-            </Box>
-          )}
         </>
       }
     />

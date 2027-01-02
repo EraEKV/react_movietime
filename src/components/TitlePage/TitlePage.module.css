@@ -67,6 +67,14 @@
   min-width: 0;
 }
 
+.tagline {
+  margin-bottom: -10px;
+  color: var(--text-muted);
+  font-size: 17px;
+  line-height: 24px;
+  font-style: italic;
+}
+
 .overview {
   display: -webkit-box;
   overflow: hidden;
@@ -159,6 +167,17 @@
   gap: var(--space-12);
   grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
   margin-top: 36px;
+}
+
+.wide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin-top: var(--space-12);
+}
+
+.wide:empty {
+  display: none;
 }
 
 .main {
@@ -433,6 +452,7 @@
   }
 
   .quiet > button,
+  .quiet > div button,
   .quiet > a {
     justify-content: flex-start;
     min-height: 48px;

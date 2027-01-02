@@ -164,7 +164,9 @@
     "noneHere": "Not available from the services we know in this country. Try another country.",
     "seeAll": "All options for this country",
     "credit": "Streaming data by",
-    "noData": "We have no streaming data for this country yet. Try another country."
+    "noData": "We have no streaming data for this country yet. Try another country.",
+    "more": "{{count}} more",
+    "less": "Show less"
   },
   "player": {
     "title": "Player",
@@ -283,6 +285,13 @@
     "seen": "Watched",
     "unseen": "Not watched",
     "stillHidden": "Picture hidden",
-    "nameHidden": "Title hidden"
+    "nameHidden": "Title hidden",
+    "frames": "Frames",
+    "frame": "Frame {{number}}: {{title}}",
+    "previous": "Previous frame",
+    "nextOne": "Next frame",
+    "moreFrom": "More from {{name}}",
+    "allWorks": "All works",
+    "collection": "Collection"
   }
 }

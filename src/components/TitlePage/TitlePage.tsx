@@ -32,6 +32,7 @@ interface TitlePageProps {
   genreTo: (genreId: number) => string
   line: string
   ratings: ReactNode
+  tagline?: string
   overview: string
   /** What the play button says: to start or to go on, and what comes of it. */
   watch: { title: string; note: string }
@@ -43,7 +44,7 @@ interface TitlePageProps {
   /** Where the person stopped; none for a title that wasn't begun. */
   progress: ReactNode
   /** The left column, one part under another, in the order of the bar above them. */
-  parts: { id: string; label: string; content: ReactNode }[]
+  parts: { id: string; label: string; content: ReactNode; wide?: boolean }[]
   providers: WatchProviders | undefined
   /** More boxes beside the page. */
   boxes: ReactNode
@@ -78,6 +79,11 @@ export default function TitlePage(props: TitlePageProps) {
   const alone = <ActionButton tone="main" icon="play" {...watch} {...action} />
   // The open player has the same episodes above its video.
   const shown = opened ? parts.filter(({ id }) => id !== 'episodes') : parts
+  const toPart = ({ id, content }: (typeof parts)[number]) => (
+    <div key={id} id={id} className={styles.part}>
+      {content}
+    </div>
+  )
   const sections = [
     ...shown.map(({ id, label }) => ({ id, label })),
     { id: 'where', label: t('watch.title') },
@@ -93,6 +99,7 @@ export default function TitlePage(props: TitlePageProps) {
         genreTo={props.genreTo}
         line={props.line}
         ratings={props.ratings}
+        tagline={props.tagline}
         overview={props.overview}
         watch={
           canTogether ? (
@@ -115,13 +122,7 @@ export default function TitlePage(props: TitlePageProps) {
       </div>
 
       <div className={styles.columns}>
-        <div className={styles.main}>
-          {shown.map(({ id, content }) => (
-            <div key={id} id={id} className={styles.part}>
-              {content}
-            </div>
-          ))}
-        </div>
+        <div className={styles.main}>{shown.filter((part) => !part.wide).map(toPart)}</div>
         <aside className={styles.aside}>
           {progress}
           <div className={styles.ticket}>
@@ -144,6 +145,9 @@ export default function TitlePage(props: TitlePageProps) {
           {boxes}
         </aside>
       </div>
+
+      {/* Rows of posters take the whole width: beside them there is nothing more to say. */}
+      <div className={styles.wide}>{shown.filter((part) => part.wide).map(toPart)}</div>
 
       {/* Phones: always at hand, in the place of the tab bar, until the player is open. */}
       {!opened && (

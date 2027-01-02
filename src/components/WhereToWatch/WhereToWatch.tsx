@@ -2,12 +2,16 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { imageUrl } from '../../shared/api/tmdb'
 import type { Language } from '../../shared/types/preferences'
+import Button from '../../shared/ui/Button/Button'
 import SelectField from '../../shared/ui/SelectField/SelectField'
 import Icon from '../../shared/ui/Icon/Icon'
 import { loadWatchRegion, saveWatchRegion } from '../../storage/watchRegionStorage'
 import type { WatchProviders } from '../../types/tmdb'
 import { hasNoOffers, offerGroups, pickRegion, regionOptions } from '../../utils/watch'
 import styles from './WhereToWatch.module.css'
+
+/** In one group; some countries have a dozen channels of the same service. */
+const SHOWN = 4
 
 /**
  * Official places to watch a title in one country: subscription, free, with ads, rent, buy.
@@ -21,6 +25,9 @@ export default function WhereToWatch({ providers }: { providers: WatchProviders 
   const region = pickRegion(providers, saved, i18n.language as Language)
   const groups = offerGroups(providers?.results[region])
   const link = providers?.results[region]?.link
+
+  const [all, setAll] = useState(false)
+  const hidden = groups.reduce((sum, group) => sum + Math.max(0, group.providers.length - SHOWN), 0)
 
   function change(code: string) {
     setSaved(code)
@@ -42,7 +49,7 @@ export default function WhereToWatch({ providers }: { providers: WatchProviders 
           <section key={group.kind} className={styles.group} aria-label={t(`kind.${group.kind}`)}>
             <h3 className={styles.kind}>{t(`kind.${group.kind}`)}</h3>
             <ul className={styles.list}>
-              {group.providers.map((provider) => (
+              {(all ? group.providers : group.providers.slice(0, SHOWN)).map((provider) => (
                 <li key={provider.provider_id} className={styles.provider}>
                   {imageUrl(provider.logo_path, 'w92') ? (
                     <img
@@ -69,6 +76,12 @@ export default function WhereToWatch({ providers }: { providers: WatchProviders 
               ? t('noneHere')
               : t('noData')}
         </p>
+      )}
+
+      {hidden > 0 && (
+        <Button variant="ghost" aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? t('less') : t('more', { count: hidden })}
+        </Button>
       )}
 
       <p className={styles.credit}>

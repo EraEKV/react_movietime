@@ -51,7 +51,7 @@ describe('parseTmdbRequest', () => {
     ['/api/tmdb/search/movie', `?query=${'a'.repeat(101)}`],
     ['/api/tmdb/search/movie', '?query='],
     ['/api/tmdb/discover/movie', '?primary_release_date.lte=yesterday'],
-    ['/api/tmdb/movie/550', '?append_to_response=images'],
+    ['/api/tmdb/movie/550', '?append_to_response=keywords'],
     ['/api/tmdb/movie/550', '?append_to_response=credits,credits'],
     [
       '/api/tmdb/tv/1399',
