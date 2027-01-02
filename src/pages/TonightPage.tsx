@@ -78,7 +78,11 @@ export default function TonightPage() {
   const canAsk = useExperiment('mood') && signedIn
   const mood = useMoodSearch(canAsk)
   const search = (query: string) => {
-    if (canAsk) mood.search(query)
+    if (canAsk) {
+      mood.search(query)
+      // The answer is the deck above.
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
     // That page says what is missing and keeps the words.
     else if (query) void navigate(`/mood?${createSearchParams({ q: query })}`)
   }
@@ -170,48 +174,6 @@ export default function TonightPage() {
     <div className={styles.page}>
       <title>{t('pageTitle')}</title>
 
-      <div className={styles.controls}>
-        <MoodBar
-          key={mood.query}
-          query={mood.query}
-          loading={mood.loading}
-          onSearch={search}
-          labels={mood.request.status === 'success' ? mood.request.data.labels : null}
-          onRemoveLabel={mood.removeLabel}
-          chosen={mood.chosen}
-          onRefine={mood.toggleRefine}
-          filtersOpen={filtersOpen}
-          onToggleFilters={() => setFiltersOpen(!filtersOpen)}
-          filtersId={filtersId}
-        />
-        <div id={filtersId} className={cx(styles.filters, filtersOpen && styles.open)}>
-          <SegmentedControl<Kind>
-            label={t('tonight.kind.label')}
-            value={kind}
-            onChange={(value) => setFilters({ kind: value === 'all' ? null : value })}
-            options={KINDS.map((value) => ({ value, label: t(`tonight.kind.${value}`) }))}
-          />
-          <SegmentedControl<Length>
-            label={t('tonight.time.label')}
-            value={length}
-            onChange={(value) => setFilters({ time: value === 'any' ? null : value })}
-            options={LENGTHS.map((value) => ({ value, label: t(`tonight.time.${value}`) }))}
-          />
-          {canTogether && (
-            <SegmentedControl
-              label={t('tonight.who.label')}
-              value={alone ? 'one' : 'two'}
-              onChange={(value) => setFilters({ who: value === 'one' ? 'one' : null })}
-              options={(['one', 'two'] as const).map((value) => ({
-                value,
-                label: t(`tonight.who.${value}`),
-              }))}
-            />
-          )}
-        </div>
-        <SearchNote mood={mood} />
-      </div>
-
       {evening.status === 'loading' && (
         <div>
           <DeckSkeleton label={t('common:states.loading')} />
@@ -297,6 +259,48 @@ export default function TonightPage() {
           </div>
         </div>
       )}
+
+      <div className={styles.controls}>
+        <MoodBar
+          key={mood.query}
+          query={mood.query}
+          loading={mood.loading}
+          onSearch={search}
+          labels={mood.request.status === 'success' ? mood.request.data.labels : null}
+          onRemoveLabel={mood.removeLabel}
+          chosen={mood.chosen}
+          onRefine={mood.toggleRefine}
+          filtersOpen={filtersOpen}
+          onToggleFilters={() => setFiltersOpen(!filtersOpen)}
+          filtersId={filtersId}
+        />
+        <div id={filtersId} className={cx(styles.filters, filtersOpen && styles.open)}>
+          <SegmentedControl<Kind>
+            label={t('tonight.kind.label')}
+            value={kind}
+            onChange={(value) => setFilters({ kind: value === 'all' ? null : value })}
+            options={KINDS.map((value) => ({ value, label: t(`tonight.kind.${value}`) }))}
+          />
+          <SegmentedControl<Length>
+            label={t('tonight.time.label')}
+            value={length}
+            onChange={(value) => setFilters({ time: value === 'any' ? null : value })}
+            options={LENGTHS.map((value) => ({ value, label: t(`tonight.time.${value}`) }))}
+          />
+          {canTogether && (
+            <SegmentedControl
+              label={t('tonight.who.label')}
+              value={alone ? 'one' : 'two'}
+              onChange={(value) => setFilters({ who: value === 'one' ? 'one' : null })}
+              options={(['one', 'two'] as const).map((value) => ({
+                value,
+                label: t(`tonight.who.${value}`),
+              }))}
+            />
+          )}
+        </div>
+        <SearchNote mood={mood} />
+      </div>
 
       <section aria-labelledby="tickets">
         <div className={styles.rowHeader}>
