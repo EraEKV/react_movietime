@@ -217,3 +217,8 @@ img[loading='lazy']:not([data-loaded]) {
 :where([data-design='2']) img[loading='lazy']:not([data-loaded]) {
   background-color: var(--surface-hover);
 }
+
+/* The colour of a tinted page is animated on <html>; a second transition would only lag behind. */
+:where([data-design='2'][data-tint]) body {
+  transition: none;
+}

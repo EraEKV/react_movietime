@@ -173,3 +173,9 @@ a.onImage:hover {
     inset: -6px;
   }
 }
+
+:where(:global([data-design='2'][data-tint])) button.chip:not(.selected) {
+  border-color: transparent;
+  background: var(--control);
+  box-shadow: var(--control-shadow);
+}

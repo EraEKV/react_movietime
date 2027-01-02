@@ -120,3 +120,16 @@
     min-height: var(--touch-min);
   }
 }
+
+/* On a page coloured by a poster (Home) the control is see-through. */
+:where(:global([data-design='2'][data-tint])) .group {
+  border-color: transparent;
+  background: var(--control);
+  box-shadow: var(--control-shadow);
+}
+
+:where(:global([data-design='2'][data-tint])) .option[aria-checked='true'] {
+  background: var(--control-on);
+  color: var(--text);
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.35);
+}
