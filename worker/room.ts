@@ -477,10 +477,18 @@ export class Room {
     const { phase } = room.play
     if (phase === 'waiting') return action === 'play' && this.skip(room)
     const last = this.lastEvent()
+    const from = timeAt(room.play, this.now())
+    if (phase === 'ended') {
+      if (action === 'pause') return false
+      // The players may have gone on to the next episode by themselves: open this one again.
+      const to = action === 'seek' ? at : 0
+      this.reopen(room, to)
+      await this.write(room, { kind: 'seek', uid, from, to })
+      return true
+    }
 
     if (action === 'seek') {
-      const from = timeAt(room.play, this.now())
-      this.set(room, phase === 'ended' ? 'paused' : phase, at)
+      this.set(room, phase, at)
       const now = this.now()
       if (last?.kind === 'seek' && last.uid === uid && now - last.ts < SAME_SEEK_MS) {
         await this.save({ ...last, to: at, ts: now })
@@ -493,12 +501,22 @@ export class Room {
       await this.write(room, { kind: 'pause', uid, at })
       return true
     }
-    if (phase !== 'paused' && phase !== 'ended') return false
+    if (phase !== 'paused') return false
     this.resume(room, at)
     if (last?.kind === 'pause' && last.uid === uid && last.back === undefined) {
       await this.save({ ...last, back: Math.round((this.now() - last.ts) / 1000) })
     } else await this.write(room, { kind: 'play', uid, at })
     return true
+  }
+
+  /** Everybody's player starts over from this second, and the film waits for all of them. */
+  private reopen(room: RoomState, at: number) {
+    room.take++
+    for (const member of Object.values(room.members)) {
+      member.status = 'loading'
+      member.length = null
+    }
+    this.set(room, 'waiting', at)
   }
 
   private async open(room: RoomState, uid: string, message: Record<string, unknown>) {
@@ -512,12 +530,7 @@ export class Room {
     if (same && translation === voice && !over) return false
     const at = same && !over ? timeAt(room.play, this.now()) : 0
     room.video = { ...room.video, episode, translation }
-    room.take++
-    for (const member of Object.values(room.members)) {
-      member.status = 'loading'
-      member.length = null
-    }
-    this.set(room, 'waiting', at)
+    this.reopen(room, at)
     await this.write(room, { kind: 'video', uid, episode, translation })
     return true
   }

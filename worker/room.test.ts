@@ -403,6 +403,14 @@ describe('episodes and the voice-over', () => {
     expect(dana.view).toMatchObject({ video: { translation: 'Other' }, play: { at: 60 } })
   })
 
+  it('going back after the end opens the episode again', async () => {
+    const [dana, aidar] = await watching('aidar')
+    now += 3_000_300
+    await say(aidar, { type: 'ended', take: 1 })
+    await control(dana, 'seek', 2900)
+    expect(aidar.view).toMatchObject({ take: 2, play: { phase: 'waiting', at: 2900 } })
+  })
+
   it('ignores what a player says about the episode before', async () => {
     const [dana, aidar] = await watching('aidar')
     await say(dana, { type: 'video', episode: { season: 2, episode: 4 }, translation: null })
