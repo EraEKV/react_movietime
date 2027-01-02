@@ -19,7 +19,12 @@ describe('the colour of a poster', () => {
   })
 
   it('is a very dark or a very light background', () => {
-    expect(tintColor({ hue: 26, saturation: 0.9 }, 'dark')).toBe('hsl(26 65% 11%)')
+    expect(tintColor({ hue: 200, saturation: 0.9 }, 'dark')).toBe('hsl(200 65% 11%)')
     expect(tintColor({ hue: 190, saturation: 0.1 }, 'light')).toBe('hsl(190 30% 94%)')
+  })
+
+  it('is deeper and redder in place of brown, but only in the dark theme', () => {
+    expect(tintColor({ hue: 41, saturation: 0.9 }, 'dark')).toBe('hsl(21 50% 8%)')
+    expect(tintColor({ hue: 41, saturation: 0.9 }, 'light')).toBe('hsl(41 65% 94%)')
   })
 })

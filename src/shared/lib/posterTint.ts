@@ -54,10 +54,17 @@ export function pickTint(pixels: ArrayLike<number>): Tint | null {
   }
 }
 
+const WARM = { from: 16, to: 70 }
+
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
 /** The page background for a tint: nearly black in the dark theme, nearly white in the light. */
 export function tintColor({ hue, saturation }: Tint, theme: 'light' | 'dark'): string {
   const strength = Math.round(clamp(saturation * 100, 30, 65))
+  // Dark orange and yellow are brown and khaki. Redder and deeper they look like embers.
+  if (theme === 'dark' && hue >= WARM.from && hue <= WARM.to) {
+    const ember = Math.round(WARM.from + (hue - WARM.from) * 0.2)
+    return `hsl(${ember} ${Math.min(strength, 50)}% 8%)`
+  }
   return theme === 'dark' ? `hsl(${hue} ${strength}% 11%)` : `hsl(${hue} ${strength}% 94%)`
 }
