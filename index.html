@@ -27,6 +27,20 @@
       })()
     </script>
     <script>
+      // The new look: ?design=2 turns it on for this browser, ?design=1 turns it off.
+      // Must stay in sync with src/shared/lib/design.ts.
+      ;(function () {
+        var KEY = 'movietime.design'
+        var design = new URLSearchParams(location.search).get('design')
+        try {
+          if (design === '2') localStorage.setItem(KEY, '2')
+          else if (design === '1') localStorage.removeItem(KEY)
+          else design = localStorage.getItem(KEY)
+        } catch (e) {}
+        if (design === '2') document.documentElement.dataset.design = '2'
+      })()
+    </script>
+    <script>
       // The last net: a script or stylesheet the app starts with did not load (a deploy is still
       // spreading, or the browser kept a wrong copy), so none of the app's code can help. Download
       // the files again past the browser's cache, let a newer service worker in and reload, at
