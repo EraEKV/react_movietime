@@ -345,7 +345,7 @@
  * Panels and buttons there are glass.
  */
 [data-design='2'] [data-on-cover],
-[data-design='2']:has([data-cover]) [data-app-header] {
+[data-design='2']:has([data-cover]) [data-app-header]:not([data-off-cover]) {
   --page-bg: var(--tint);
   --text: #ffffff;
   --text-muted: #d3dade;

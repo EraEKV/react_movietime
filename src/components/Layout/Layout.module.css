@@ -737,6 +737,7 @@
     background: color-mix(in srgb, var(--surface) var(--glass-bar), transparent);
     backdrop-filter: var(--glass-blur);
     box-shadow: var(--shadow-glass);
+    transition: background-color var(--dur-base) var(--ease-out);
     content: '';
   }
 
