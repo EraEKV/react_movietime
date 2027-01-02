@@ -5,32 +5,14 @@ import { useUpcoming } from '../../hooks/usePlanner'
 import { imageUrl } from '../../shared/api/tmdb'
 import Button from '../../shared/ui/Button/Button'
 import { updateHomeShape } from '../../storage/homeShapeStorage'
-import type { Plan, PlanSession } from '../../types/plan'
-import type { AuthUser } from '../../types/auth'
 import { relativeDay } from '../../utils/calendar'
 import { listNames } from '../../utils/friends'
-import { sessionPoster } from '../../utils/planner'
-import { othersIn } from '../../utils/sharing'
+import { companyOf, sessionPoster, stubOf } from '../../utils/planner'
 import Ticket, { NewTicket, TicketSkeleton } from '../Ticket/Ticket'
 import styles from './Tonight.module.css'
 
 const SHOWN = 2
 const DAYS_AHEAD = 30
-
-/** "M·04": the fourth evening of a plan of films; "2×04": an episode. */
-function stubNumber(session: PlanSession): string {
-  const unit = session.units[0]
-  const two = (value: number) => String(value).padStart(2, '0')
-  return unit?.season != null && unit.episode != null
-    ? `${unit.season}×${two(unit.episode)}`
-    : `M·${two(session.index + 1)}`
-}
-
-/** Everybody else on the plan. */
-function othersOn(plan: Plan, user: AuthUser | null): string[] {
-  const members = othersIn(plan, user).map((member) => member.name)
-  return plan.ownerUid === user?.uid ? members : [plan.ownerName, ...members]
-}
 
 /** The next sessions of all plans. A chunk of its own: the planner brings Firestore along. */
 export default function Tickets({ expected }: { expected: number }) {
@@ -66,8 +48,8 @@ export default function Tickets({ expected }: { expected: number }) {
   return (
     <div className={styles.tickets}>
       {next.map(({ plan, session }) => {
-        const people = othersOn(plan, user)
-        const isEpisode = session.units[0]?.season != null
+        const people = companyOf(plan, user)
+        const stub = stubOf(session)
         return (
           <Ticket
             key={session.id}
@@ -77,8 +59,8 @@ export default function Tickets({ expected }: { expected: number }) {
             posterUrl={imageUrl(sessionPoster(plan, session.units), 'w342')}
             day={relativeDay(session.date, upcoming.today)}
             time={session.time}
-            kind={t(isEpisode ? 'tonight.tickets.episode' : 'tonight.tickets.film')}
-            number={stubNumber(session)}
+            kind={t(stub.isEpisode ? 'tonight.tickets.episode' : 'tonight.tickets.film')}
+            number={stub.number}
             people={people}
             company={people.length > 0 ? listNames(people, 2) : t('tonight.tickets.alone')}
           />

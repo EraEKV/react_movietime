@@ -113,3 +113,22 @@
     padding: var(--space-5);
   }
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .tile {
+  padding: var(--space-5);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+:where(:global([data-design='2'])) .tile[data-size='sm'] {
+  padding: 0;
+  background: none;
+}
+
+:where(:global([data-design='2'])) .top,
+:where(:global([data-design='2'])) .detail {
+  font-size: 14px;
+  line-height: 18px;
+}

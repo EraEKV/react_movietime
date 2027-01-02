@@ -194,6 +194,7 @@
   --save: #9fe8b2;
   --success: #7fe0ae;
   --status-watching: #4fdbeb;
+  --warning-soft: color-mix(in srgb, #f2c14e 20%, var(--surface));
   --rating-none: #193039;
 }
 
@@ -222,6 +223,7 @@
   --save: #157a55;
   --success: #157a55;
   --status-watching: #00687a;
+  --warning-soft: color-mix(in srgb, #f2c14e 28%, var(--surface));
   --rating-none: #e4dfd0;
 }
 
@@ -298,6 +300,11 @@
 
   --space-14: 56px;
 
+  /* Rounder shapes for everything that isn't moved over one by one. */
+  --radius-xs: 8px;
+  --radius-sm: 14px;
+  --radius-md: 22px;
+  --radius-lg: 28px;
   --radius-badge: 9px;
   --radius-poster: 16px;
   --radius-ticket: 20px;
@@ -316,4 +323,31 @@
     --glass-bar: 100%;
     --glass-blur: none;
   }
+}
+
+/*
+ * On a picture (components/Cover), and the header that lies on it: light on dark in both themes.
+ * Panels and buttons there are glass.
+ */
+[data-design='2'] [data-on-cover],
+[data-design='2']:has([data-cover]) [data-app-header] {
+  --page-bg: var(--tint);
+  --text: #ffffff;
+  --text-muted: #d3dade;
+  --text-subtle: #d3dade;
+  --surface: #101a21;
+  --surface-raised: #101a21;
+  --surface-hover: #26343d;
+  --surface-selected: #26343d;
+  --surface-sunken: #0a1217;
+  --border: rgba(255, 255, 255, 0.2);
+  --border-strong: rgba(255, 255, 255, 0.42);
+  --link: #ffffff;
+  --save: #9fe8b2;
+  --success: #7fe0ae;
+  --focus-ring: #ffffff;
+  --control: color-mix(in srgb, #101a21 var(--glass), transparent);
+  --control-on: #26343d;
+  --control-shadow: var(--shadow-glass);
+  color: #ffffff;
 }

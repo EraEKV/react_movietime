@@ -21,3 +21,9 @@
     opacity: 0;
   }
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .card {
+  padding: var(--space-4);
+}

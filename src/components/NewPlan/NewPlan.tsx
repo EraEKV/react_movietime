@@ -140,7 +140,7 @@ export default function NewPlan() {
 
         <aside className={styles.side} aria-label={t('preview.live')}>
           <TallTicket
-            imageUrl={imageUrl(draft.posterPath, 'w780')}
+            imageUrl={imageUrl(draft.posterPath, 'w500')}
             icon={isMovie ? 'film' : 'tv'}
             kind={
               isMovie

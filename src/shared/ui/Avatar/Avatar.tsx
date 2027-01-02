@@ -10,6 +10,13 @@ interface AvatarProps {
   size?: number
 }
 
+/** One of the design's six colours, always the same for the same name. */
+function toneOf(name: string): number {
+  let sum = 0
+  for (const letter of name) sum = (sum * 31 + (letter.codePointAt(0) ?? 0)) % 9973
+  return sum % 6
+}
+
 function initials(name: string): string {
   const letters = name
     .trim()
@@ -42,7 +49,14 @@ export default function Avatar({ name, photoUrl, avatar, size = 32 }: AvatarProp
   }
   const src = avatar?.kind === 'photo' ? avatar.photo : photoUrl
   return (
-    <span className={styles.avatar} role="img" aria-label={name} title={name} style={style}>
+    <span
+      className={styles.avatar}
+      data-tone={src ? undefined : toneOf(name)}
+      role="img"
+      aria-label={name}
+      title={name}
+      style={style}
+    >
       {src ? <img src={src} alt="" referrerPolicy="no-referrer" /> : initials(name)}
     </span>
   )

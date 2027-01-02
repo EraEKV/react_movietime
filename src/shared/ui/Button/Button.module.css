@@ -181,3 +181,11 @@
     width: var(--touch-min);
   }
 }
+
+/* On a picture an ordinary button is glass; the main one never is. */
+:where(:global([data-design='2'] [data-on-cover])) .secondary {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: var(--control);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: var(--glass-blur);
+}

@@ -57,3 +57,49 @@
   background: var(--accent-soft);
   color: var(--text);
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .tabs {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+
+:where(:global([data-design='2'])) .tab {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
+}
+
+:where(:global([data-design='2'])) .tab[aria-selected='true'] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+:where(:global([data-design='2'])) .tab[aria-selected='true']::after {
+  content: none;
+}
+
+:where(:global([data-design='2'])) .count {
+  padding: 0;
+  background: none;
+  font-size: 14px;
+}
+
+:where(:global([data-design='2'])) .tab[aria-selected='true'] .count {
+  background: none;
+  color: inherit;
+  opacity: 0.75;
+}
+
+@media (pointer: coarse) {
+  :where(:global([data-design='2'])) .tab {
+    min-height: var(--touch-min);
+  }
+}

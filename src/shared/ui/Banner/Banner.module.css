@@ -31,3 +31,19 @@
   flex: 1;
   min-width: 180px;
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .banner {
+  gap: var(--space-3) var(--space-4);
+  min-height: 62px;
+  padding: 14px 14px 14px 22px;
+  border: 1px solid transparent;
+  border-radius: 26px;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+:where(:global([data-design='2'])) .warning {
+  border-color: color-mix(in srgb, var(--warning) 55%, transparent);
+}

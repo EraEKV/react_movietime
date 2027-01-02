@@ -41,3 +41,15 @@
     transform: translateY(-4px);
   }
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .panel {
+  border-radius: var(--radius-panel);
+}
+
+@media (min-width: 640px) {
+  :where(:global([data-design='2'])) .panel {
+    width: 420px;
+  }
+}

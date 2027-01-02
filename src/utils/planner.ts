@@ -1,7 +1,9 @@
 import i18n from '../shared/i18n'
 // Pure planner helpers: TMDB episodes → plan units, colours, labels, roles. No React.
+import type { AuthUser } from '../types/auth'
 import type { LibraryMedia, SeriesProgress } from '../types/library'
 import type {
+  PlanSession,
   Plan,
   PlanColor,
   PlanDraft,
@@ -15,6 +17,7 @@ import { WEEK_ORDER, weekdayOf, weekdayShort } from './calendar'
 import { watchedUpTo, type SeasonSize } from './library'
 import type { MediaKey } from '../types/media'
 import { mediaKey } from './media'
+import { othersIn } from './sharing'
 
 /** When TMDB knows neither the episode nor the series runtime. */
 export const DEFAULT_RUNTIME = 45
@@ -273,3 +276,22 @@ export const WEEKDAY_PRESETS: { key: WeekdayPresetKey; days: Weekday[] }[] = [
 
 export const sameDays = (a: Weekday[], b: Weekday[]) =>
   a.length === b.length && a.every((day) => b.includes(day))
+
+/** What a ticket says on its stub: "2×04" for an episode, "M·04" for the fourth film evening. */
+export function stubOf(session: Pick<PlanSession, 'units' | 'index'>) {
+  const unit = session.units[0]
+  const two = (value: number) => String(value).padStart(2, '0')
+  return unit?.season != null && unit.episode != null
+    ? { isEpisode: true, number: `${unit.season}×${two(unit.episode)}` }
+    : { isEpisode: false, number: `M·${two(session.index + 1)}` }
+}
+
+/** Everybody else on a plan, by name. */
+export function companyOf(plan: Plan, user: AuthUser | null): string[] {
+  const members = othersIn(plan, user).map((member) => member.name)
+  return plan.ownerUid === user?.uid ? members : [plan.ownerName, ...members]
+}
+
+/** Minutes until a session starts, in the time of this device; negative once it has begun. */
+export const untilSession = (session: Pick<PlanSession, 'date' | 'time'>, now: number): number =>
+  Math.round((new Date(`${session.date}T${session.time}:00`).getTime() - now) / 60_000)

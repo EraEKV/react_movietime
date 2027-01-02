@@ -6,10 +6,12 @@ import { cx } from '../../shared/lib/cx'
 import { formatRuntime } from '../../shared/lib/format'
 import { parseMediaKey } from '../../utils/media'
 import { unitsLabel } from '../../utils/schedule'
+import { useNewDesign } from '../../shared/hooks/useNewDesign'
 import Badge from '../../shared/ui/Badge/Badge'
 import Button from '../../shared/ui/Button/Button'
 import IconButton from '../../shared/ui/IconButton/IconButton'
 import WatchDisclosure from '../WhereToWatch/WatchDisclosure'
+import SessionCardRow from './SessionCardRow'
 import styles from './SessionRow.module.css'
 
 interface SessionRowProps {
@@ -28,6 +30,8 @@ interface SessionRowProps {
   extra?: ReactNode
   /** Films have a "Where to watch" button; a series shows it once, at the top of the plan. */
   watchHere?: boolean
+  /** The nearest evening that isn't watched yet. */
+  isNext?: boolean
 }
 
 /** One session on the plan page: when, what, status, and what you can do with it. */
@@ -43,7 +47,9 @@ export default function SessionRow({
   onReschedule,
   extra,
   watchHere = false,
+  isNext = false,
 }: SessionRowProps) {
+  const newDesign = useNewDesign()
   const { t } = useTranslation(['planner', 'common'])
   const [busy, setBusy] = useState<'complete' | 'skip' | 'undo' | null>(null)
   const isToday = session.date === today
@@ -56,6 +62,26 @@ export default function SessionRow({
   const run = (kind: 'complete' | 'skip' | 'undo', action: () => Promise<void>) => {
     setBusy(kind)
     void action().finally(() => setBusy(null))
+  }
+
+  if (newDesign) {
+    return (
+      <SessionCardRow
+        session={session}
+        today={today}
+        isNext={isNext}
+        editable={editable}
+        canUndo={canUndo}
+        busy={busy}
+        onComplete={() => run('complete', onComplete)}
+        onSkip={() => run('skip', onSkip)}
+        onUndo={() => run('undo', onUndo)}
+        onReschedule={onReschedule}
+      >
+        {extra}
+        {film && isNext && <WatchDisclosure mediaType={film.mediaType} tmdbId={film.id} />}
+      </SessionCardRow>
+    )
   }
 
   const day = relativeDay(session.date, today)

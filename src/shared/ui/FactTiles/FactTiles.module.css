@@ -37,3 +37,13 @@
   composes: value;
   color: var(--text-subtle);
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .tile {
+  padding: var(--space-5);
+}
+
+:where(:global([data-design='2'])) .label {
+  font-size: 14px;
+}

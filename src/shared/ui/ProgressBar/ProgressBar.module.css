@@ -28,3 +28,14 @@
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .track {
+  background: var(--border);
+}
+
+:where(:global([data-design='2'])) .caption {
+  font-size: 14px;
+  line-height: 18px;
+}

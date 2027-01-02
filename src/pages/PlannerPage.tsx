@@ -5,12 +5,14 @@ import ButtonLink from '../shared/ui/ButtonLink/ButtonLink'
 import CalendarMonth, { type DropHint } from '../components/CalendarMonth/CalendarMonth'
 import EmptyState from '../shared/ui/EmptyState/EmptyState'
 import ErrorState from '../shared/ui/EmptyState/ErrorState'
+import NewPlanner from '../components/NewPlanner/NewPlanner'
 import Agenda from '../components/Planner/Agenda'
 import MonthNav from '../components/Planner/MonthNav'
 import { ActivePlans, TodayCard } from '../components/Planner/PlanSide'
 import SegmentedControl from '../shared/ui/SegmentedControl/SegmentedControl'
 import Skeleton from '../shared/ui/Skeleton/Skeleton'
 import Toast from '../shared/ui/Toast/Toast'
+import { useNewDesign } from '../shared/hooks/useNewDesign'
 import { useMediaQuery } from '../shared/hooks/useMediaQuery'
 import { useAuth } from '../hooks/useAuth'
 import { usePlanActions, usePlanner } from '../hooks/usePlanner'
@@ -46,7 +48,7 @@ const SHOWS = [
  * (phones), with Today and active plans alongside. Month and filter live in the URL
  * (?month=2026-11&show=mine), so Back and shared links keep them.
  */
-export default function PlannerPage() {
+function ClassicPlanner() {
   const { t } = useTranslation(['planner', 'common'])
   const [params, setParams] = useSearchParams()
   const desktop = useMediaQuery('(min-width: 1024px)')
@@ -243,4 +245,8 @@ export default function PlannerPage() {
       {toast && <Toast icon={toast.error ? 'alert' : 'check'}>{toast.text}</Toast>}
     </div>
   )
+}
+
+export default function PlannerPage() {
+  return useNewDesign() ? <NewPlanner /> : <ClassicPlanner />
 }

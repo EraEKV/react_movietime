@@ -103,3 +103,22 @@
   font-size: 13px;
   line-height: 20px;
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .card {
+  padding: var(--space-4) 18px;
+  border-radius: var(--radius-md);
+}
+
+:where(:global([data-design='2'])) .card[data-stacked] {
+  padding: 10px 10px 14px;
+}
+
+:where(:global([data-design='2'])) .label {
+  font-size: 15px;
+}
+
+:where(:global([data-design='2'])) .description {
+  font-size: 14px;
+}

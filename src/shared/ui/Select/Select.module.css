@@ -131,3 +131,16 @@
     animation: none;
   }
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .list {
+  padding: 6px;
+  border-radius: var(--radius-md);
+}
+
+:where(:global([data-design='2'])) .option {
+  min-height: var(--touch-min);
+  border-radius: 16px;
+  font-size: 15px;
+}

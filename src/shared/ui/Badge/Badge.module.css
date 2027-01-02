@@ -22,3 +22,14 @@
   color: var(--text);
   border-color: var(--border-strong);
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .badge {
+  height: 28px;
+  padding: 0 10px;
+  border-color: transparent;
+  border-radius: var(--radius-pill);
+  background: var(--surface-hover);
+  font-size: 14px;
+}

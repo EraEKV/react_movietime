@@ -1,0 +1,228 @@
+/* Only the new design uses this component, so its rules need no switch. */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-8) 0 var(--space-12);
+  text-align: center;
+}
+
+.ticket {
+  --notch: 16px;
+  --stub: 150px;
+
+  display: flex;
+  width: min(100%, 670px);
+  height: 236px;
+  color: var(--ticket-ink);
+  filter: drop-shadow(0 26px 26px rgba(0, 0, 0, 0.34));
+  transform: rotate(-4deg);
+}
+
+:global([data-theme='light']) .ticket {
+  filter: drop-shadow(0 16px 22px rgba(40, 30, 10, 0.18));
+}
+
+.main,
+.stub {
+  background: var(--ticket) url('../../assets/grain-paper.png');
+  text-align: left;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 28px 30px;
+  border-radius: var(--radius-panel) 0 0 var(--radius-panel);
+  mask:
+    radial-gradient(circle var(--notch) at 100% 0, transparent 96%, #000) 0 0 / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 100%, transparent 96%, #000) 0 100% / 100% 51%
+      no-repeat;
+}
+
+.stub {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: var(--stub);
+  padding: 28px var(--space-3);
+  border-left: 3px dotted var(--ticket-muted);
+  border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
+  transform-origin: 0 100%;
+  mask:
+    radial-gradient(circle var(--notch) at 0 0, transparent 96%, #000) 0 0 / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at 0 100%, transparent 96%, #000) 0 100% / 100% 51%
+      no-repeat;
+}
+
+.ticket small,
+.main span {
+  color: var(--ticket-muted);
+  font-weight: 700;
+}
+
+.ticket small {
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.main span {
+  font-size: 16px;
+}
+
+.main b,
+.stub b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.main b {
+  font-size: 92px;
+  line-height: 1;
+}
+
+.main .long {
+  font-size: 40px;
+  line-height: 46px;
+}
+
+.stub b {
+  font-size: 36px;
+  line-height: 46px;
+}
+
+/* Decoration, not a code to scan. */
+.stub i {
+  width: 96px;
+  height: 50px;
+  margin-top: auto;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 3px,
+    transparent 3px 5px,
+    currentColor 5px 8px,
+    transparent 8px 13px
+  );
+  opacity: 0.75;
+}
+
+.torn .stub {
+  transform: translate(36px, -4px) rotate(13deg);
+}
+
+.jam .stub {
+  transform: translate(4px, 12px) rotate(5deg);
+}
+
+.dim {
+  opacity: 0.55;
+}
+
+.used {
+  opacity: 0.7;
+  filter: grayscale(0.6);
+}
+
+.used .stub {
+  transform: translate(14px, 0);
+}
+
+.state h1,
+.state h2 {
+  margin-top: 64px;
+  font-family: var(--font-display);
+  font-size: 42px;
+  line-height: 50px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.state p {
+  max-width: 560px;
+  margin-top: var(--space-3);
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 27px;
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: 28px;
+}
+
+@media (max-width: 767px) {
+  .state {
+    padding-top: var(--space-6);
+  }
+
+  .ticket {
+    --notch: 11px;
+    --stub: 84px;
+
+    height: 150px;
+  }
+
+  .main {
+    padding: 18px;
+  }
+
+  .stub {
+    padding: 18px var(--space-2);
+  }
+
+  .ticket small {
+    font-size: 12px;
+    line-height: 14px;
+  }
+
+  .main span {
+    font-size: 14px;
+  }
+
+  .main b {
+    font-size: 54px;
+  }
+
+  .main .long {
+    font-size: 24px;
+    line-height: 28px;
+  }
+
+  .stub b {
+    font-size: 22px;
+    line-height: 30px;
+  }
+
+  .stub i {
+    width: 56px;
+    height: 32px;
+  }
+
+  .torn .stub {
+    transform: translate(12px, -2px) rotate(11deg);
+  }
+
+  .state h1,
+  .state h2 {
+    margin-top: 44px;
+    font-size: 28px;
+    line-height: 35px;
+  }
+
+  .state p {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}

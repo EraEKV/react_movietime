@@ -222,3 +222,20 @@ img[loading='lazy']:not([data-loaded]) {
 :where([data-design='2'][data-tint]) body {
   transition: none;
 }
+
+/* Charts of the new design; outside of the statistics these colours are not used. */
+:root[data-design='2'] {
+  --chart-1: #14a3b8;
+  --chart-2: #dd5a86;
+  --chart-3: #cc8c22;
+  --chart-4: #8b6fe0;
+  --chart-5: #3fa35f;
+}
+
+:root[data-design='2'][data-theme='light'] {
+  --chart-1: #0b93a8;
+  --chart-2: #cf4576;
+  --chart-3: #b87a10;
+  --chart-4: #7a5ad6;
+  --chart-5: #2b8f57;
+}

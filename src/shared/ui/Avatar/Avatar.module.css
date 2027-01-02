@@ -15,3 +15,35 @@
   height: 100%;
   object-fit: cover;
 }
+
+/* ---------- The new design ---------- */
+/* Initials on a colour of the person's own. */
+:where(:global([data-design='2'])) .avatar[data-tone='0'] {
+  background: #f0b090;
+  color: #14140f;
+}
+
+:where(:global([data-design='2'])) .avatar[data-tone='1'] {
+  background: #9ccaf0;
+  color: #14140f;
+}
+
+:where(:global([data-design='2'])) .avatar[data-tone='2'] {
+  background: #bfe0a0;
+  color: #14140f;
+}
+
+:where(:global([data-design='2'])) .avatar[data-tone='3'] {
+  background: #d9b0ee;
+  color: #14140f;
+}
+
+:where(:global([data-design='2'])) .avatar[data-tone='4'] {
+  background: #8fdcc8;
+  color: #14140f;
+}
+
+:where(:global([data-design='2'])) .avatar[data-tone='5'] {
+  background: #f2d084;
+  color: #14140f;
+}

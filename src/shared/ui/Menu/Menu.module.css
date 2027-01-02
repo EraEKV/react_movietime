@@ -83,3 +83,15 @@
     transform: translateY(-4px);
   }
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .menu {
+  padding: 6px;
+  border-radius: var(--radius-md);
+}
+
+:where(:global([data-design='2'])) .item {
+  border-radius: 16px;
+  font-size: 15px;
+}

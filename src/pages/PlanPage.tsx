@@ -3,6 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { imageUrl } from '../shared/api/tmdb'
+import Cover from '../components/Cover/Cover'
+import PlanAside from '../components/Planner/PlanAside'
+import { watchLink } from '../components/Tonight/watchLink'
+import { useTitleBackdrop } from '../hooks/useTitleBackdrop'
+import { useNewDesign } from '../shared/hooks/useNewDesign'
+import { cx } from '../shared/lib/cx'
+import { listNames } from '../utils/friends'
+import { parseMediaKey } from '../utils/media'
 import AvatarStack from '../shared/ui/AvatarStack/AvatarStack'
 import { RoleBadge, VisibilityBadge } from '../components/ListCard/ListBadges'
 import Banner from '../shared/ui/Banner/Banner'
@@ -53,6 +61,15 @@ import { isVisitor, membersOf, roleLabel, shareUrl } from '../utils/sharing'
 import type { Member } from '../types/sharing'
 import NotFoundPage from './NotFoundPage'
 import styles from './PlanPage.module.css'
+
+const EVENINGS_SHOWN = 8
+
+/** What is watched next: the series, or the film of a marathon. */
+function titleOfPlan(plan: Plan, next: PlanSession | undefined) {
+  if (plan.media) return plan.media
+  const key = parseMediaKey(next?.units[0]?.mediaKey ?? '')
+  return key && { mediaType: key.mediaType, tmdbId: key.id }
+}
 
 export default function PlanPage() {
   const { id = '' } = useParams()
@@ -106,6 +123,12 @@ function PlanView({ id }: { id: string }) {
   )
   const voteActions = useVoteActions()
   const today = localToday()
+  const newDesign = useNewDesign()
+  const [allEvenings, setAllEvenings] = useState(false)
+  const nextUp =
+    state.status === 'ready' ? state.sessions?.find((s) => s.status === 'pending') : undefined
+  const nextTitle = state.status === 'ready' ? titleOfPlan(state.plan, nextUp) : null
+  const backdrop = useTitleBackdrop(newDesign ? nextTitle : null)
 
   // One film picker for three jobs: a member's suggestion, the owner's replacement, a new film.
   const [picking, setPicking] = useState<
@@ -115,7 +138,9 @@ function PlanView({ id }: { id: string }) {
   const [reordering, setReordering] = useState(false)
   // Somebody was invited by email while the plan was made: their link is the next thing to send.
   const [linkFor] = useState(() => textFromState(location.state, 'linkFor'))
-  const [shareOpen, setShareOpen] = useState(linkFor !== null)
+  const [shareOpen, setShareOpen] = useState(
+    linkFor !== null || textFromState(location.state, 'share') !== null,
+  )
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
@@ -211,7 +236,14 @@ function PlanView({ id }: { id: string }) {
     (sessions !== null && sessions.length > 0 && !sessions.some((s) => s.status === 'pending'))
 
   // Weeks, Monday first, in date order (sessions arrive sorted by date and index).
-  const weeks = groupByWeek(sessions ?? [])
+  // The new design starts with what matters now: the last two evenings and the next few.
+  const fromIndex = Math.max(0, (sessions ?? []).findIndex((s) => s === nextUp) - 2)
+  const shownSessions =
+    newDesign && !allEvenings
+      ? (sessions ?? []).slice(fromIndex, fromIndex + EVENINGS_SHOWN)
+      : (sessions ?? [])
+  const weeks = groupByWeek(shownSessions)
+  const moreEvenings = (sessions?.length ?? 0) - shownSessions.length
   const pendingCopy = (s: PlanSession) =>
     sessions?.some((c) => c.copyOf === s.id && c.status === 'pending') ?? false
 
@@ -247,12 +279,18 @@ function PlanView({ id }: { id: string }) {
         >
           {t('plan.export')}
         </Button>
-        <IconButton
-          icon="trash"
-          label={t('plan.delete')}
-          variant="secondary"
-          onClick={() => setConfirmDelete(true)}
-        />
+        {newDesign ? (
+          <Button variant="ghost" onClick={() => setConfirmDelete(true)}>
+            {t('plan.delete')}
+          </Button>
+        ) : (
+          <IconButton
+            icon="trash"
+            label={t('plan.delete')}
+            variant="secondary"
+            onClick={() => setConfirmDelete(true)}
+          />
+        )}
       </>
     )
   } else {
@@ -338,6 +376,7 @@ function PlanView({ id }: { id: string }) {
                   onUndo={act(() => actions.undo(plan, s))}
                   onReschedule={() => setMoving(s)}
                   watchHere={plan.kind !== 'series'}
+                  isNext={s === nextUp}
                   extra={
                     s.status === 'pending' && plan.kind === 'list' ? (
                       <MarathonVotes
@@ -364,166 +403,245 @@ function PlanView({ id }: { id: string }) {
             </ol>
           </section>
         ))}
+        {moreEvenings > 0 && (
+          <Button onClick={() => setAllEvenings(true)}>
+            {t('aside.all', { count: moreEvenings })}
+          </Button>
+        )}
       </div>
     )
   }
 
+  const planTitle = (
+    <PlanTitle
+      title={plan.title}
+      canRename={role === 'owner'}
+      onRename={async (name) => {
+        await actions.rename(plan, name)
+        showToast({ text: t('plan.renamed', { title: name }) })
+      }}
+    />
+  )
+
   return (
     <article className={styles.page} aria-labelledby="plan-title">
       <title>{t('common:ui.pageTitle', { title: plan.title })}</title>
-      <ButtonLink
-        to={user ? '/planner' : '/'}
-        variant="ghost"
-        icon="chevron-left"
-        className={styles.back}
-      >
-        {user ? t('plan.backPlanner') : t('plan.backHome')}
-      </ButtonLink>
-
-      {role === 'viewer' && (
-        <Banner>
-          {t(plan.kind === 'list' ? 'votes.viewerBanner' : 'plan.viewerBanner', {
-            owner: plan.ownerName,
-          })}
-        </Banner>
+      {newDesign ? (
+        <Cover backdropPath={backdrop} className={styles.cover}>
+          <ButtonLink to={user ? '/planner' : '/'} icon="chevron-left">
+            {user ? t('plan.backPlanner') : t('plan.backHome')}
+          </ButtonLink>
+          <p className={styles.coverKicker}>
+            {t('plan.kicker', { schedule: scheduleLabel(plan.options) })}
+          </p>
+          {planTitle}
+          <p className={styles.coverPeople}>
+            <AvatarStack people={people} size={34} />
+            {isVisitor(role)
+              ? peopleLine(plan.ownerName, members, role)
+              : listNames(
+                  [plan.ownerUid === user?.uid ? t('aside.you') : plan.ownerName].concat(
+                    members.map((m) => (m.email === user?.uid ? t('aside.you') : m.name)),
+                  ),
+                  3,
+                )}
+          </p>
+          <div className={styles.coverActions}>
+            {nextTitle && !finished && (
+              <ButtonLink
+                {...watchLink({ mediaType: nextTitle.mediaType, id: nextTitle.tmdbId })}
+                variant="primary"
+                size="lg"
+                icon="play"
+              >
+                {t('aside.watch')}
+              </ButtonLink>
+            )}
+            {editable && nextUp && (
+              <Button size="lg" icon="calendar" onClick={() => setMoving(nextUp)}>
+                {t('week.move')}
+              </Button>
+            )}
+          </div>
+        </Cover>
+      ) : (
+        <ButtonLink
+          to={user ? '/planner' : '/'}
+          variant="ghost"
+          icon="chevron-left"
+          className={styles.back}
+        >
+          {user ? t('plan.backPlanner') : t('plan.backHome')}
+        </ButtonLink>
       )}
-      {editable && missed[0] && (
-        <Banner
-          tone="warning"
-          icon="clock"
-          action={
-            <>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => {
-                  const first = missed[0]
-                  if (!first) return
-                  void actions.reschedule(plan, first, today, true, first.time).then(
-                    () =>
-                      showToast({
-                        text: t('plan.caughtUp', {
-                          date: formatDay(today, {
+
+      <div className={cx(newDesign ? styles.columns : styles.plain)}>
+        <div className={cx(newDesign ? styles.mainColumn : styles.plain)}>
+          {role === 'viewer' && (
+            <Banner>
+              {t(plan.kind === 'list' ? 'votes.viewerBanner' : 'plan.viewerBanner', {
+                owner: plan.ownerName,
+              })}
+            </Banner>
+          )}
+          {editable && missed[0] && (
+            <Banner
+              tone="warning"
+              icon="clock"
+              action={
+                <>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      const first = missed[0]
+                      if (!first) return
+                      void actions.reschedule(plan, first, today, true, first.time).then(
+                        () =>
+                          showToast({
+                            text: t('plan.caughtUp', {
+                              date: formatDay(today, {
+                                weekday: 'short',
+                                month: 'short',
+                                day: 'numeric',
+                              }),
+                            }),
+                          }),
+                        report,
+                      )
+                    }}
+                  >
+                    {t('plan.continueToday')}
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setMoving(missed[0] ?? null)}>
+                    {t('plan.pickDate')}
+                  </Button>
+                </>
+              }
+            >
+              {t('plan.behind', { count: missed.length })}
+            </Banner>
+          )}
+          {role === 'link' && (
+            <Banner>{user ? t('plan.linkBannerUser') : t('plan.linkBannerGuest')}</Banner>
+          )}
+
+          {role === 'friend' && (
+            <Banner icon="users">{t('plan.friendBanner', { owner: plan.ownerName })}</Banner>
+          )}
+
+          {!newDesign && (
+            <header className={styles.header}>
+              <PlanPoster src={poster} icon={plan.kind === 'series' ? 'tv' : 'film'} />
+              <div className={styles.heading}>
+                <span className={styles.kickerRow}>
+                  <span
+                    className={styles.dot}
+                    style={{ background: `var(--plan-${plan.color})` }}
+                    aria-hidden="true"
+                  />
+                  <span className={styles.kicker}>
+                    {t('plan.kicker', {
+                      schedule: scheduleLabel(plan.options),
+                    })}
+                  </span>
+                </span>
+                {planTitle}
+                <div className={styles.progress}>
+                  <ProgressBar
+                    value={progress}
+                    label={t('plan.progress')}
+                    caption={t(plan.status === 'done' ? 'plan.captionDone' : 'plan.captionOpen', {
+                      done: plan.doneUnits,
+                      total: unitWord(plan, plan.totalUnits),
+                      date: plan.endDate
+                        ? formatDay(plan.endDate, {
                             weekday: 'short',
                             month: 'short',
                             day: 'numeric',
-                          }),
-                        }),
-                      }),
-                    report,
-                  )
-                }}
-              >
-                {t('plan.continueToday')}
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => setMoving(missed[0] ?? null)}>
-                {t('plan.pickDate')}
-              </Button>
-            </>
-          }
-        >
-          {t('plan.behind', { count: missed.length })}
-        </Banner>
-      )}
-      {role === 'link' && (
-        <Banner>{user ? t('plan.linkBannerUser') : t('plan.linkBannerGuest')}</Banner>
-      )}
+                          })
+                        : '—',
+                    })}
+                  />
+                </div>
+                <div className={styles.meta}>
+                  {people.length > 1 && <AvatarStack people={people} />}
+                  <span>{peopleLine(plan.ownerName, members, role)}</span>
+                  <RoleBadge role={role} />
+                  {role === 'owner' && (
+                    <VisibilityBadge
+                      visibility={plan.visibility}
+                      members={plan.memberEmails.length}
+                    />
+                  )}
+                </div>
+              </div>
+              <div className={styles.actions}>{actionsBar}</div>
+            </header>
+          )}
 
-      {role === 'friend' && (
-        <Banner icon="users">{t('plan.friendBanner', { owner: plan.ownerName })}</Banner>
-      )}
+          {plan.kind === 'series' && plan.media && !finished && (
+            <WatchDisclosure mediaType="tv" tmdbId={plan.media.tmdbId} />
+          )}
 
-      <header className={styles.header}>
-        <PlanPoster src={poster} icon={plan.kind === 'series' ? 'tv' : 'film'} />
-        <div className={styles.heading}>
-          <span className={styles.kickerRow}>
-            <span
-              className={styles.dot}
-              style={{ background: `var(--plan-${plan.color})` }}
-              aria-hidden="true"
+          {finished && (
+            <EmptyState
+              icon="check"
+              headingLevel="h2"
+              title={t('plan.finishedTitle')}
+              body={t(plan.kind === 'series' ? 'plan.finishedSeries' : 'plan.finishedBody')}
+              actions={
+                !isVisitor(role) && plan.kind === 'series' && plan.media ? (
+                  <ButtonLink
+                    to={`/planner/new?series=${plan.media.tmdbId}`}
+                    variant="primary"
+                    icon="plus"
+                  >
+                    {t('plan.next')}
+                  </ButtonLink>
+                ) : undefined
+              }
             />
-            <span className={styles.kicker}>
-              {t('plan.kicker', {
-                schedule: scheduleLabel(plan.options),
-              })}
-            </span>
-          </span>
-          <PlanTitle
-            title={plan.title}
-            canRename={role === 'owner'}
-            onRename={async (name) => {
-              await actions.rename(plan, name)
-              showToast({ text: t('plan.renamed', { title: name }) })
-            }}
-          />
-          <div className={styles.progress}>
-            <ProgressBar
-              value={progress}
-              label={t('plan.progress')}
-              caption={t(plan.status === 'done' ? 'plan.captionDone' : 'plan.captionOpen', {
-                done: plan.doneUnits,
-                total: unitWord(plan, plan.totalUnits),
-                date: plan.endDate
-                  ? formatDay(plan.endDate, { weekday: 'short', month: 'short', day: 'numeric' })
-                  : '—',
-              })}
+          )}
+
+          {role === 'owner' && sessions && offers.length > 0 && (
+            <ProposalsPanel
+              offers={offers}
+              onDecide={(proposal, session, accept) =>
+                act(
+                  () =>
+                    voteActions.decide(
+                      plan,
+                      proposal,
+                      session,
+                      votes.proposals,
+                      votes.likes,
+                      accept,
+                    ),
+                  accept
+                    ? t('votes.toast.accepted', {
+                        film: proposal.unit.title,
+                        current: session.units[0]?.title ?? '',
+                      })
+                    : t('votes.toast.rejected'),
+                )()
+              }
             />
-          </div>
-          <div className={styles.meta}>
-            {people.length > 1 && <AvatarStack people={people} />}
-            <span>{peopleLine(plan.ownerName, members, role)}</span>
-            <RoleBadge role={role} />
-            {role === 'owner' && (
-              <VisibilityBadge visibility={plan.visibility} members={plan.memberEmails.length} />
-            )}
-          </div>
+          )}
+
+          {body}
         </div>
-        <div className={styles.actions}>{actionsBar}</div>
-      </header>
-
-      {plan.kind === 'series' && plan.media && !finished && (
-        <WatchDisclosure mediaType="tv" tmdbId={plan.media.tmdbId} />
-      )}
-
-      {finished && (
-        <EmptyState
-          icon="check"
-          headingLevel="h2"
-          title={t('plan.finishedTitle')}
-          body={t(plan.kind === 'series' ? 'plan.finishedSeries' : 'plan.finishedBody')}
-          actions={
-            !isVisitor(role) && plan.kind === 'series' && plan.media ? (
-              <ButtonLink
-                to={`/planner/new?series=${plan.media.tmdbId}`}
-                variant="primary"
-                icon="plus"
-              >
-                {t('plan.next')}
-              </ButtonLink>
-            ) : undefined
-          }
-        />
-      )}
-
-      {role === 'owner' && sessions && offers.length > 0 && (
-        <ProposalsPanel
-          offers={offers}
-          onDecide={(proposal, session, accept) =>
-            act(
-              () =>
-                voteActions.decide(plan, proposal, session, votes.proposals, votes.likes, accept),
-              accept
-                ? t('votes.toast.accepted', {
-                    film: proposal.unit.title,
-                    current: session.units[0]?.title ?? '',
-                  })
-                : t('votes.toast.rejected'),
-            )()
-          }
-        />
-      )}
-
-      {body}
+        {newDesign && (
+          <PlanAside
+            plan={plan}
+            role={role}
+            ownUid={user?.uid ?? null}
+            members={members}
+            onInvite={role === 'owner' ? () => setShareOpen(true) : undefined}
+            actions={actionsBar}
+          />
+        )}
+      </div>
 
       {picking && sessions && (
         <SuggestFilmDialog

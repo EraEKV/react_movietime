@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { ScheduleOptions, Weekday } from '../types/plan'
 import type { MediaKey } from '../types/media'
-import { localToday, weekdayOf } from '../utils/calendar'
+import { isDay, localToday, weekdayOf } from '../utils/calendar'
 import { findConflicts, type Booking } from '../utils/conflicts'
 import { offlineMessage } from '../utils/listErrors'
 import { mediaKey } from '../utils/media'
@@ -76,15 +76,18 @@ export function usePlanDraft(checkOverlaps: boolean) {
     pick?.kind === 'list' ? 'list' : pick?.kind === 'movie' ? 'movie' : 'series',
   )
   // A one-film plan: the evening and the time instead of a schedule.
-  const [movieDate, setMovieDate] = useState(today)
+  // From a free day of the planner; a day that has passed means today.
+  const asked = params.get('date')
+  const firstDay = isDay(asked) && asked > today ? asked : today
+  const [movieDate, setMovieDate] = useState(firstDay)
   const [movieTime, setMovieTime] = useState('21:00')
   const bookings = useBookedSessions(plans.plans, checkOverlaps)
   const [choice, setChoice] = useState<StartChoice>({ mode: 'continue' })
   const [options, setOptions] = useState<ScheduleOptions>({
-    startDate: today,
-    weekdays: DEFAULT_DAYS.includes(weekdayOf(today))
+    startDate: firstDay,
+    weekdays: DEFAULT_DAYS.includes(weekdayOf(firstDay))
       ? DEFAULT_DAYS
-      : [...DEFAULT_DAYS, weekdayOf(today)].toSorted(),
+      : [...DEFAULT_DAYS, weekdayOf(firstDay)].toSorted(),
     time: '21:00',
     perSession: 2,
   })

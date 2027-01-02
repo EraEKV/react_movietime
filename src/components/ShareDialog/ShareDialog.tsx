@@ -179,6 +179,10 @@ function ShareDialogBody({
         </span>
       </section>
 
+      {newDesign && (
+        <FriendChoice taken={Object.keys(roles)} onPick={(friend) => run(onInvite(friend, role))} />
+      )}
+
       <form className={styles.invite} onSubmit={(e) => void handleInvite(e)} noValidate>
         <div className={styles.inviteRow}>
           <div className={styles.email}>
@@ -212,10 +216,6 @@ function ShareDialogBody({
           <span>{t('share.inviteNote')}</span>
         </p>
       </form>
-
-      {newDesign && (
-        <FriendChoice taken={Object.keys(roles)} onPick={(friend) => run(onInvite(friend, role))} />
-      )}
 
       {linkFor && roles[linkFor] && (
         <InviteLink

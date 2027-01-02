@@ -171,3 +171,26 @@
     margin-right: calc(var(--space-2) * -1);
   }
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .control {
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+}
+
+:where(:global([data-design='2'])) .control input,
+:where(:global([data-design='2'])) .control select {
+  font-size: 16px;
+}
+
+/* Several lines don't fit a pill. */
+:where(:global([data-design='2'])) .area {
+  padding: var(--space-1) 18px;
+  border-radius: var(--radius-md);
+}
+
+:where(:global([data-design='2'])) .inlineButton {
+  border-radius: 50%;
+}

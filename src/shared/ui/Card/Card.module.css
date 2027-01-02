@@ -19,3 +19,15 @@
     padding: var(--space-6);
   }
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .card {
+  border-color: var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: none;
+}
+
+:where(:global([data-design='2'])) .padded {
+  padding: var(--space-5);
+}

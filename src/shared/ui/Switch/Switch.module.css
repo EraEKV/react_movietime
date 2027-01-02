@@ -75,3 +75,24 @@
   cursor: default;
   opacity: 0.56;
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .track {
+  width: 52px;
+  height: 32px;
+  border: 0;
+  background: var(--border-strong);
+}
+
+:where(:global([data-design='2'])) .track::after {
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  background: #ffffff;
+}
+
+:where(:global([data-design='2'])) .switch input:checked + .track::after {
+  transform: translateX(20px);
+}

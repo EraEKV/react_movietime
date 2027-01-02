@@ -48,3 +48,11 @@
   flex: 1;
   min-width: 0;
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .box {
+  width: 24px;
+  height: 24px;
+  border-width: 2px;
+}

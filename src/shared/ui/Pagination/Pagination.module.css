@@ -65,3 +65,16 @@
   color: var(--text-subtle);
   text-align: center;
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .button {
+  border-radius: var(--radius-pill);
+  font-size: 15px;
+}
+
+:where(:global([data-design='2'])) .button[aria-current='page'] {
+  background: var(--text);
+  box-shadow: none;
+  color: var(--bg);
+}

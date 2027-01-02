@@ -103,3 +103,20 @@
     transform: translateY(100%);
   }
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .dialog {
+  border-radius: var(--radius-panel);
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7);
+}
+
+:where(:global([data-design='2'])) .sheet {
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+}
+
+:where(:global([data-design='2'])) .title {
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 700;
+}
