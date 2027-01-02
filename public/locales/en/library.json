@@ -126,5 +126,12 @@
     "emptyBottom": "A film, a series, a shelf",
     "emptyTitle": "The library is empty",
     "emptyText": "Save a title from the catalogue: its status and place will be here."
+  },
+  "newShelf": {
+    "first": "First titles",
+    "later": "can wait",
+    "pinNote": "First in the library and on your profile",
+    "link": "Open by link",
+    "linkNote": "Friends and anyone with the link can see it"
   }
 }

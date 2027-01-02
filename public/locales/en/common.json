@@ -105,7 +105,8 @@
   },
   "field": {
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "optional": "optional"
   },
   "ui": {
     "friend": "Friend",

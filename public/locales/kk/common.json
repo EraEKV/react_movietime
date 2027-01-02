@@ -105,7 +105,8 @@
   },
   "field": {
     "showPassword": "Құпиясөзді көрсету",
-    "hidePassword": "Құпиясөзді жасыру"
+    "hidePassword": "Құпиясөзді жасыру",
+    "optional": "міндетті емес"
   },
   "ui": {
     "friend": "Дос",

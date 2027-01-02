@@ -109,7 +109,8 @@
   },
   "field": {
     "showPassword": "Показать пароль",
-    "hidePassword": "Скрыть пароль"
+    "hidePassword": "Скрыть пароль",
+    "optional": "необязательно"
   },
   "ui": {
     "friend": "Друг",

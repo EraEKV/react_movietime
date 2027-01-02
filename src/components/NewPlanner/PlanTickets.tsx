@@ -7,7 +7,7 @@ import { addDays, formatDay, relativeDay } from '../../utils/calendar'
 import { listNames } from '../../utils/friends'
 import { companyOf, sessionPoster, stubOf } from '../../utils/planner'
 import Ticket from '../Ticket/Ticket'
-import { ticketKey } from './DayTicket'
+import { ticketKey } from './ticketKey'
 import styles from './NewPlanner.module.css'
 
 const SHOWN = 12

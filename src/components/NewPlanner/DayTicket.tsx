@@ -8,10 +8,9 @@ import { cx } from '../../shared/lib/cx'
 import AvatarStack from '../../shared/ui/AvatarStack/AvatarStack'
 import Icon from '../../shared/ui/Icon/Icon'
 import type { PlannedSession } from '../../types/plan'
+import { ticketKey } from './ticketKey'
 import { companyOf, sessionPoster, stubOf } from '../../utils/planner'
 import styles from './NewPlanner.module.css'
-
-export const ticketKey = ({ plan, session }: PlannedSession) => `${plan.id}/${session.id}`
 
 /** An evening as a standing ticket; with `movable` it can be dragged to another day. */
 export default function DayTicket({

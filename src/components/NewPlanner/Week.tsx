@@ -19,7 +19,8 @@ import { addDays, formatDay } from '../../utils/calendar'
 import { canEditSessions } from '../../utils/planner'
 import { roleOf } from '../../utils/sharing'
 import type { DropHint } from '../CalendarMonth/CalendarMonth'
-import DayTicket, { ticketKey } from './DayTicket'
+import DayTicket from './DayTicket'
+import { ticketKey } from './ticketKey'
 import styles from './NewPlanner.module.css'
 
 interface WeekProps {
