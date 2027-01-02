@@ -26,6 +26,8 @@ const PLAIN = new Set([
   '/signup',
   '/verify-email',
   '/tv',
+  '/tvbeta',
+  '/welcome',
   '/tv/link',
   '/offline',
 ])

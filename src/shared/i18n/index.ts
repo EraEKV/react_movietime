@@ -108,6 +108,7 @@ const NAMESPACES = [
   'profile',
   'room',
   'sharing',
+  'welcome',
 ] as const satisfies readonly (keyof CustomTypeOptions['resources'])[]
 
 /** Long enough for the first page to have asked for its own data and pictures. */

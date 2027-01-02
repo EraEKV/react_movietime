@@ -16,6 +16,7 @@ import type profile from '../../../public/locales/en/profile.json'
 import type room from '../../../public/locales/en/room.json'
 import type sharing from '../../../public/locales/en/sharing.json'
 import type tv from '../../../public/locales/en/tv.json'
+import type welcome from '../../../public/locales/en/welcome.json'
 
 // English dictionaries describe the shape: t('nav.home') is type-checked, a typo fails the build.
 declare module 'i18next' {
@@ -39,6 +40,7 @@ declare module 'i18next' {
       room: typeof room
       sharing: typeof sharing
       tv: typeof tv
+      welcome: typeof welcome
     }
   }
 }

@@ -13,6 +13,15 @@ export const isTheme = (value: unknown): value is ThemePreference =>
 export const isLanguage = (value: unknown): value is Language =>
   LANGUAGES.some((lang) => lang === value)
 
+/** Until somebody chooses: the first language of the browser that the app speaks. */
+function browserLanguage(): Language {
+  for (const tag of navigator.languages ?? []) {
+    const code = tag.slice(0, 2)
+    if (isLanguage(code)) return code
+  }
+  return DEFAULT_PREFERENCES.language
+}
+
 /** Reads saved preferences; unknown or corrupted values fall back to the defaults one by one. */
 export function loadPreferences(): Preferences {
   try {
@@ -21,9 +30,7 @@ export function loadPreferences(): Preferences {
     return {
       theme: 'theme' in parsed && isTheme(parsed.theme) ? parsed.theme : DEFAULT_PREFERENCES.theme,
       language:
-        'language' in parsed && isLanguage(parsed.language)
-          ? parsed.language
-          : DEFAULT_PREFERENCES.language,
+        'language' in parsed && isLanguage(parsed.language) ? parsed.language : browserLanguage(),
     }
   } catch {
     return DEFAULT_PREFERENCES

@@ -1,0 +1,173 @@
+/* Only the new design has this page, so its rules need no switch. */
+.welcome {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow: hidden;
+  background-image: var(--grain-page);
+  transition: background-color 0.6s ease;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 72px;
+  padding: 0 var(--space-8);
+}
+
+.header > :first-child {
+  margin-right: auto;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: var(--space-6);
+}
+
+/* The scenes are drawn for 1200 × 500 (390 × 420 on a phone) and only made smaller. */
+.stage {
+  position: relative;
+  width: 1200px;
+  height: 500px;
+  margin: 0 auto;
+}
+
+.text {
+  position: relative;
+  z-index: 3;
+  min-height: 132px;
+  margin-top: var(--space-5);
+  padding: 0 var(--space-6);
+  text-align: center;
+}
+
+.text h1 {
+  font-size: 44px;
+  line-height: 52px;
+  text-wrap: balance;
+}
+
+.text p {
+  max-width: 640px;
+  margin: 10px auto 0;
+  color: var(--text-muted);
+  font-size: 19px;
+  line-height: 28px;
+  text-wrap: balance;
+}
+
+.controls {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+}
+
+.dots button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.dots button::before {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+  transition:
+    width 0.3s,
+    background-color 0.3s;
+  content: '';
+}
+
+.dots button[aria-current]::before {
+  width: 34px;
+  background: var(--accent);
+}
+
+@media (min-width: 768px) and (max-width: 1239px), (min-width: 768px) and (max-height: 830px) {
+  .stage {
+    zoom: 0.78;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 980px) {
+  .stage {
+    zoom: 0.62;
+  }
+}
+
+@media (max-width: 767px) {
+  .header {
+    min-height: 60px;
+    padding: 0 var(--space-4);
+  }
+
+  .main {
+    justify-content: flex-start;
+    padding: 0 var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+  }
+
+  .stage {
+    flex: none;
+    width: 390px;
+    height: 420px;
+    margin: 0 calc(50% - 195px);
+  }
+
+  .text {
+    min-height: 150px;
+    margin-top: var(--space-3);
+    padding: 0;
+  }
+
+  .text h1 {
+    font-size: 29px;
+    line-height: 36px;
+  }
+
+  .text p {
+    font-size: 17px;
+    line-height: 25px;
+  }
+
+  .controls {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: auto;
+  }
+
+  .controls > :last-child {
+    flex: 1;
+  }
+
+  .dots {
+    order: -1;
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+/* Low phones: the picture gives way, the words and the button stay. */
+@media (max-width: 767px) and (max-height: 760px) {
+  .stage {
+    zoom: 0.78;
+  }
+}

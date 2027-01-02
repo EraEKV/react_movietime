@@ -47,6 +47,8 @@ const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const RoomPage = lazy(() => import('./pages/RoomPage'))
 const TvPage = lazy(() => import('./pages/TvPage'))
+const TvBetaPage = lazy(() => import('./pages/TvBetaPage'))
+const WelcomePage = lazy(() => import('./pages/WelcomePage'))
 const TvLinkPage = lazy(() => import('./pages/TvLinkPage'))
 const OfflinePage = lazy(() => import('./pages/OfflinePage'))
 // Every base component in every state, for development only: a build has neither page nor route.
@@ -87,6 +89,22 @@ export default function App() {
           element={
             <Suspense fallback={<PageLoader />}>
               <TvPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="welcome"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <WelcomePage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="tvbeta"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <TvBetaPage />
             </Suspense>
           }
         />

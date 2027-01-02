@@ -10,6 +10,7 @@ import { registerLibraryListeners } from './store/libraryListeners'
 import { registerPreferenceListeners, startAuthSync } from './store/listeners'
 import { store } from './store/store'
 import { registerTvListeners } from './store/tvListeners'
+import { prepareIntro } from './storage/introStorage'
 import { isExperimentOn } from './storage/experimentsStorage'
 import { watchImageLoading } from './shared/lib/imageLoading'
 import { isCountryClosed } from './shared/lib/country'
@@ -18,6 +19,9 @@ import { recoverOnce } from './shared/lib/staleApp'
 import '@fontsource-variable/onest'
 import '@fontsource-variable/unbounded'
 import './shared/styles/global.css'
+
+// First of all: what is saved below would look like an earlier visit.
+prepareIntro()
 
 // Listeners are registered once, before the first render, and live as long as the store.
 registerPreferenceListeners(store.getState)

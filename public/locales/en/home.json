@@ -63,7 +63,8 @@
     "sharingText": "Share lists and plans by link, or invite friends as editors or viewers. Everyone marks progress together.",
     "credit": "Movie and series data and images are provided by <tmdb>TMDB</tmdb>. Movietime uses the TMDB API but is not endorsed or certified by TMDB.",
     "creditRatings": "IMDb, Rotten Tomatoes and Metacritic ratings come from <omdb>OMDb</omdb> (CC BY-NC 4.0).",
-    "analytics": "Visits are counted with Google Analytics: which pages are opened, which movies and series are played, and which features are used, without your name, email or the contents of your library and lists."
+    "analytics": "Visits are counted with Google Analytics: which pages are opened, which movies and series are played, and which features are used, without your name, email or the contents of your library and lists.",
+    "intro": "See the introduction"
   },
   "tonight": {
     "deck": "Tonight's picks",

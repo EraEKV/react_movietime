@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { Navigate } from 'react-router'
 import { endpoints } from '../shared/api/tmdb'
 import ContinueWatching from '../components/Home/ContinueWatching'
 import HeatmapTeaser from '../components/Home/HeatmapTeaser'
@@ -8,6 +9,7 @@ import TrendingSection from '../components/Home/TrendingSection'
 import UpNextSection from '../components/Home/UpNextSection'
 import { useAuth } from '../hooks/useAuth'
 import { useExperiment } from '../hooks/useExperiment'
+import { isIntroDue, markIntroSeen } from '../storage/introStorage'
 import { loadHomeShape } from '../storage/homeShapeStorage'
 import { useFetch } from '../shared/hooks/useFetch'
 import { useNewDesign } from '../shared/hooks/useNewDesign'
@@ -71,7 +73,15 @@ function ClassicHome() {
 }
 
 export default function HomePage() {
-  if (!useNewDesign()) return <ClassicHome />
+  const newDesign = useNewDesign()
+  const { status } = useAuth()
+  // Read once: finishing the introduction leads back here.
+  const [introDue] = useState(isIntroDue)
+  useEffect(() => {
+    if (status === 'authenticated') markIntroSeen()
+  }, [status])
+  if (!newDesign) return <ClassicHome />
+  if (introDue && status !== 'authenticated') return <Navigate to="/welcome" replace />
   return (
     <Suspense fallback={<div className={styles.tonightRoom} />}>
       <TonightPage />

@@ -74,6 +74,7 @@ React.**
   each) and `/notifications`. `/lists` and `/users` lead to `/library` and `/friends`.
   `components/Cover` marks a picture from edge to edge with `data-cover` and `data-on-cover`: the
   header lies on it, and everything inside uses light-on-dark colours in both themes.
+  Once the picture is scrolled away (`Layout/useOffCover.ts`), the header takes the theme's colours.
   Settings → Look (`shared/lib/look.ts`) turns off glass, the poster's colour or grain on this
   device: a list of words in `data-plain` on `<html>`, set before the first paint too.
 - **`/ui`** (development only, not in a build) shows the base components in every state, with
@@ -277,6 +278,22 @@ people, on a computer, with Player 3 only: it is the one that takes commands and
 - In development it needs `npm run dev:live` in a second terminal and `http://movietime.localhost:5173`
   (Player 3 refuses plain `localhost`). Two people need two browsers: the player doesn't start in two
   windows of one.
+
+### The introduction
+
+`/welcome` shows in five scenes what Movietime is for (new design only). Home sends there whoever
+opens it for the first time; a link to a film, a plan or a room opens what it leads to. The mark is
+`movietime.intro.v1` in `localStorage` (`storage/introStorage.ts`): `prepareIntro()` in `main.tsx`
+sets it to `new` or, when an earlier visit has left something behind, to `seen`, and it becomes
+`seen` at the end, by Skip, or with a signed-in account. The About page opens it again. Until
+somebody chooses a language, the app takes the browser's.
+
+### Movietime on a TV: what is being tried
+
+`/tvbeta` is `/tv` with `hooks/usePointerSteps.ts`, for browsers that keep the remote's arrows and
+move a pointer: movement becomes arrows for `handleRemoteKey`, a press anywhere is OK on what has the
+focus. After the first press it asks for a pointer lock, so that the edge of the screen doesn't stop
+the movement. A line at the bottom tells what the TV really sends. What works moves to `/tv`.
 
 ### Movietime in an app on the TV
 
