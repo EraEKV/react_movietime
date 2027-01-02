@@ -5,7 +5,6 @@ import { useExperiment } from '../../hooks/useExperiment'
 import { useMe } from '../../hooks/useFriends'
 import { aboutTitle, track } from '../../services/analytics'
 import { createRoom, RoomError } from '../../services/roomService'
-import { useMediaQuery } from '../../shared/hooks/useMediaQuery'
 import { episodeCode, formatRuntime } from '../../shared/lib/format'
 import Banner from '../../shared/ui/Banner/Banner'
 import Button from '../../shared/ui/Button/Button'
@@ -30,17 +29,16 @@ interface TogetherButtonProps {
 }
 
 /**
- * "Watch together": only for people who have turned the experiment on, on a computer. It needs
+ * "Watch together": only for people who have turned the experiment on. It needs
  * Player 3, and whether the title has it is known only after the list of players has come.
  */
 export default function TogetherButton(props: TogetherButtonProps) {
   const { t } = useTranslation('room')
   const on = useExperiment('together')
   const me = useMe()
-  const phone = useMediaQuery('(hover: none) and (pointer: coarse)')
   const [open, setOpen] = useState(false)
   const { media, players, episode } = props
-  if (!on || !me || phone) return null
+  if (!on || !me) return null
 
   const player = players?.find((item) => item.number === BEST_PLAYER)
   if (players && !player) {

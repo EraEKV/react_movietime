@@ -221,7 +221,7 @@ navigating to a fresh copy starts with fresh state. `ShareDialog` only talks thr
 ### Watching together
 
 A room (`/room/<id>`) where a pause, a play and a seek by one person happen for everybody. Up to five
-people, on a computer, with Player 3 only: it is the one that takes commands and tells the time.
+people, on a phone too (being tried), with Player 3 only: it is the one that takes commands and tells the time.
 
 - **An experiment** (`together`), like the search by mood: without it there is no button, and an
   invited person is asked for the consent at the door of the room.

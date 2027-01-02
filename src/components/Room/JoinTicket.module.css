@@ -277,8 +277,8 @@
   }
 
   .title {
-    font-size: 19px;
-    line-height: 24px;
+    font-size: 17px;
+    line-height: 22px;
   }
 
   .ticket small,
@@ -290,5 +290,32 @@
   .stub b {
     font-size: 18px;
     line-height: 24px;
+  }
+}
+
+/* Phones: five seats in one row. */
+@media (max-width: 767px) {
+  .hall .seats {
+    flex-wrap: nowrap;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .hall .seats li {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  .hall .seats li > :last-child {
+    overflow: hidden;
+    max-width: 100%;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hall .face {
+    zoom: 0.62;
   }
 }

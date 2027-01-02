@@ -90,7 +90,7 @@ role, and a shared movie marathon lets friends like and suggest films.
   other's public lists and plans. **Close friends** share everything (library, all lists, the whole
   planner), only when both agree; either one ends it for both at once. Enforced by Firestore rules.
 - ✅ **Watching together** (beta): a room where pause, play and seek work for everybody, with a chat
-  and a voice call. Up to five people, on a computer.
+  and a voice call. Up to five people.
 - ✅ **Users**: find people by name, open their public lists and add them as friends. You appear there
   only after you choose to.
 - ✅ **Watch on TV**: open `/tv` in the TV’s browser, scan the QR code once, then press _Watch on

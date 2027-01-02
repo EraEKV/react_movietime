@@ -10,7 +10,6 @@ import { useExperiment } from '../hooks/useExperiment'
 import { useMe } from '../hooks/useFriends'
 import { track } from '../services/analytics'
 import { peekRoom, RoomError } from '../services/roomService'
-import { useMediaQuery } from '../shared/hooks/useMediaQuery'
 import { useRequest } from '../shared/hooks/useRequest'
 import Banner from '../shared/ui/Banner/Banner'
 import Button from '../shared/ui/Button/Button'
@@ -31,7 +30,6 @@ export default function RoomPage() {
   const { id = '' } = useParams()
   const me = useMe()
   const on = useExperiment('together')
-  const phone = useMediaQuery('(hover: none) and (pointer: coarse)')
 
   let content
   if (!isRoomId(id)) content = <RoomClosed reason="gone" onComeBack={() => {}} />
@@ -48,8 +46,6 @@ export default function RoomPage() {
         {t('gate.verifyBanner')}
       </Banner>
     )
-  } else if (phone) {
-    content = <EmptyState icon="tv" title={t('gate.phoneTitle')} body={t('gate.phoneBody')} />
   } else if (!on) {
     content = (
       <EmptyState

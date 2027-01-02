@@ -20,7 +20,6 @@ import { useTheme } from '../hooks/useTheme'
 import { MoodLimitError } from '../services/moodService'
 import { endpoints } from '../shared/api/tmdb'
 import { useFetch } from '../shared/hooks/useFetch'
-import { useMediaQuery } from '../shared/hooks/useMediaQuery'
 import { useTimedState } from '../shared/hooks/useTimedState'
 import { cx } from '../shared/lib/cx'
 import ActionButton from '../shared/ui/ActionButton/ActionButton'
@@ -159,9 +158,8 @@ export default function TonightPage() {
     })
   }
 
-  const phone = useMediaQuery('(hover: none) and (pointer: coarse)')
-  // Rooms are for a computer and for those who turned them on (see TogetherButton).
-  const canTogether = useExperiment('together') && Boolean(user?.emailVerified) && !phone
+  // Rooms are for those who turned them on (see TogetherButton).
+  const canTogether = useExperiment('together') && Boolean(user?.emailVerified)
   const plainWatch = front && (
     <ActionButton
       tone="main"

@@ -4,7 +4,6 @@ import { useAuth } from '../../hooks/useAuth'
 import { useExperiment } from '../../hooks/useExperiment'
 import type { KinopoiskSearch } from '../../hooks/useKinopoiskSearch'
 import { loginPath } from '../../shared/lib/redirect'
-import { useMediaQuery } from '../../shared/hooks/useMediaQuery'
 import ActionButton from '../../shared/ui/ActionButton/ActionButton'
 import Button from '../../shared/ui/Button/Button'
 import type { LibraryMedia } from '../../types/library'
@@ -58,9 +57,8 @@ export default function TitlePage(props: TitlePageProps) {
   const { t } = useTranslation('catalog')
   const { user } = useAuth()
   const player = useRef<HTMLDivElement>(null)
-  const phone = useMediaQuery('(hover: none) and (pointer: coarse)')
-  // Rooms are for a computer and for those who turned them on (see TogetherButton).
-  const canTogether = useExperiment('together') && Boolean(user?.emailVerified) && !phone
+  // Rooms are for those who turned them on (see TogetherButton).
+  const canTogether = useExperiment('together') && Boolean(user?.emailVerified)
   const opened = kp.step === 'found'
 
   function open() {

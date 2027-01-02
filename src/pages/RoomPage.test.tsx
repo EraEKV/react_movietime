@@ -9,10 +9,8 @@ import { store } from '../store/store'
 const state = vi.hoisted(() => ({
   me: null as { uid: string; name: string; email: string } | null,
   peek: vi.fn(),
-  coarse: false,
 }))
 vi.mock('../hooks/useFriends', () => ({ useMe: () => state.me }))
-vi.mock('../shared/hooks/useMediaQuery', () => ({ useMediaQuery: () => state.coarse }))
 vi.mock('../shared/hooks/useFetch', () => ({ useFetch: () => ({ status: 'loading', data: null }) }))
 vi.mock('../components/Room/Room', () => ({ default: () => <p>Inside</p> }))
 vi.mock('../services/roomService', async (original) => ({
@@ -53,7 +51,6 @@ beforeEach(() => {
   sessionStorage.clear()
   setExperiment('together', true)
   state.me = { uid: 'me', name: 'Me', email: 'me@x.kz' }
-  state.coarse = false
   state.peek.mockReset().mockResolvedValue(ROOM)
 })
 
@@ -103,12 +100,6 @@ it('needs a confirmed email', () => {
     'href',
     `/verify-email?redirect=${encodeURIComponent(`/room/${ID}`)}`,
   )
-})
-
-it('says on a phone that a computer is needed', () => {
-  state.coarse = true
-  show()
-  expect(screen.getByText(/only on a computer/)).toBeInTheDocument()
 })
 
 it('says why a room can’t be entered', async () => {
