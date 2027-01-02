@@ -1,6 +1,7 @@
 .deck {
-  /* A lower screen gets a smaller card, so that the actions stay above the tab bar. */
-  --width: clamp(220px, calc((100svh - 452px) / 1.5), 292px);
+  /* A lower screen gets a smaller card, so that the actions under it stay in sight (on phones above
+     the tab bar). --above is what Home has over the deck. */
+  --width: clamp(170px, calc((100svh - 420px - var(--above, 0px)) / 1.5), 292px);
   --near: calc(var(--width) * 0.95);
   --far: calc(var(--width) * 1.81);
   --near-scale: 0.84;
@@ -14,9 +15,9 @@
 
 @media (min-width: 768px) {
   .deck {
-    --width: 336px;
-    --near: 326px;
-    --far: 584px;
+    --width: clamp(200px, calc((100svh - 332px - var(--above, 0px)) / 1.5), 336px);
+    --near: calc(var(--width) * 0.97);
+    --far: calc(var(--width) * 1.74);
     --near-scale: 0.8;
     --far-scale: 0.64;
   }

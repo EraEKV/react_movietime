@@ -15,6 +15,7 @@ import { useExperiment } from '../hooks/useExperiment'
 import { useLibrary } from '../hooks/useLibrary'
 import { useMoodSearch } from '../hooks/useMoodSearch'
 import { usePosterTint } from '../hooks/usePosterTint'
+import { useSearchOnTop } from '../hooks/useSearchOnTop'
 import { useTheme } from '../hooks/useTheme'
 import { MoodLimitError } from '../services/moodService'
 import { endpoints } from '../shared/api/tmdb'
@@ -73,6 +74,7 @@ export default function TonightPage() {
   }
   const [filtersOpen, setFiltersOpen] = useState(filtered)
   const filtersId = useId()
+  const searchOnTop = useSearchOnTop()
 
   // The search asks a service outside: only with an account and only after agreeing to it.
   const canAsk = useExperiment('mood') && signedIn
@@ -80,7 +82,7 @@ export default function TonightPage() {
   const search = (query: string) => {
     if (canAsk) {
       mood.search(query)
-      // The answer is the deck above.
+      // The answer is the deck.
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
     // That page says what is missing and keeps the words.
@@ -170,10 +172,8 @@ export default function TonightPage() {
     />
   )
 
-  return (
-    <div className={styles.page}>
-      <title>{t('pageTitle')}</title>
-
+  const deck = (
+    <div key="deck">
       {evening.status === 'loading' && (
         <div>
           <DeckSkeleton label={t('common:states.loading')} />
@@ -259,48 +259,58 @@ export default function TonightPage() {
           </div>
         </div>
       )}
-
-      <div className={styles.controls}>
-        <MoodBar
-          key={mood.query}
-          query={mood.query}
-          loading={mood.loading}
-          onSearch={search}
-          labels={mood.request.status === 'success' ? mood.request.data.labels : null}
-          onRemoveLabel={mood.removeLabel}
-          chosen={mood.chosen}
-          onRefine={mood.toggleRefine}
-          filtersOpen={filtersOpen}
-          onToggleFilters={() => setFiltersOpen(!filtersOpen)}
-          filtersId={filtersId}
+    </div>
+  )
+  const controls = (
+    <div key="controls" className={styles.controls}>
+      <MoodBar
+        key={mood.query}
+        query={mood.query}
+        loading={mood.loading}
+        onSearch={search}
+        labels={mood.request.status === 'success' ? mood.request.data.labels : null}
+        onRemoveLabel={mood.removeLabel}
+        chosen={mood.chosen}
+        onRefine={mood.toggleRefine}
+        filtersOpen={filtersOpen}
+        onToggleFilters={() => setFiltersOpen(!filtersOpen)}
+        filtersId={filtersId}
+      />
+      <div id={filtersId} className={cx(styles.filters, filtersOpen && styles.open)}>
+        <SegmentedControl<Kind>
+          label={t('tonight.kind.label')}
+          value={kind}
+          onChange={(value) => setFilters({ kind: value === 'all' ? null : value })}
+          options={KINDS.map((value) => ({ value, label: t(`tonight.kind.${value}`) }))}
         />
-        <div id={filtersId} className={cx(styles.filters, filtersOpen && styles.open)}>
-          <SegmentedControl<Kind>
-            label={t('tonight.kind.label')}
-            value={kind}
-            onChange={(value) => setFilters({ kind: value === 'all' ? null : value })}
-            options={KINDS.map((value) => ({ value, label: t(`tonight.kind.${value}`) }))}
+        <SegmentedControl<Length>
+          label={t('tonight.time.label')}
+          value={length}
+          onChange={(value) => setFilters({ time: value === 'any' ? null : value })}
+          options={LENGTHS.map((value) => ({ value, label: t(`tonight.time.${value}`) }))}
+        />
+        {canTogether && (
+          <SegmentedControl
+            label={t('tonight.who.label')}
+            value={alone ? 'one' : 'two'}
+            onChange={(value) => setFilters({ who: value === 'one' ? 'one' : null })}
+            options={(['one', 'two'] as const).map((value) => ({
+              value,
+              label: t(`tonight.who.${value}`),
+            }))}
           />
-          <SegmentedControl<Length>
-            label={t('tonight.time.label')}
-            value={length}
-            onChange={(value) => setFilters({ time: value === 'any' ? null : value })}
-            options={LENGTHS.map((value) => ({ value, label: t(`tonight.time.${value}`) }))}
-          />
-          {canTogether && (
-            <SegmentedControl
-              label={t('tonight.who.label')}
-              value={alone ? 'one' : 'two'}
-              onChange={(value) => setFilters({ who: value === 'one' ? 'one' : null })}
-              options={(['one', 'two'] as const).map((value) => ({
-                value,
-                label: t(`tonight.who.${value}`),
-              }))}
-            />
-          )}
-        </div>
-        <SearchNote mood={mood} />
+        )}
       </div>
+      <SearchNote mood={mood} />
+    </div>
+  )
+
+  return (
+    <div className={styles.page} data-search={searchOnTop ? 'top' : 'below'}>
+      <title>{t('pageTitle')}</title>
+
+      {/* Keys: what was typed survives when the two change places. */}
+      {searchOnTop ? [controls, deck] : [deck, controls]}
 
       <section aria-labelledby="tickets">
         <div className={styles.rowHeader}>
