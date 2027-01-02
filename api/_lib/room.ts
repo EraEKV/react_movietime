@@ -57,6 +57,8 @@ export interface RoomPerson extends RoomCard {
   /** Real length of the video, seconds: another one means another version. */
   length: number | null
   voice: VoiceState | null
+  /** Whoever runs the room has closed the call for this person. */
+  noVoice: boolean
 }
 
 /** In the call; null on a person means they are not. */
@@ -129,6 +131,8 @@ export type RoomServerMessage =
   | { type: 'refused'; reason: RefusedReason }
   | { type: 'closed'; reason: ClosedReason }
   | { type: 'signal'; from: string; data: unknown }
+  /** Whoever runs the room has turned this person's microphone off. */
+  | { type: 'muted' }
 
 export type RoomClientMessage =
   /** To learn the difference between the two clocks. */
@@ -142,6 +146,10 @@ export type RoomClientMessage =
   | { type: 'text'; text: string }
   | { type: 'remove'; uid: string }
   | { type: 'voice-allowed'; on: boolean }
+  /** Turns somebody's microphone off. Only they can turn it on again. */
+  | { type: 'mute'; uid: string }
+  /** Closes the call for one person, or opens it again. */
+  | { type: 'voice-access'; uid: string; on: boolean }
   | { type: 'voice'; state: VoiceState | null }
   /** Passed on as it is: the browsers agree with each other how to connect the call. */
   | { type: 'signal'; to: string; data: unknown }

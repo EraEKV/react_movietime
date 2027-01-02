@@ -467,6 +467,58 @@ describe('the chat and the call', () => {
     expect(marat.sent.some((message) => message.type === 'signal')).toBe(false)
   })
 
+  describe('whoever runs the room', () => {
+    const on = { type: 'voice', state: { muted: false } } as const
+    const voiceOf = (socket: FakeSocket, uid: string) =>
+      socket.view.people.find((person) => person.uid === uid)
+    async function calling() {
+      await create()
+      const dana = await join('dana')
+      const aidar = await join('aidar')
+      await say(dana, { type: 'voice-allowed', on: true })
+      await say(dana, on)
+      await say(aidar, on)
+      return { dana, aidar }
+    }
+
+    it('turns somebody’s microphone off, but only they turn it on', async () => {
+      const { dana, aidar } = await calling()
+      await say(aidar, { type: 'mute', uid: 'dana' })
+      expect(voiceOf(aidar, 'dana')?.voice).toEqual({ muted: false })
+      await say(dana, { type: 'mute', uid: 'aidar' })
+      expect(voiceOf(dana, 'aidar')?.voice).toEqual({ muted: true })
+      expect(aidar.sent.filter((message) => message.type === 'muted')).toHaveLength(1)
+      await say(aidar, on)
+      expect(voiceOf(dana, 'aidar')?.voice).toEqual({ muted: false })
+    })
+
+    it('closes the call for one person, also after they come back, and opens it again', async () => {
+      const { dana, aidar } = await calling()
+      await say(aidar, { type: 'voice-access', uid: 'dana', on: false })
+      expect(voiceOf(aidar, 'dana')?.noVoice).toBe(false)
+      await say(dana, { type: 'voice-access', uid: 'aidar', on: false })
+      expect(voiceOf(dana, 'aidar')).toMatchObject({ voice: null, noVoice: true })
+      await say(aidar, { type: 'leave' })
+      restart()
+      const again = await join('aidar')
+      await say(again, on)
+      expect(voiceOf(dana, 'aidar')).toMatchObject({ voice: null, noVoice: true })
+      await say(again, { type: 'signal', to: 'dana', data: 1 })
+      expect(dana.sent.filter((message) => message.type === 'signal')).toEqual([])
+      await say(dana, { type: 'voice-access', uid: 'aidar', on: true })
+      await say(again, on)
+      expect(voiceOf(dana, 'aidar')?.voice).toEqual({ muted: false })
+    })
+
+    it('is never shut out of the call: the one who takes the room over gets it back', async () => {
+      const { dana, aidar } = await calling()
+      await say(dana, { type: 'voice-access', uid: 'aidar', on: false })
+      await say(dana, { type: 'leave' })
+      expect(aidar.view).toMatchObject({ owner: 'aidar' })
+      expect(voiceOf(aidar, 'aidar')?.noVoice).toBe(false)
+    })
+  })
+
   it('invites again only after a minute, and only from inside', async () => {
     await watching('aidar')
     expect(await room.invite('marat', 'aliya')).toBe('forbidden')

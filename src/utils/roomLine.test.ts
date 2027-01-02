@@ -5,6 +5,7 @@ import { clockTime, type LineInput, roomLine } from './roomLine'
 const NOW = 1_000_000
 const person = (uid: string, changes: Partial<RoomPerson> = {}): RoomPerson => ({
   ...{ uid, name: uid, photoURL: null, avatar: null, status: 'ready', length: 100, voice: null },
+  noVoice: false,
   ...changes,
 })
 const room = (phase: RoomPhase, people: RoomPerson[], skipAt: number | null = null) =>
