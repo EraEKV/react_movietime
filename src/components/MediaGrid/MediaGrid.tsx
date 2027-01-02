@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { imageUrl } from '../../shared/api/tmdb'
+import { useNewDesign } from '../../shared/hooks/useNewDesign'
 import type { MediaSummary } from '../../types/media'
 import { getYear } from '../../shared/lib/format'
 import { mediaHref, mediaKey } from '../../utils/media'
@@ -25,6 +26,7 @@ export default function MediaGrid({
   layout = 'grid',
   renderActions,
 }: MediaGridProps) {
+  const newDesign = useNewDesign()
   const List = layout === 'row' ? PosterRow : PosterGrid
   return (
     <List label={label}>
@@ -36,11 +38,15 @@ export default function MediaGrid({
             href={mediaHref(item.mediaType, item.id)}
             posterUrl={imageUrl(item.posterPath, 'w342')}
             year={getYear(item.date)}
-            meta={item.genreIds
-              .map((id) => genresById.get(id))
-              .filter(Boolean)
-              .slice(0, 2)
-              .join(', ')}
+            meta={
+              newDesign
+                ? undefined
+                : item.genreIds
+                    .map((id) => genresById.get(id))
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .join(', ')
+            }
             rating={item.rating}
             placeholderIcon={item.mediaType === 'movie' ? 'film' : 'tv'}
             actions={renderActions?.(item)}

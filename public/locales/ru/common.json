@@ -120,6 +120,8 @@
     "pageTitle": "{{title}} · Movietime"
   },
   "title": {
+    "movie": "Фильм",
+    "series": "Сериал",
     "genres": "Жанры",
     "noVotes": "Пока нет оценок",
     "noOverview": "Описания пока нет.",

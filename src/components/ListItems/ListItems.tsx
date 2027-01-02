@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { imageUrl } from '../../shared/api/tmdb'
+import { useNewDesign } from '../../shared/hooks/useNewDesign'
 import type { ListItem } from '../../types/list'
 import { mediaHref } from '../../utils/media'
 import { buttonClass } from '../../shared/ui/Button/variants'
@@ -24,6 +25,7 @@ interface ListItemsProps {
 /** Items of a list as a poster grid or as rows, with "Added by" and the note. */
 export default function ListItems({ items, view, editable, onEditNote, onRemove }: ListItemsProps) {
   const { t } = useTranslation(['lists', 'library'])
+  const newDesign = useNewDesign()
   const typeLabel = (item: ListItem) =>
     t(item.mediaType === 'movie' ? 'library:movie' : 'library:series')
 
@@ -37,7 +39,7 @@ export default function ListItems({ items, view, editable, onEditNote, onRemove 
               href={mediaHref(item.mediaType, item.tmdbId)}
               posterUrl={imageUrl(item.posterPath, 'w342')}
               year={item.year}
-              meta={typeLabel(item)}
+              meta={newDesign ? undefined : typeLabel(item)}
               rating={item.tmdbRating}
               placeholderIcon={item.mediaType === 'movie' ? 'film' : 'tv'}
             />

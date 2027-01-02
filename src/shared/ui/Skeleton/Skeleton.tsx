@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import styles from './Skeleton.module.css'
 
-type Radius = 'xs' | 'sm' | 'md' | 'lg' | 'pill'
+type Radius = 'xs' | 'sm' | 'md' | 'lg' | 'pill' | 'poster'
 
 interface SkeletonProps {
   width?: CSSProperties['width']

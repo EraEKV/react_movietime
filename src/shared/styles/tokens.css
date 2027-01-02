@@ -137,6 +137,7 @@
   --radius-md: 10px;
   --radius-lg: 12px;
   --radius-pill: 999px;
+  --radius-poster: var(--radius-sm);
 
   --gradient-brand: linear-gradient(100deg, #01b4e4 0%, #90cea1 100%);
 

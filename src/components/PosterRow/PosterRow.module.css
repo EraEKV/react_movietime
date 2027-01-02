@@ -42,3 +42,17 @@
     scroll-snap-type: none;
   }
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .row {
+  --poster: 140px;
+
+  gap: var(--space-4);
+}
+
+@media (min-width: 1024px) {
+  :where(:global([data-design='2'])) .row {
+    --poster: 182px;
+  }
+}
