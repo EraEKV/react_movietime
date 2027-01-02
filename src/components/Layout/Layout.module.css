@@ -565,3 +565,104 @@
     display: none;
   }
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .navLink {
+  height: var(--touch-min);
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+:where(:global([data-design='2'])) .navLink[aria-current='page'] {
+  background: var(--surface);
+  font-weight: 600;
+}
+
+:where(:global([data-design='2'])) .navLink[aria-current='page']::after {
+  content: none;
+}
+
+:where(:global([data-design='2'])) .search > div,
+:where(:global([data-design='2'])) .searchOverlayField {
+  min-height: var(--touch-min);
+  border-color: var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+:where(:global([data-design='2'])) .popover {
+  border-radius: var(--radius-panel);
+}
+
+:where(:global([data-design='2'])) .resultPoster {
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
+}
+
+:where(:global([data-design='2'])) .resultLink {
+  border-radius: var(--radius-poster);
+}
+
+:where(:global([data-design='2'])) .resultsGroupTitle {
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* A glass bar that floats above the page. */
+:where(:global([data-design='2'])) .tabBar {
+  right: var(--space-3);
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: var(--space-3);
+  height: 68px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 34px;
+  background: color-mix(in srgb, var(--surface) var(--glass-bar), transparent);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+
+:where(:global([data-design='2'])) .tab {
+  border-radius: 28px;
+  color: color-mix(in srgb, var(--text) 86%, var(--bg));
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+}
+
+:where(:global([data-design='2'])) .tab[aria-current='page'] {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--link);
+  font-weight: 600;
+}
+
+:where(:global([data-design='2'])) .tab[aria-current='page']::before {
+  content: none;
+}
+
+@media (max-width: 767px) {
+  /* The end of the page stays clear of the floating bar. */
+  :where(:global([data-design='2'])) .shell {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  /* The account opens from the avatar; what the menu button held has other places now. */
+  :where(:global([data-design='2'])) .compactTools .account {
+    display: contents;
+  }
+
+  :where(:global([data-design='2'])) .compactTools .more {
+    display: none;
+  }
+}
+
+/* Five sections instead of six: the words fit earlier. */
+@media (min-width: 1024px) and (max-width: 1179px) {
+  :where(:global([data-design='2'])) .navLink {
+    padding: 0 var(--space-3);
+  }
+}

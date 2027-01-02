@@ -3,7 +3,7 @@ import type { IconName } from '../../shared/ui/Icon/icons'
 export interface NavItem {
   to: string
   /** Key in the common dictionary; the components translate it, so it follows the language. */
-  label: `nav.${'home' | 'movies' | 'series' | 'library' | 'lists' | 'planner' | 'discover' | 'profile'}`
+  label: `nav.${'home' | 'movies' | 'series' | 'library' | 'lists' | 'planner' | 'discover' | 'profile' | 'catalog' | 'people'}`
   icon: IconName
   /** Other path prefixes that belong to this section (a series page is part of "Series"). */
   alsoActiveOn?: string[]
@@ -40,3 +40,29 @@ export const TAB_BAR_NAV: NavItem[] = [
     alsoActiveOn: ['/dashboard', '/friends', '/users'],
   },
 ]
+
+/* The new design: the same five sections everywhere. Movies and series are one catalogue with a
+   switch inside it, lists belong to the library, the profile opens from the avatar. */
+const HOME: NavItem = { to: '/', label: 'nav.home', icon: 'home' }
+const CATALOG: NavItem = {
+  to: '/movies',
+  label: 'nav.catalog',
+  icon: 'compass',
+  alsoActiveOn: ['/series', '/collection'],
+}
+const LIBRARY: NavItem = {
+  to: '/library',
+  label: 'nav.library',
+  icon: 'shelf',
+  alsoActiveOn: ['/lists'],
+}
+const PLANS: NavItem = { to: '/planner', label: 'nav.planner', icon: 'calendar' }
+const PEOPLE: NavItem = {
+  to: '/friends',
+  label: 'nav.people',
+  icon: 'users',
+  alsoActiveOn: ['/users'],
+}
+
+export const NEW_MAIN_NAV: NavItem[] = [HOME, CATALOG, LIBRARY, PLANS, PEOPLE]
+export const NEW_TAB_BAR_NAV: NavItem[] = [HOME, CATALOG, PLANS, LIBRARY, PEOPLE]

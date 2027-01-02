@@ -232,6 +232,8 @@
   --glass-base: #101a21;
   /* How much of its own colour glass keeps, and what it does to the picture under it. */
   --glass: 54%;
+  /* Bars that float over the page are denser. */
+  --glass-bar: 80%;
   --glass-blur: blur(18px) saturate(1.7);
 
   --space-14: 56px;
@@ -251,6 +253,7 @@
 @media (prefers-reduced-transparency: reduce) {
   [data-design='2'] {
     --glass: 100%;
+    --glass-bar: 100%;
     --glass-blur: none;
   }
 }

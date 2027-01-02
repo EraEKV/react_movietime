@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import LibraryNav from '../components/Layout/LibraryNav'
 import { useLocation } from 'react-router'
 import Banner from '../shared/ui/Banner/Banner'
 import ButtonLink from '../shared/ui/ButtonLink/ButtonLink'
@@ -79,6 +80,7 @@ export default function ListsPage() {
   return (
     <section className={styles.page} aria-labelledby="lists-title">
       <title>{t('pageTitle')}</title>
+      <LibraryNav />
 
       <header className={styles.header}>
         <div>

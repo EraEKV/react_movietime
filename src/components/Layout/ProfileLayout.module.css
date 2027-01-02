@@ -47,3 +47,29 @@
 .link:focus-visible {
   outline-offset: -2px;
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .nav {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+:where(:global([data-design='2'])) .link {
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  font-size: 15px;
+}
+
+:where(:global([data-design='2'])) .link[aria-current='page'] {
+  background: var(--surface-hover);
+}
+
+:where(:global([data-design='2'])) .link[aria-current='page']::after {
+  content: none;
+}

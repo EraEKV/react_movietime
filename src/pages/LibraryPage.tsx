@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import LibraryNav from '../components/Layout/LibraryNav'
 import { useMemo } from 'react'
 import Banner from '../shared/ui/Banner/Banner'
 import Button from '../shared/ui/Button/Button'
@@ -191,6 +192,7 @@ export default function LibraryPage() {
   return (
     <section className={styles.page} aria-labelledby="library-title">
       <title>{t('pageTitle')}</title>
+      <LibraryNav />
 
       <header>
         <h1 id="library-title" className={styles.title}>

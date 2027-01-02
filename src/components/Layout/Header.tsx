@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { lazy, Suspense, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
+import { useNewDesign } from '../../shared/hooks/useNewDesign'
 import { cx } from '../../shared/lib/cx'
 import { useAuth } from '../../hooks/useAuth'
 import { loadHomeShape } from '../../storage/homeShapeStorage'
@@ -15,7 +16,7 @@ import OfflinePill from '../Pwa/OfflinePill'
 import LanguageMenu from './LanguageMenu'
 import styles from './Layout.module.css'
 import MoreMenu from './MoreMenu'
-import { isNavItemActive, MAIN_NAV } from './navigation'
+import { isNavItemActive, MAIN_NAV, NEW_MAIN_NAV } from './navigation'
 
 // Separate chunk: the planner hooks and Firestore aren't part of the first paint.
 const TonightChip = lazy(() => import('./TonightChip'))
@@ -26,6 +27,7 @@ export default function Header() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const { theme, toggleTheme } = useTheme()
+  const newDesign = useNewDesign()
   const nextTheme = theme === 'dark' ? 'light' : 'dark'
   const { user, status } = useAuth()
   // Signed in (or still being restored): the account lives in the Profile tab on phones.
@@ -49,7 +51,7 @@ export default function Header() {
         <Logo />
 
         <nav className={styles.nav} aria-label={t('nav.main')}>
-          {MAIN_NAV.map((item) => (
+          {(newDesign ? NEW_MAIN_NAV : MAIN_NAV).map((item) => (
             // aria-current="page" marks the current section; CSS styles that attribute.
             <Link
               key={item.to}
