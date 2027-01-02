@@ -63,6 +63,17 @@ describe('CollectionBlock', () => {
     expect(screen.getByText('Part of Star Wars Collection')).toBeInTheDocument()
   })
 
+  it('shows only the nearest films of a long franchise', () => {
+    state = full(Array.from({ length: 9 }, (_, i) => part(i + 1, `${1980 + i}-01-01`)))
+    setup(5)
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Film 4',
+      'Film 6',
+      'Film 7',
+      'Film 8',
+    ])
+  })
+
   it('links to the collection page', () => {
     setup()
     expect(screen.getByRole('link', { name: 'Open the collection' })).toHaveAttribute(

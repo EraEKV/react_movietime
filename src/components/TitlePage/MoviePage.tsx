@@ -19,6 +19,7 @@ import MediaGrid from '../MediaGrid/MediaGrid'
 import TitleRatings from '../TitleRatings/TitleRatings'
 import Trailer from '../Trailer/Trailer'
 import { Box, Crew, Facts } from './Facts'
+import MoreFrom from './MoreFrom'
 import Progress from './Progress'
 import TitlePage from './TitlePage'
 import styles from './TitlePage.module.css'
@@ -50,6 +51,7 @@ export default function MoviePage({ movie, kp }: { movie: MovieDetails; kp: Kino
     .slice(0, SIMILAR_SHOWN)
     .map(fromMovie)
   const directors = directorsOf(crew)
+  const director = crew.find((member) => member.job === 'Director')
 
   const parts = [
     trailer && {
@@ -70,7 +72,7 @@ export default function MoviePage({ movie, kp }: { movie: MovieDetails; kp: Kino
         </Section>
       ),
     },
-    (similar.length > 0 || movie.belongs_to_collection) && {
+    (similar.length > 0 || movie.belongs_to_collection || director) && {
       id: 'similar',
       label: t('page.similar'),
       content: (
@@ -78,6 +80,7 @@ export default function MoviePage({ movie, kp }: { movie: MovieDetails; kp: Kino
           {movie.belongs_to_collection && (
             <CollectionBlock collection={movie.belongs_to_collection} currentId={movie.id} />
           )}
+          {director && <MoreFrom director={director} skip={shown} />}
           {similar.length > 0 && (
             <Section title={t('page.similar')}>
               <div className={styles.similar}>

@@ -283,6 +283,8 @@
     "seen": "Watched",
     "unseen": "Not watched",
     "stillHidden": "Picture hidden",
-    "nameHidden": "Title hidden"
+    "nameHidden": "Title hidden",
+    "moreFrom": "More from {{name}}",
+    "allWorks": "All works"
   }
 }

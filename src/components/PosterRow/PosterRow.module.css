@@ -33,6 +33,10 @@
     scroll-padding-inline: 0;
     --poster: 182px;
   }
+
+  .four {
+    grid-auto-columns: calc((100% - 3 * var(--space-4)) / 4);
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
