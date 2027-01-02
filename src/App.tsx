@@ -47,6 +47,8 @@ const RoomPage = lazy(() => import('./pages/RoomPage'))
 const TvPage = lazy(() => import('./pages/TvPage'))
 const TvLinkPage = lazy(() => import('./pages/TvLinkPage'))
 const OfflinePage = lazy(() => import('./pages/OfflinePage'))
+// Every base component in every state, for development only: a build has neither page nor route.
+const UiPage = import.meta.env.DEV ? lazy(() => import('./pages/UiPage')) : null
 
 export default function App() {
   return (
@@ -82,6 +84,17 @@ export default function App() {
             </Suspense>
           }
         />
+
+        {UiPage && (
+          <Route
+            path="ui"
+            element={
+              <Suspense fallback={<PageLoader />}>
+                <UiPage />
+              </Suspense>
+            }
+          />
+        )}
 
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
