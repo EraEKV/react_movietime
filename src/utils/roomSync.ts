@@ -51,6 +51,12 @@ const TAP_MS = 12_000
 /** An advert takes up to half a minute; much longer means something is wrong. */
 const STUCK_MS = 75_000
 const START_AGAIN_MS = 3000
+/** Without adverts the film begins in three or four seconds; with them it takes much longer. */
+const ADVERTS_MS = 8000
+/** The player breaks off this soon after a start to show one more advert; people don't. */
+const BREAK_MS = 1000
+/** Whoever was waited for goes on playing while the room hears of it: a pause costs an advert. */
+const LEAD_MS = 1500
 /** The player goes on to the next episode by itself: from the last seconds to the first. */
 const END_S = 20
 const RESTART_S = 30
@@ -63,6 +69,11 @@ export class RoomSync {
   private ready = false
   private moves = 0
   private playing = false
+  private playedAt = -Infinity
+  /** This person's player shows adverts, so it may also break off for one later. */
+  private adverts = false
+  private advertAt: number | null = null
+  private leadUntil = -Infinity
   /** The player has answered at all. */
   private heardAt: number | null = null
   private position = 0
@@ -132,6 +143,8 @@ export class RoomSync {
   private wanted(): boolean {
     if (!this.room) return false
     const { phase, since } = this.room.play
+    if (phase === 'paused' || phase === 'ended') return false
+    if (this.deps.clock() < this.leadUntil) return true
     // Everybody waits for us: the only way to know that it loads again is to let it go.
     if (phase === 'holding') return this.view !== 'ready'
     return phase === 'playing' && this.deps.now() >= since
@@ -191,6 +204,7 @@ export class RoomSync {
     }
     if (this.restarted(before, seconds)) return this.finish()
     if (step !== 0 && Math.abs(step) < 5 && this.view !== 'ready') {
+      this.leadUntil = this.deps.clock() + LEAD_MS
       this.show('ready')
       this.follow()
     }
@@ -199,6 +213,7 @@ export class RoomSync {
   private begin() {
     this.ready = true
     this.view = 'ready'
+    if (this.adverts) this.leadUntil = this.deps.clock() + LEAD_MS
     this.deps.onView('ready')
     this.deps.command({ api: 'duration' })
     this.report()
@@ -231,10 +246,20 @@ export class RoomSync {
   }
 
   private played() {
+    const now = this.deps.clock()
     this.playing = true
-    this.heardAt ??= this.deps.clock()
-    if (!this.ready) this.show('loading')
-    if (!this.ready || this.wanted() || this.caused('play')) return
+    this.playedAt = now
+    this.heardAt ??= now
+    if (!this.ready) {
+      this.adverts = now - this.heardAt > ADVERTS_MS
+      return this.show('loading')
+    }
+    // The advert is over: the player goes on by itself, whatever the room does now.
+    if (this.advertAt !== null) {
+      this.advertAt = null
+      return this.follow()
+    }
+    if (this.wanted() || this.caused('play')) return
     this.ask('play')
   }
 
@@ -244,6 +269,11 @@ export class RoomSync {
     if (!this.ready) return
     if (this.length !== null && seconds >= this.length - 1) return this.finish()
     if (!this.wanted() || this.caused('pause')) return
+    const now = this.deps.clock()
+    if (this.adverts && now - this.playedAt < BREAK_MS) {
+      this.advertAt = now
+      return this.show('stalled')
+    }
     this.ask('pause')
   }
 
@@ -262,6 +292,8 @@ export class RoomSync {
     if (!this.room.control) return this.refuse()
     this.askedAt = this.deps.clock()
     this.commanded = null
+    // Our own player goes already: the room's short start doesn't have to stop it again.
+    if (type === 'play') this.leadUntil = this.askedAt + LEAD_MS
     this.deps.send({ type, seq: this.room.play.seq, at })
   }
 
@@ -275,6 +307,7 @@ export class RoomSync {
       this.ask('seek', to)
     }
     this.follow()
+    if (this.advertAt !== null) return
     const stuck = now - this.movedAt > STALL_MS && now - this.actedAt > SETTLE_MS
     if (this.wanted() && stuck && this.askedAt === -Infinity) {
       this.show(this.playing ? 'stalled' : 'tap')
@@ -298,6 +331,9 @@ export class RoomSync {
     if (!room || !this.ready || this.drag) return
     const now = this.deps.clock()
     if (now - this.askedAt < REPLY_MS) return
+    // Commands would only disturb an advert.
+    if (this.advertAt !== null && now - this.advertAt < STUCK_MS) return
+    this.advertAt = null
     this.askedAt = -Infinity
     const { phase } = room.play
     const wanted = this.wanted() && !this.over

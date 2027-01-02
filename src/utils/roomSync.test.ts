@@ -11,6 +11,9 @@ class FakePlayer {
   filmAt: number | null = null
   adverts = 0
   blocked = false
+  /** One more advert shortly after the next start, as the real one does after a pause. */
+  again = 0
+  private breakAt: number | null = null
   readonly length = 3600
   seekAt: { to: number; at: number } | null = null
   commands: string[] = []
@@ -32,6 +35,7 @@ class FakePlayer {
     if (this.playing || clock < this.filmAt) return
     this.playing = true
     this.sync.event('play', this.time)
+    if (this.again) this.breakAt = clock + 400
   }
   pause() {
     if (!this.playing) return
@@ -48,6 +52,13 @@ class FakePlayer {
       this.started = true
       this.playing = true
       this.sync.event('play', this.time)
+    }
+    if (this.breakAt && clock >= this.breakAt) {
+      this.breakAt = null
+      this.pause()
+      this.filmAt = clock + this.again
+      this.again = 0
+      this.started = false
     }
     if (this.seekAt && clock >= this.seekAt.at) {
       this.time = this.seekAt.to
@@ -147,6 +158,44 @@ describe('before the start', () => {
   })
 })
 
+describe('adverts', () => {
+  beforeEach(() => {
+    player.adverts = 30_000
+    roomIs('waiting', 0)
+    pass(30_500)
+    expect(last()).toMatchObject({ status: 'ready' })
+  })
+
+  it('doesn’t pause the one who was waited for: the room starts a moment later', () => {
+    expect(player.playing).toBe(true)
+    pass(300)
+    roomIs('playing', 0, { since: clock + 300 })
+    pass(5000)
+    expect(player.commands.filter((name) => name === 'pause')).toEqual([])
+    expect(off()).toBeLessThan(DRIFT_S)
+  })
+
+  it('one more advert after a pause is loading, not a pause by the person', () => {
+    pass(3000)
+    expect(player.playing).toBe(false)
+    player.again = 15_000
+    sent.length = 0
+    roomIs('playing', 0)
+    pass(1000)
+    expect(sent).toEqual([expect.objectContaining({ type: 'status', status: 'stalled' })])
+    roomIs('holding', player.time)
+    player.commands.length = 0
+    pass(13_000)
+    expect(player.commands).toEqual([])
+    pass(2000)
+    expect(last()).toMatchObject({ type: 'status', status: 'ready' })
+    roomIs('playing', player.time)
+    pass(3000)
+    expect(off()).toBeLessThan(DRIFT_S)
+    expect(sent.every((message) => message.type === 'status')).toBe(true)
+  })
+})
+
 describe('the person uses the player', () => {
   it('tells the room about a pause, a play and a seek', () => {
     watching()
@@ -156,8 +205,10 @@ describe('the person uses the player', () => {
     pass(3000)
     player.play()
     expect(last()).toMatchObject({ type: 'play', seq })
-    roomIs('playing', player.time)
+    player.commands.length = 0
+    roomIs('playing', player.time, { since: clock + 300 })
     pass(1000)
+    expect(player.commands).toEqual([])
     player.seek(1200)
     pass(300)
     expect(last()).toMatchObject({ type: 'seek', seq, at: 1200 })
@@ -236,7 +287,6 @@ describe('the video doesn’t load', () => {
     player.loading = false
     pass(300)
     expect(last()).toMatchObject({ type: 'status', status: 'ready' })
-    expect(player.playing).toBe(false)
     roomIs('playing', player.time)
     pass(1000)
     expect(player.playing).toBe(true)

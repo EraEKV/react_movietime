@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { type CallSnapshot, type RoomCall } from '../services/callService'
+import type { CallSnapshot, RoomCall } from '../services/callService'
 import { iceServers, type RoomClient } from '../services/roomService'
 
 const OFF: CallSnapshot = { state: 'off', muted: false, talking: [], unreachable: [] }
