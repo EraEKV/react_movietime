@@ -325,6 +325,14 @@
   }
 }
 
+/* The floating header with the air around it: what sticks or scrolls stays clear of both. */
+@media (min-width: 768px) {
+  [data-design='2'] {
+    --header-bar: 64px;
+    --header-height: 88px;
+  }
+}
+
 /* The person's own choice for the same thing (Settings → Look). */
 [data-design='2'][data-plain~='glass'] {
   --glass: 100%;

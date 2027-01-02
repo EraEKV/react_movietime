@@ -133,7 +133,6 @@ it('leads to a section without a new entry in the history', async () => {
           { id: 'trailer', label: 'Trailer' },
           { id: 'cast', label: 'Cast' },
         ]}
-        action={null}
       />
       <div id="cast" />
     </>,

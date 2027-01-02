@@ -108,20 +108,7 @@ export default function TitlePage(props: TitlePageProps) {
           )
         }
       />
-      <SectionBar
-        sections={sections}
-        action={
-          <Button
-            variant="primary"
-            icon="play"
-            className={styles.barWatch}
-            loading={kp.step === 'searching'}
-            onClick={open}
-          >
-            {t('details.watchAction')}
-          </Button>
-        }
-      />
+      <SectionBar sections={sections} />
 
       <div ref={player} className={styles.player}>
         <WatchPanel kp={kp} media={media} series={series} start={start} />

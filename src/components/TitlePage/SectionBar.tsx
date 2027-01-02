@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cx } from '../../shared/lib/cx'
 import styles from './TitlePage.module.css'
@@ -13,15 +13,9 @@ const BAND = '-25% 0px -65% 0px'
 
 /**
  * The sections of a long page in a floating bar: half on the cover, then it stays at the top.
- * It marks the section on screen.
+ * It marks the section on screen. Phones only: a computer shows most of the page at once.
  */
-export default function SectionBar({
-  sections,
-  action,
-}: {
-  sections: PageSection[]
-  action: ReactNode
-}) {
+export default function SectionBar({ sections }: { sections: PageSection[] }) {
   const { t } = useTranslation('catalog')
   const [current, setCurrent] = useState(sections[0]?.id)
   const row = useRef<HTMLUListElement>(null)
@@ -73,7 +67,6 @@ export default function SectionBar({
           </li>
         ))}
       </ul>
-      {action}
     </nav>
   )
 }

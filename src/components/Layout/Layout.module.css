@@ -672,17 +672,7 @@
   visibility: hidden;
 }
 
-/* A page that starts with a picture: the header lies on it and scrolls away with it. */
-.shell:has([data-cover]) .header {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  border-color: transparent;
-  background: none;
-  backdrop-filter: none;
-}
-
+/* A page that starts with a picture: the header lies on it. On a phone it scrolls away. */
 .shell:has([data-cover]) {
   position: relative;
 }
@@ -691,15 +681,73 @@
   padding-top: 0;
 }
 
-.shell:has([data-cover]) .search > div {
-  border-color: rgba(255, 255, 255, 0.2);
-  background: var(--control);
-  backdrop-filter: var(--glass-blur);
+@media (max-width: 767px) {
+  .shell:has([data-cover]) .header {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    border-color: transparent;
+    background: none;
+    backdrop-filter: none;
+  }
+
+  .shell:has([data-cover]) .search > div {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: var(--control);
+    backdrop-filter: var(--glass-blur);
+  }
 }
 
-.shell:has([data-cover]) .navLink[aria-current='page'] {
-  background: var(--control);
-  backdrop-filter: var(--glass-blur);
+/* From a tablet up: a glass bar that follows, as far outside the column as its own padding, so
+   the logo and the avatar stand exactly over the edges of the page. */
+@media (min-width: 768px) {
+  :where(:global([data-design='2'])) .header {
+    top: var(--space-3);
+    height: var(--header-bar);
+    margin-top: var(--space-3);
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+    /* Beside the bar the page stays clickable. */
+    pointer-events: none;
+  }
+
+  :where(:global([data-design='2'])) .headerInner {
+    --bar-pad: 20px;
+
+    position: relative;
+    width: min(
+      calc(var(--container-max) - 2 * var(--page-gutter) + 2 * var(--bar-pad)),
+      calc(100% - 2 * var(--space-3))
+    );
+    max-width: none;
+    padding: 0 var(--bar-pad);
+    pointer-events: auto;
+  }
+
+  /* The glass is a layer of its own: a blur on the bar itself would cut off the blur of its
+     menus. */
+  :where(:global([data-design='2'])) .headerInner::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--surface) var(--glass-bar), transparent);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--shadow-glass);
+    content: '';
+  }
+
+  :where(:global([data-design='2'])) .navLink[aria-current='page'] {
+    background: color-mix(in srgb, var(--text) 12%, transparent);
+  }
+
+  /* The cover starts at the top of the window, under the bar. */
+  .shell:has([data-cover]) .header {
+    margin-bottom: calc(-1 * (var(--header-bar) + var(--space-3)));
+  }
 }
 
 /* With "Tonight" in the bar the search field gives way, so the avatar stays in the column. */

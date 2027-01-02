@@ -10,6 +10,11 @@
   color: #fff;
 }
 
+/* An open menu hangs below the cover: over what comes next, under the header. */
+.cover:has([role='menu']) {
+  z-index: 6;
+}
+
 .picture {
   position: absolute;
   inset: 0;

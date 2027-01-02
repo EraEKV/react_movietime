@@ -6,7 +6,7 @@
 
 /* ---------- The cover ---------- */
 .page .cover {
-  padding-bottom: 64px;
+  padding-bottom: 56px;
 }
 
 .top {
@@ -145,6 +145,12 @@
 /* ---------- The page ---------- */
 .player {
   scroll-margin-top: 96px;
+}
+
+@media (min-width: 768px) {
+  .bar {
+    display: none;
+  }
 }
 
 .columns {
@@ -440,10 +446,6 @@
     min-height: 56px;
     margin-top: -28px;
     padding: 5px;
-  }
-
-  .barWatch {
-    display: none;
   }
 
   .columns {
