@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { imageUrl } from '../../shared/api/tmdb'
 import type { ListRole, TitleList } from '../../types/list'
 import { LIST_COVERS, titlesCount } from '../../utils/lists'
-import { memberName } from '../../utils/sharing'
+import { membersOf } from '../../utils/sharing'
 import AvatarStack from '../../shared/ui/AvatarStack/AvatarStack'
 import { RoleBadge, VisibilityBadge } from './ListBadges'
 import styles from './ListCard.module.css'
@@ -22,7 +22,7 @@ export default function ListCard({ list, role, visitor = false }: ListCardProps)
   // Always four cells, empty ones stay as sunken tiles.
   const cells = Array.from({ length: LIST_COVERS }, (_, i) => list.covers[i] ?? null)
   const count = titlesCount(list.itemCount)
-  const people = [list.ownerName, ...list.memberEmails.map(memberName)]
+  const people = [list.ownerName, ...membersOf(list).map((member) => member.name)]
 
   return (
     <Link to={`/lists/${list.id}`} className={styles.card}>

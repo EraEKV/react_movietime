@@ -38,8 +38,8 @@ export function useNotifications() {
         items.filter((item) => !item.read).map((item) => item.id),
       ),
     decline: async (notification: AppNotification) => {
-      if (!email) throw new Error('Sign in to decline.')
-      return (await loadNotificationsService()).decline(notification, email)
+      if (!email || !uid) throw new Error('Sign in to decline.')
+      return (await loadNotificationsService()).decline(notification, { uid, email })
     },
   }
 }

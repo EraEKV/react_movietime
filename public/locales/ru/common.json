@@ -113,6 +113,7 @@
     "hidePassword": "Скрыть пароль"
   },
   "ui": {
+    "friend": "Друг",
     "steps": "Шаги",
     "progress": "Прогресс",
     "watched": "Просмотрено",

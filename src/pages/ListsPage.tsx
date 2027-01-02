@@ -14,6 +14,7 @@ import { useMyLists, useSharedLists } from '../hooks/useLists'
 import { useTimedState } from '../shared/hooks/useTimedState'
 import { titlesCount } from '../utils/lists'
 import { noticeFromState } from '../shared/lib/notice'
+import { memberRoleOf } from '../utils/sharing'
 import styles from './ListsPage.module.css'
 
 const SKELETONS = 3
@@ -149,14 +150,13 @@ function SharedLists({ shared }: { shared: ReturnType<typeof useSharedLists> }) 
     )
   }
   if (shared.data.length === 0) {
-    return <p className={styles.sharedEmpty}>{t('sharedEmpty', { email: shared.email })}</p>
+    return <p className={styles.sharedEmpty}>{t('sharedEmpty', { email: shared.user?.email })}</p>
   }
-  const email = shared.email ?? ''
   return (
     <ListGrid label={t('sharedWithMe')}>
       {shared.data.map((list) => (
         <li key={list.id}>
-          <ListCard list={list} role={list.roles[email] ?? 'viewer'} />
+          <ListCard list={list} role={memberRoleOf(list, shared.user) ?? 'viewer'} />
         </li>
       ))}
     </ListGrid>

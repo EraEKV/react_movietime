@@ -8,8 +8,14 @@ service cloud.firestore {
     function verified() { return signedIn() && request.auth.token.email_verified == true; }
 
     function isOwner(doc) { return signedIn() && doc.ownerUid == uid(); }
-    function isMember(doc) { return verified() && email() in doc.memberEmails; }
-    function isEditor(doc) { return verified() && doc.roles.get(email(), '') == 'editor'; }
+    // A member is written down by email, or (a friend, whose email the owner doesn't see) by uid.
+    function isMember(doc) {
+      return verified() && (email() in doc.memberEmails || uid() in doc.memberEmails);
+    }
+    function isEditor(doc) {
+      return verified()
+        && (doc.roles.get(email(), '') == 'editor' || doc.roles.get(uid(), '') == 'editor');
+    }
     function isPublic(doc) { return doc.visibility == 'link'; }
 
     // Friends. friendships/{smaller uid}_{larger uid} exists = the two are friends; `close`
@@ -49,9 +55,12 @@ service cloud.firestore {
     }
     // A member removes only themselves from roles and memberEmails.
     function isLeaving() {
-      let me = [email()].toSet();
+      let me = [email(), uid()].toSet();
       return isMember(resource.data)
-        && onlyChanges(['roles', 'memberEmails', 'updatedAt'])
+        && onlyChanges(['roles', 'memberEmails', 'memberNames', 'updatedAt'])
+        && request.resource.data.get('memberNames', {}).diff(resource.data.get('memberNames', {}))
+          .affectedKeys().hasOnly([uid()])
+        && !(uid() in request.resource.data.get('memberNames', {}))
         && request.resource.data.memberEmails.toSet() == resource.data.memberEmails.toSet().difference(me)
         && request.resource.data.roles.keys().toSet() == resource.data.roles.keys().toSet().difference(me);
     }
@@ -66,7 +75,10 @@ service cloud.firestore {
         && d.memberEmails.size() <= 20
         && d.roles.keys().toSet() == d.memberEmails.toSet()
         && d.roles.values().hasOnly(['editor', 'viewer'])
-        && !(request.auth.token.get('email', '').lower() in d.memberEmails);
+        && !(request.auth.token.get('email', '').lower() in d.memberEmails)
+        && !(uid() in d.memberEmails)
+        // uid → name of the friends among them, for showing the list of people.
+        && d.get('memberNames', {}) is map && d.get('memberNames', {}).size() <= 20;
     }
 
     // A minute of a video; 0 when the player doesn't tell the time.
@@ -110,7 +122,8 @@ service cloud.firestore {
     function validList() {
       let d = request.resource.data;
       return d.keys().hasOnly(['ownerUid', 'ownerName', 'name', 'description', 'emoji',
-          'visibility', 'roles', 'memberEmails', 'itemCount', 'covers', 'createdAt', 'updatedAt'])
+          'visibility', 'roles', 'memberEmails', 'memberNames', 'itemCount', 'covers', 'createdAt',
+          'updatedAt'])
         && d.ownerName is string && d.ownerName.size() <= 80
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 60
         && d.description is string && d.description.size() <= 300
@@ -190,12 +203,16 @@ service cloud.firestore {
     // send messages to arbitrary addresses or repeat them to people who already have access.
     function validNotification() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['toEmail', 'type', 'collection', 'targetId', 'targetTitle',
+      // A friend is told by uid, anybody else by email: one of the two.
+      let to = 'toUid' in d ? d.toUid : d.toEmail;
+      return d.keys().hasOnly(['toEmail', 'toUid', 'type', 'collection', 'targetId', 'targetTitle',
           'role', 'fromUid', 'fromName', 'createdAt', 'readAt'])
         && d.type == 'shared'
         && d.collection in ['lists', 'plans']
         && d.targetId is string && d.targetId.size() >= 1 && d.targetId.size() <= 64
-        && d.toEmail is string && d.toEmail == d.toEmail.lower()
+        && !('toUid' in d && 'toEmail' in d)
+        && to is string
+        && ('toUid' in d ? isFriend(to) : to == to.lower())
         && d.targetTitle is string && d.targetTitle.size() >= 1 && d.targetTitle.size() <= 120
         && d.role in ['editor', 'viewer']
         && d.fromUid == uid()
@@ -203,8 +220,8 @@ service cloud.firestore {
         && d.createdAt == request.time
         && d.readAt == null
         && getAfter(/databases/$(database)/documents/$(d.collection)/$(d.targetId)).data.ownerUid == uid()
-        && getAfter(/databases/$(database)/documents/$(d.collection)/$(d.targetId)).data.roles.get(d.toEmail, '') == d.role
-        && !(d.toEmail in get(/databases/$(database)/documents/$(d.collection)/$(d.targetId)).data.memberEmails);
+        && getAfter(/databases/$(database)/documents/$(d.collection)/$(d.targetId)).data.roles.get(to, '') == d.role
+        && !(to in get(/databases/$(database)/documents/$(d.collection)/$(d.targetId)).data.memberEmails);
     }
 
     // An in-app notification about a film suggestion in a movie marathon, addressed by uid
@@ -553,7 +570,7 @@ service cloud.firestore {
       let d = request.resource.data;
       return d.keys().hasOnly(['ownerUid', 'ownerName', 'title', 'kind', 'media', 'sourceListId',
           'options', 'color', 'totalUnits', 'doneUnits', 'totalMinutes', 'nextDate', 'endDate',
-          'status', 'visibility', 'roles', 'memberEmails', 'createdAt', 'updatedAt'])
+          'status', 'visibility', 'roles', 'memberEmails', 'memberNames', 'createdAt', 'updatedAt'])
         && d.ownerName is string && d.ownerName.size() <= 80
         && d.title is string && d.title.size() >= 1 && d.title.size() <= 120
         && ((d.kind == 'series' && d.media is map) || (d.kind == 'list' && d.sourceListId is string)

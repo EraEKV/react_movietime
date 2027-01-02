@@ -31,8 +31,8 @@ import { listErrorMessage, offlineMessage } from '../utils/listErrors'
 import { noticeFromState } from '../shared/lib/notice'
 import { canEditItems, coversAfterAdd, coversOf, titlesCount } from '../utils/lists'
 import { loginPath } from '../shared/lib/redirect'
-import { isVisitor, memberName, membersOf, roleLabel } from '../utils/sharing'
-import type { MemberRole } from '../types/sharing'
+import { isVisitor, membersOf, roleLabel } from '../utils/sharing'
+import type { Member } from '../types/sharing'
 import NotFoundPage from './NotFoundPage'
 import styles from './ListPage.module.css'
 
@@ -201,7 +201,7 @@ function ListView({ id }: { id: string }) {
 
   // Members' names are shown to the people on the list; a link visitor sees only the owner.
   const members = isVisitor(role) ? [] : membersOf(list)
-  const people = [list.ownerName, ...members.map((m) => memberName(m.email))]
+  const people = [list.ownerName, ...members.map((m) => m.name)]
 
   let actions
   if (role === 'owner') {
@@ -405,6 +405,7 @@ function ListView({ id }: { id: string }) {
           }}
           visibility={list.visibility}
           roles={list.roles}
+          memberNames={list.memberNames}
           onVisibilityChange={sharing.setVisibility}
           onInvite={sharing.invite}
           onRoleChange={sharing.changeRole}
@@ -488,15 +489,11 @@ function MemberMenu({ onLeave }: { onLeave: () => void }) {
 }
 
 /** "Owner: Erasyl · dana (editor) · timur (viewer)", or just "by Erasyl" for a link visitor. */
-function peopleLine(
-  ownerName: string,
-  members: { email: string; role: MemberRole }[],
-  role: ListRole,
-): string {
+function peopleLine(ownerName: string, members: Member[], role: ListRole): string {
   if (isVisitor(role)) return i18n.t('lists:page.byOwner', { owner: ownerName })
   const shown = members.slice(0, 3).map((m) =>
     i18n.t('lists:page.memberRole', {
-      name: memberName(m.email),
+      name: m.name,
       role: roleLabel(m.role).toLowerCase(),
     }),
   )

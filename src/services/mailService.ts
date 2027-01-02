@@ -52,10 +52,12 @@ export async function sendWelcomeEmail(locale: string): Promise<boolean> {
 export async function sendPushNotice(
   collection: Collection,
   id: string,
-  email: string,
+  /** An email or a friend's uid. */
+  member: string,
   kind: 'shared' | 'role',
 ): Promise<void> {
-  await post('push-notify', { collection, id, email, kind })
+  const who = member.includes('@') ? { email: member } : { uid: member }
+  await post('push-notify', { collection, id, ...who, kind })
 }
 
 /**

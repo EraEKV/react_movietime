@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next'
 import { useRef, useState, type FormEvent } from 'react'
+import { useNewDesign } from '../../shared/hooks/useNewDesign'
 import { useTimedState } from '../../shared/hooks/useTimedState'
-import type { Member, MemberRole, Visibility } from '../../types/sharing'
+import type { Invitee, Member, MemberRole, Visibility } from '../../types/sharing'
 import { cx } from '../../shared/lib/cx'
-import { membersOf, memberName, roleLabel, validateInvite } from '../../utils/sharing'
+import { isAccount, membersOf, roleLabel, validateInvite } from '../../utils/sharing'
 import i18n, { translatedOption } from '../../shared/i18n'
 import Avatar from '../../shared/ui/Avatar/Avatar'
+import FriendChoice from '../Friends/FriendChoice'
 import InviteLink from './InviteLink'
 import { RoleBadge } from '../ListCard/ListBadges'
 import Banner from '../../shared/ui/Banner/Banner'
@@ -39,9 +41,10 @@ export interface ShareDialogProps {
   owner: { name: string; email: string | null; photoUrl: string | null }
   visibility: Visibility
   roles: Record<string, MemberRole>
+  memberNames?: Record<string, string>
   /** All actions resolve when the server has the change; a rejection is shown in the dialog. */
   onVisibilityChange: (visibility: Visibility) => Promise<void>
-  onInvite: (email: string, role: MemberRole) => Promise<void>
+  onInvite: (invitee: Invitee, role: MemberRole) => Promise<void>
   onRoleChange: (email: string, role: MemberRole) => Promise<void>
   onRemove: (email: string) => Promise<void>
 }
@@ -80,6 +83,7 @@ function ShareDialogBody({
   owner,
   visibility,
   roles,
+  memberNames,
   onVisibilityChange,
   onInvite,
   onRoleChange,
@@ -88,6 +92,7 @@ function ShareDialogBody({
   const { t } = useTranslation(['sharing', 'common'])
   // Only the owner opens this dialog, so "you" in the list is the signed-in user.
   const ownAvatar = useAppSelector(selectAvatar)
+  const newDesign = useNewDesign()
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<MemberRole>('editor')
   const [inviteError, setInviteError] = useState<string | null>(null)
@@ -99,7 +104,7 @@ function ShareDialogBody({
   // The person whose invite link is shown: the one just invited, or picked in the menu.
   const [linkFor, setLinkFor] = useState<string | null>(null)
   const linkRef = useRef<HTMLInputElement>(null)
-  const members = membersOf({ roles })
+  const members = membersOf({ roles, memberNames })
   const linkOn = visibility === 'link'
 
   /** Changes that the snapshot shows at once: not awaited, a failure lands in the banner. */
@@ -127,7 +132,7 @@ function ShareDialogBody({
     if (!navigator.onLine) return setInviteError(t('share.offline'))
     setInviting(true)
     try {
-      await onInvite(email, role)
+      await onInvite({ email }, role)
       setLinkFor(email.trim().toLowerCase())
       setEmail('')
       setInviteError(null)
@@ -205,6 +210,10 @@ function ShareDialogBody({
         </p>
       </form>
 
+      {newDesign && (
+        <FriendChoice taken={Object.keys(roles)} onPick={(friend) => run(onInvite(friend, role))} />
+      )}
+
       {linkFor && roles[linkFor] && (
         <InviteLink
           key={linkFor}
@@ -232,13 +241,18 @@ function ShareDialogBody({
           </li>
           {members.map((member) => (
             <li key={member.email} className={styles.person}>
-              <Avatar name={memberName(member.email)} size={36} />
+              <Avatar name={member.name} size={36} />
               <div className={styles.who}>
-                <span className={styles.name}>{memberName(member.email)}</span>
-                <span className={styles.address}>{member.email}</span>
+                <span className={styles.name}>{member.name}</span>
+                <span className={styles.address}>
+                  {isAccount(member.email) ? t('common:ui.friend') : member.email}
+                </span>
               </div>
               <Menu
-                label={t('share.access', { email: member.email, role: roleLabel(member.role) })}
+                label={t('share.access', {
+                  email: addressOf(member),
+                  role: roleLabel(member.role),
+                })}
                 align="right"
                 triggerClassName={cx(buttonClass('ghost', 'sm'), styles.roleTrigger)}
                 trigger={
@@ -258,11 +272,16 @@ function ShareDialogBody({
                     },
                   })),
                   { kind: 'divider' as const },
-                  {
-                    label: t('inviteLink.menu'),
-                    icon: 'link' as const,
-                    onSelect: () => setLinkFor(member.email),
-                  },
+                  // A friend has an account and gets a notification: nothing to send them.
+                  ...(isAccount(member.email)
+                    ? []
+                    : [
+                        {
+                          label: t('inviteLink.menu'),
+                          icon: 'link' as const,
+                          onSelect: () => setLinkFor(member.email),
+                        },
+                      ]),
                   {
                     label: t('share.removeAccess'),
                     icon: 'trash' as const,
@@ -289,7 +308,7 @@ function ShareDialogBody({
               size="sm"
               variant="ghost"
               onClick={() => {
-                run(onInvite(removed.email, removed.role))
+                run(onInvite(inviteeOf(removed), removed.role))
                 clearRemoved()
               }}
             >
@@ -297,7 +316,7 @@ function ShareDialogBody({
             </Button>
           }
         >
-          {t('share.removed', { email: removed.email })}
+          {t('share.removed', { email: addressOf(removed) })}
         </Banner>
       )}
       {actionError && (
@@ -308,6 +327,11 @@ function ShareDialogBody({
     </>
   )
 }
+
+const addressOf = (member: Member) => (isAccount(member.email) ? member.name : member.email)
+
+const inviteeOf = (member: Member): Invitee =>
+  isAccount(member.email) ? { uid: member.email, name: member.name } : { email: member.email }
 
 function messageOf(error: unknown): string {
   const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : null

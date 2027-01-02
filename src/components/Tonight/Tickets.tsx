@@ -10,7 +10,7 @@ import type { AuthUser } from '../../types/auth'
 import { relativeDay } from '../../utils/calendar'
 import { listNames } from '../../utils/friends'
 import { sessionPoster } from '../../utils/planner'
-import { membersOf, memberName, normalizeEmail } from '../../utils/sharing'
+import { othersIn } from '../../utils/sharing'
 import Ticket, { NewTicket, TicketSkeleton } from '../Ticket/Ticket'
 import styles from './Tonight.module.css'
 
@@ -26,12 +26,9 @@ function stubNumber(session: PlanSession): string {
     : `M·${two(session.index + 1)}`
 }
 
-/** Everybody else on the plan. Members are known by email only. */
+/** Everybody else on the plan. */
 function othersOn(plan: Plan, user: AuthUser | null): string[] {
-  const own = user?.email ? normalizeEmail(user.email) : null
-  const members = membersOf(plan)
-    .filter((member) => member.email !== own)
-    .map((member) => memberName(member.email))
+  const members = othersIn(plan, user).map((member) => member.name)
   return plan.ownerUid === user?.uid ? members : [plan.ownerName, ...members]
 }
 

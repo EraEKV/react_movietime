@@ -21,13 +21,20 @@ export interface Shareable {
   ownerUid: string
   ownerName: string
   visibility: Visibility
-  /** email (lowercase) → role. */
+  /** Member → role. The key is an email (lowercase) or a friend's uid. */
   roles: Record<string, MemberRole>
   /** Keys of `roles`, for `array-contains` queries ("Shared with me"). */
   memberEmails: string[]
+  /** uid → name, for the friends among the members: their emails are not shown to anybody. */
+  memberNames?: Record<string, string>
 }
 
 export interface Member {
+  /** The key in `roles`: an email or a friend's uid. */
   email: string
   role: MemberRole
+  name: string
 }
+
+/** Whom to give access: an address, or a friend by account. */
+export type Invitee = { email: string } | { uid: string; name: string }

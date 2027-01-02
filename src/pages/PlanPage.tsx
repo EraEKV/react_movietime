@@ -49,8 +49,8 @@ import {
 import { loginPath } from '../shared/lib/redirect'
 import { likesOf, myProposal, openProposals } from '../utils/marathonVotes'
 import { groupByWeek, missedSessions, toIcs, unitsLabel, weekLabel } from '../utils/schedule'
-import { isVisitor, memberName, membersOf, roleLabel, shareUrl } from '../utils/sharing'
-import type { MemberRole } from '../types/sharing'
+import { isVisitor, membersOf, roleLabel, shareUrl } from '../utils/sharing'
+import type { Member } from '../types/sharing'
 import NotFoundPage from './NotFoundPage'
 import styles from './PlanPage.module.css'
 
@@ -201,7 +201,7 @@ function PlanView({ id }: { id: string }) {
   }
 
   const members = isVisitor(role) ? [] : membersOf(plan)
-  const people = [plan.ownerName, ...members.map((m) => memberName(m.email))]
+  const people = [plan.ownerName, ...members.map((m) => m.name)]
   const poster = imageUrl(plan.media?.posterPath ?? firstMoviePoster(sessions), 'w185')
   const progress = planProgress(plan)
   const finished =
@@ -610,6 +610,7 @@ function PlanView({ id }: { id: string }) {
           }}
           visibility={plan.visibility}
           roles={plan.roles}
+          memberNames={plan.memberNames}
           onVisibilityChange={sharing.setVisibility}
           onInvite={sharing.invite}
           onRoleChange={sharing.changeRole}
@@ -746,15 +747,11 @@ function firstMoviePoster(sessions: PlanSession[] | null) {
   return sessions?.[0]?.units[0]?.media?.posterPath ?? null
 }
 
-function peopleLine(
-  ownerName: string,
-  members: { email: string; role: MemberRole }[],
-  role: PlanRole,
-): string {
+function peopleLine(ownerName: string, members: Member[], role: PlanRole): string {
   if (isVisitor(role)) return i18n.t('lists:page.byOwner', { owner: ownerName })
   const shown = members.slice(0, 3).map((m) =>
     i18n.t('lists:page.memberRole', {
-      name: memberName(m.email),
+      name: m.name,
       role: roleLabel(m.role).toLowerCase(),
     }),
   )

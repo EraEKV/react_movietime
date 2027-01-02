@@ -8,8 +8,8 @@ import {
   updateDoc,
   writeBatch,
 } from 'firebase/firestore'
-import type { MemberRole, SharedCollection, Visibility } from '../types/sharing'
-import { normalizeEmail, validateInvite } from '../utils/sharing'
+import type { Invitee, MemberRole, SharedCollection, Visibility } from '../types/sharing'
+import { isAccount, normalizeEmail, validateInvite } from '../utils/sharing'
 import { db } from './firestore'
 import { addSharedNotice } from './notificationsService'
 
@@ -26,7 +26,8 @@ const ref = (collection: SharedCollection, id: string) => doc(db, collection, id
  * means nesting: "roles.dan@gmail.com" would be roles → "dan@gmail" → "com".
  * FieldPath keeps the whole email as one map key.
  */
-const roleField = (email: string) => new FieldPath('roles', email)
+const roleField = (member: string) => new FieldPath('roles', member)
+const nameField = (uid: string) => new FieldPath('memberNames', uid)
 
 /** Owner only (rules): link on = anyone with the URL can read. */
 export function setVisibility(
@@ -47,35 +48,38 @@ export interface InviteContext {
 }
 
 /**
- * Owner only: gives an email access and leaves a notification for it. Validates again
- * (the dialog already did) so the service can't be used to share with yourself or with a
- * malformed address. One batch: the access and the notification are written together
- * (the rules accept the notification only together with this change).
+ * Owner only: gives an email or a friend access and leaves a notification. Validates again (the
+ * dialog already did) so the service can't be used to share with yourself or with a malformed
+ * address. One batch: the access and the notification are written together (the rules accept the
+ * notification only together with this change).
  */
 export async function addMember(
   collection: SharedCollection,
   id: string,
   roles: Record<string, MemberRole>,
-  rawEmail: string,
+  invitee: Invitee,
   role: MemberRole,
   context: InviteContext,
 ): Promise<void> {
-  const problem = validateInvite(rawEmail, { ownEmail: context.ownEmail, roles })
-  if (problem) throw new Error(problem)
-  const email = normalizeEmail(rawEmail)
+  if ('email' in invitee) {
+    const problem = validateInvite(invitee.email, { ownEmail: context.ownEmail, roles })
+    if (problem) throw new Error(problem)
+  }
+  const key = 'email' in invitee ? normalizeEmail(invitee.email) : invitee.uid
   const batch = writeBatch(db)
   batch.update(
     ref(collection, id),
-    roleField(email),
+    roleField(key),
     role,
-    // arrayUnion adds the email only if it isn't there yet.
+    // arrayUnion adds the member only if they aren't there yet.
     'memberEmails',
-    arrayUnion(email),
+    arrayUnion(key),
     'updatedAt',
     serverTimestamp(),
+    ...('uid' in invitee ? [nameField(invitee.uid), invitee.name.slice(0, 80)] : []),
   )
   addSharedNotice(batch, {
-    toEmail: email,
+    to: 'email' in invitee ? { toEmail: key } : { toUid: key },
     collection,
     targetId: id,
     targetTitle: context.title,
@@ -100,22 +104,42 @@ export function changeRole(
 export function removeMember(
   collection: SharedCollection,
   id: string,
-  email: string,
+  member: string,
 ): Promise<void> {
+  const key = isAccount(member) ? member : normalizeEmail(member)
   return updateDoc(
     ref(collection, id),
-    roleField(normalizeEmail(email)),
+    roleField(key),
     deleteField(),
     'memberEmails',
-    arrayRemove(normalizeEmail(email)),
+    arrayRemove(key),
     'updatedAt',
     serverTimestamp(),
+    ...(isAccount(key) ? [nameField(key), deleteField()] : []),
   )
 }
 
 /**
- * A member removes themselves. The write is the same as removeMember; the rules
- * (isLeaving) allow it for a non-owner only when the removed email is their own.
+ * A member removes themselves, however they were invited: by email, as a friend, or both. The
+ * rules (isLeaving) allow a non-owner to take out only their own email and uid.
  */
-export const leave = (collection: SharedCollection, id: string, ownEmail: string) =>
-  removeMember(collection, id, ownEmail)
+export function leave(
+  collection: SharedCollection,
+  id: string,
+  me: { uid: string; email: string },
+): Promise<void> {
+  const email = normalizeEmail(me.email)
+  return updateDoc(
+    ref(collection, id),
+    roleField(email),
+    deleteField(),
+    roleField(me.uid),
+    deleteField(),
+    nameField(me.uid),
+    deleteField(),
+    'memberEmails',
+    arrayRemove(email, me.uid),
+    'updatedAt',
+    serverTimestamp(),
+  )
+}
