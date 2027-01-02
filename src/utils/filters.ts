@@ -146,7 +146,7 @@ export const animePath = (mediaType: MediaType, page = 1, year = '') => {
 
 /* ---------- Parsing ---------- */
 
-/** What a catalogue shows: one kind, or both together (the new design). */
+/** What a catalogue shows: one kind, or both together. */
 export type CatalogKind = MediaType | 'all'
 
 export type FilterKey = 'genre' | 'year' | 'rating' | 'lang' | 'status' | 'runtime'

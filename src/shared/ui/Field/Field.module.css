@@ -23,14 +23,14 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--touch-min);
-  padding: 0 var(--space-3);
   background: var(--surface-sunken);
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
   transition:
     border-color var(--dur-fast),
     box-shadow var(--dur-fast);
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
 }
 
 .control:hover {
@@ -75,15 +75,12 @@
   color: var(--text-muted);
 }
 
-.chevron {
-  position: absolute;
-  right: var(--space-3);
-  color: var(--text-muted);
-  pointer-events: none;
-}
+/* Several lines don't fit a pill. */
 
 .area {
   align-items: stretch;
+  padding: var(--space-1) 18px;
+  border-radius: var(--radius-md);
 }
 
 .area textarea {
@@ -154,10 +151,10 @@
   min-height: 32px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-xs);
   background: none;
   color: var(--text-muted);
   cursor: pointer;
+  border-radius: 50%;
 }
 
 .inlineButton:hover {
@@ -172,25 +169,7 @@
   }
 }
 
-/* ---------- The new design ---------- */
-
-:where(:global([data-design='2'])) .control {
-  min-height: 48px;
-  padding: 0 18px;
-  border-radius: var(--radius-pill);
-}
-
-:where(:global([data-design='2'])) .control input,
-:where(:global([data-design='2'])) .control select {
+.control input,
+.control select {
   font-size: 16px;
-}
-
-/* Several lines don't fit a pill. */
-:where(:global([data-design='2'])) .area {
-  padding: var(--space-1) 18px;
-  border-radius: var(--radius-md);
-}
-
-:where(:global([data-design='2'])) .inlineButton {
-  border-radius: 50%;
 }

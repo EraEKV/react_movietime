@@ -17,32 +17,8 @@ export function isNavItemActive(item: NavItem, pathname: string): boolean {
   )
 }
 
-// Header nav (≥ 768px). Profile and Dashboard live in the avatar menu there.
-export const MAIN_NAV: NavItem[] = [
-  { to: '/', label: 'nav.home', icon: 'home' },
-  { to: '/movies', label: 'nav.movies', icon: 'film' },
-  { to: '/series', label: 'nav.series', icon: 'tv' },
-  { to: '/library', label: 'nav.library', icon: 'bookmark' },
-  { to: '/lists', label: 'nav.lists', icon: 'list' },
-  { to: '/planner', label: 'nav.planner', icon: 'calendar' },
-]
-
-// Bottom tab bar (< 768px): five sections, so related routes share one tab.
-export const TAB_BAR_NAV: NavItem[] = [
-  { to: '/', label: 'nav.home', icon: 'home' },
-  { to: '/series', label: 'nav.discover', icon: 'compass', alsoActiveOn: ['/movies'] },
-  { to: '/planner', label: 'nav.planner', icon: 'calendar' },
-  { to: '/library', label: 'nav.library', icon: 'bookmark', alsoActiveOn: ['/lists'] },
-  {
-    to: '/profile',
-    label: 'nav.profile',
-    icon: 'user',
-    alsoActiveOn: ['/dashboard', '/friends', '/users'],
-  },
-]
-
-/* The new design: the same five sections everywhere. Movies and series are one catalogue with a
-   switch inside it, lists belong to the library, the profile opens from the avatar. */
+// Movies and series are one catalogue with a switch inside it, lists belong to the library, the
+// profile opens from the avatar.
 const HOME: NavItem = { to: '/', label: 'nav.home', icon: 'home' }
 const CATALOG: NavItem = {
   to: '/catalog',
@@ -64,5 +40,7 @@ const PEOPLE: NavItem = {
   alsoActiveOn: ['/users'],
 }
 
-export const NEW_MAIN_NAV: NavItem[] = [HOME, CATALOG, LIBRARY, PLANS, PEOPLE]
-export const NEW_TAB_BAR_NAV: NavItem[] = [HOME, CATALOG, PLANS, LIBRARY, PEOPLE]
+/** Header nav (≥ 768px). */
+export const MAIN_NAV: NavItem[] = [HOME, CATALOG, LIBRARY, PLANS, PEOPLE]
+/** Bottom tab bar (< 768px): plans under the thumb. */
+export const TAB_BAR_NAV: NavItem[] = [HOME, CATALOG, PLANS, LIBRARY, PEOPLE]

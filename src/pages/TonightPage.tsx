@@ -45,7 +45,7 @@ const oneOf = <T extends string>(all: readonly T[], value: string | null, usual:
   all.find((item) => item === value) ?? usual
 
 /**
- * Home of the new design: a wish, a deck of titles to pick one for tonight, tickets and what
+ * Home: a wish, a deck of titles to pick one for tonight, tickets and what
  * others watch. The background of the whole page follows the poster in front.
  */
 export default function TonightPage() {

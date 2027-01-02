@@ -4,35 +4,11 @@
   gap: var(--space-6);
 }
 
-.back {
-  align-self: flex-start;
-  margin-left: calc(-1 * var(--space-3));
-}
-
 .header {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--space-4) var(--space-6);
-}
-
-.poster {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 80px;
-  aspect-ratio: 2 / 3;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--surface-sunken);
-  color: var(--text-muted);
-  box-shadow: var(--shadow-2);
-}
-
-.poster img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 .heading {
@@ -43,54 +19,24 @@
   min-width: 0;
 }
 
-.kickerRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.dot {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
 .kicker {
   composes: overline from '../shared/styles/typography.module.css';
   margin: 0;
   color: var(--text-muted);
-}
-
-.progress {
-  max-width: 480px;
-}
-
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  font-size: 15px;
+  text-transform: none;
 }
 
 .weeks {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-6);
 }
 
 .week {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 10px;
 }
 
 .sessions {
@@ -103,21 +49,10 @@
 }
 
 @media (min-width: 768px) {
-  .poster {
-    width: 112px;
-  }
-
   .header {
     align-items: center;
   }
 }
-
-/* Wrappers that only the new design needs: in the current one they are not there. */
-.plain {
-  display: contents;
-}
-
-/* ---------- The new design ---------- */
 .cover {
   display: flex;
   flex-direction: column;
@@ -171,17 +106,4 @@
     gap: var(--space-12);
     grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
   }
-}
-
-:where(:global([data-design='2'])) .weeks {
-  gap: var(--space-6);
-}
-
-:where(:global([data-design='2'])) .week {
-  gap: 10px;
-}
-
-:where(:global([data-design='2'])) .kicker {
-  font-size: 15px;
-  text-transform: none;
 }

@@ -9,7 +9,6 @@ import {
   type LibraryTypeFilter,
   type StatusFilter,
 } from '../utils/library'
-import { isNewDesign } from '../shared/lib/design'
 import { parsePage } from '../shared/lib/format'
 
 export type LibraryView = 'rows' | 'grid'
@@ -54,8 +53,8 @@ export function useLibraryFilters() {
         const next = new URLSearchParams(prev)
         for (const [key, value] of Object.entries(changes)) {
           const text = String(value)
-          // "All" stays in the address in the new design: without it the overview opens.
-          if (key === 'status' && text === 'all' && isNewDesign()) next.set(key, text)
+          // "All" stays in the address: without it the overview opens.
+          if (key === 'status' && text === 'all') next.set(key, text)
           else if (text === '' || text === DEFAULTS[key] || (key === 'page' && text === '1')) {
             next.delete(key)
           } else next.set(key, text)

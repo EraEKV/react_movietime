@@ -3,10 +3,10 @@
   max-height: calc(100dvh - 2 * var(--space-4));
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
   background: var(--surface-raised);
   color: var(--text);
-  box-shadow: var(--shadow-3);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7);
 }
 
 .dialog[open] {
@@ -26,8 +26,8 @@
   max-height: 88dvh;
   margin: auto 0 0;
   border: 0;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   padding-bottom: env(safe-area-inset-bottom);
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
 }
 
 .sheet[open] {
@@ -52,12 +52,6 @@
 
 .sheet .header {
   padding: var(--space-2) var(--space-2) 0 var(--space-5);
-}
-
-.title {
-  font-size: 17px;
-  line-height: 24px;
-  font-weight: 600;
 }
 
 .body {
@@ -104,18 +98,7 @@
   }
 }
 
-/* ---------- The new design ---------- */
-
-:where(:global([data-design='2'])) .dialog {
-  border-radius: var(--radius-panel);
-  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7);
-}
-
-:where(:global([data-design='2'])) .sheet {
-  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-}
-
-:where(:global([data-design='2'])) .title {
+.title {
   font-size: 22px;
   line-height: 30px;
   font-weight: 700;

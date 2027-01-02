@@ -18,7 +18,6 @@ import { useAuth } from '../hooks/useAuth'
 import { useCatalog } from '../hooks/useCatalog'
 import { useCatalogFilters } from '../hooks/useCatalogFilters'
 import { useGenres } from '../hooks/useGenres'
-import { useNewDesign } from '../shared/hooks/useNewDesign'
 import { useScrollToResults } from '../shared/hooks/useScrollToResults'
 import type { MediaSummary } from '../types/media'
 import { PAGE_SIZE_OPTIONS, parsePageSize } from '../utils/catalog'
@@ -39,7 +38,7 @@ function wantsSearchFocus(state: unknown): boolean {
 const PATHS = { all: '/catalog', movie: '/movies', tv: '/series' } as const
 
 /**
- * Serves /movies, /series and, in the new design, /catalog with both; the route passes the kind.
+ * Serves /movies, /series and /catalog with both; the route passes the kind.
  * App renders it with key={mediaType}, so switching catalogs mounts a fresh page
  * instead of carrying over local state (like the search input) from the other one.
  */
@@ -57,7 +56,6 @@ export default function CatalogPage({ mediaType }: { mediaType: CatalogKind }) {
     setSize,
     resetFilters,
   } = useCatalogFilters(mediaType)
-  const newDesign = useNewDesign()
   const movieGenres = useGenres('movie')
   const seriesGenres = useGenres('tv')
   const { genres, genresById } = mediaType === 'tv' ? seriesGenres : movieGenres
@@ -97,28 +95,17 @@ export default function CatalogPage({ mediaType }: { mediaType: CatalogKind }) {
     <section className={styles.page} aria-labelledby="catalog-title">
       <header className={styles.header}>
         <h1 id="catalog-title" className={styles.title}>
-          {searchMode
-            ? t('resultsFor', { query })
-            : newDesign
-              ? t('common:nav.catalog')
-              : t(`type.${mediaType}.title`)}
+          {searchMode ? t('resultsFor', { query }) : t('common:nav.catalog')}
         </h1>
         <SegmentedControl<CatalogKind>
           label={t('catalogType')}
           value={mediaType}
           onChange={switchCatalog}
-          options={
-            newDesign
-              ? [
-                  { value: 'all', label: t('type.all.title') },
-                  { value: 'movie', label: t('type.movie.title') },
-                  { value: 'tv', label: t('type.tv.title') },
-                ]
-              : [
-                  { value: 'movie', label: t('type.movie.title'), icon: 'film' },
-                  { value: 'tv', label: t('type.tv.title'), icon: 'tv' },
-                ]
-          }
+          options={[
+            { value: 'all', label: t('type.all.title') },
+            { value: 'movie', label: t('type.movie.title') },
+            { value: 'tv', label: t('type.tv.title') },
+          ]}
         />
       </header>
 
@@ -181,13 +168,13 @@ export default function CatalogPage({ mediaType }: { mediaType: CatalogKind }) {
                   ? (item) => (
                       <>
                         <IconButton
-                          icon={newDesign ? 'shelf' : 'list'}
+                          icon={'shelf'}
                           label={t('addToList', { title: item.title })}
                           variant="secondary"
                           size="sm"
                           onClick={() => setListFor(item)}
                         />
-                        {newDesign || item.mediaType === 'tv' ? (
+                        {
                           // The new plan asks with whom as well; a dialog for a film doesn't.
                           <ButtonLink
                             to={`/planner/new?${item.mediaType === 'tv' ? 'series' : 'movie'}=${item.id}`}
@@ -198,15 +185,7 @@ export default function CatalogPage({ mediaType }: { mediaType: CatalogKind }) {
                             title={t('planWatching', { title: item.title })}
                             iconOnly
                           />
-                        ) : (
-                          <IconButton
-                            icon="calendar"
-                            label={t('planWatching', { title: item.title })}
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => setPlanFor(item)}
-                          />
-                        )}
+                        }
                       </>
                     )
                   : undefined

@@ -1,9 +1,14 @@
 .tabs {
   display: flex;
   gap: var(--space-1);
-  border-bottom: 1px solid var(--border);
   overflow-x: auto;
   scrollbar-width: none;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
 }
 
 .tab {
@@ -11,15 +16,17 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--touch-min);
-  padding: 0 var(--space-3);
   border: 0;
   background: none;
   color: var(--text-muted);
-  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
 }
 
 .tab:hover,
@@ -29,7 +36,6 @@
 
 /* The active underline is one of the few places the brand gradient is allowed. */
 .tab[aria-selected='true']::after {
-  content: '';
   position: absolute;
   left: var(--space-3);
   right: var(--space-3);
@@ -37,6 +43,7 @@
   height: 3px;
   border-radius: 3px 3px 0 0;
   background: var(--gradient-brand);
+  content: none;
 }
 
 .tab:focus-visible {
@@ -44,62 +51,28 @@
 }
 
 .count {
-  padding: 0 6px;
   border-radius: var(--radius-pill);
-  background: var(--surface-sunken);
   color: var(--text-muted);
-  font-size: 12px;
   line-height: 16px;
   font-variant-numeric: tabular-nums;
-}
-
-.tab[aria-selected='true'] .count {
-  background: var(--accent-soft);
-  color: var(--text);
-}
-
-/* ---------- The new design ---------- */
-
-:where(:global([data-design='2'])) .tabs {
-  align-self: flex-start;
-  max-width: 100%;
-  padding: var(--space-1);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-}
-
-:where(:global([data-design='2'])) .tab {
-  flex: none;
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: var(--radius-pill);
-  font-size: 15px;
-}
-
-:where(:global([data-design='2'])) .tab[aria-selected='true'] {
-  background: var(--text);
-  color: var(--bg);
-}
-
-:where(:global([data-design='2'])) .tab[aria-selected='true']::after {
-  content: none;
-}
-
-:where(:global([data-design='2'])) .count {
   padding: 0;
   background: none;
   font-size: 14px;
 }
 
-:where(:global([data-design='2'])) .tab[aria-selected='true'] .count {
+.tab[aria-selected='true'] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.tab[aria-selected='true'] .count {
   background: none;
   color: inherit;
   opacity: 0.75;
 }
 
 @media (pointer: coarse) {
-  :where(:global([data-design='2'])) .tab {
+  .tab {
     min-height: var(--touch-min);
   }
 }

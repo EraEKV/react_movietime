@@ -2,8 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Provider } from 'react-redux'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { setNewDesign } from '../shared/lib/design'
+import { beforeEach, expect, it, vi } from 'vitest'
 import { isIntroDue, prepareIntro } from '../storage/introStorage'
 import { store } from '../store/store'
 
@@ -25,10 +24,8 @@ const open = () =>
 
 beforeEach(() => {
   localStorage.clear()
-  setNewDesign(true)
   prepareIntro()
 })
-afterEach(() => setNewDesign(false))
 
 it('greets a newcomer on Home, walks through the scenes and lets them in for good', async () => {
   const user = userEvent.setup()

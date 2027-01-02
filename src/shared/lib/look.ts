@@ -1,5 +1,5 @@
 /**
- * What a person has turned off in the look of the new design: see-through panels, the colour of
+ * What a person has turned off in the look: see-through panels, the colour of
  * a poster on the page, grain. Kept for this device and set on <html> as `data-plain`, a list of
  * words; index.html sets it before the first paint, so keep the key in sync with it.
  */

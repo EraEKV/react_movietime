@@ -2,17 +2,14 @@ import i18n from '../shared/i18n'
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
-import { imageUrl } from '../shared/api/tmdb'
 import Cover from '../components/Cover/Cover'
 import PlanAside from '../components/Planner/PlanAside'
 import { watchLink } from '../components/Tonight/watchLink'
 import { useTitleBackdrop } from '../hooks/useTitleBackdrop'
-import { useNewDesign } from '../shared/hooks/useNewDesign'
 import { cx } from '../shared/lib/cx'
 import { listNames } from '../utils/friends'
 import { parseMediaKey } from '../utils/media'
 import AvatarStack from '../shared/ui/AvatarStack/AvatarStack'
-import { RoleBadge, VisibilityBadge } from '../components/ListCard/ListBadges'
 import Banner from '../shared/ui/Banner/Banner'
 import Button from '../shared/ui/Button/Button'
 import { buttonClass } from '../shared/ui/Button/variants'
@@ -21,8 +18,6 @@ import Dialog from '../shared/ui/Dialog/Dialog'
 import EmptyState from '../shared/ui/EmptyState/EmptyState'
 import ErrorState from '../shared/ui/EmptyState/ErrorState'
 import Icon from '../shared/ui/Icon/Icon'
-import IconButton from '../shared/ui/IconButton/IconButton'
-import type { IconName } from '../shared/ui/Icon/icons'
 import Menu from '../shared/ui/Menu/Menu'
 import RescheduleDialog from '../components/Planner/RescheduleDialog'
 import ReorderFilmsDialog from '../components/Planner/ReorderFilmsDialog'
@@ -32,7 +27,6 @@ import ProposalsPanel from '../components/Planner/ProposalsPanel'
 import SessionRow from '../components/Planner/SessionRow'
 import WatchDisclosure from '../components/WhereToWatch/WatchDisclosure'
 import SuggestFilmDialog from '../components/Planner/SuggestFilmDialog'
-import ProgressBar from '../shared/ui/ProgressBar/ProgressBar'
 import ShareDialog from '../components/ShareDialog/ShareDialog'
 import Skeleton from '../shared/ui/Skeleton/Skeleton'
 import Toast from '../shared/ui/Toast/Toast'
@@ -42,18 +36,11 @@ import { canVote, useMarathonVotes, useVoteActions } from '../hooks/useMarathonV
 import { loadPlannerService, usePlan, usePlanActions } from '../hooks/usePlanner'
 import { useSharing } from '../hooks/useSharing'
 import { useTimedState } from '../shared/hooks/useTimedState'
-import { useImageFailed } from '../shared/hooks/useImageFailed'
 import type { Plan, PlanRole, PlanSession } from '../types/plan'
 import { formatDay, localToday } from '../utils/calendar'
 import { offlineMessage } from '../utils/listErrors'
 import { noticeFromState, textFromState } from '../shared/lib/notice'
-import {
-  canEditSessions,
-  planErrorMessage,
-  planProgress,
-  scheduleLabel,
-  unitWord,
-} from '../utils/planner'
+import { canEditSessions, planErrorMessage, scheduleLabel } from '../utils/planner'
 import { loginPath } from '../shared/lib/redirect'
 import { likesOf, myProposal, openProposals } from '../utils/marathonVotes'
 import { groupByWeek, missedSessions, toIcs, unitsLabel, weekLabel } from '../utils/schedule'
@@ -123,12 +110,11 @@ function PlanView({ id }: { id: string }) {
   )
   const voteActions = useVoteActions()
   const today = localToday()
-  const newDesign = useNewDesign()
   const [allEvenings, setAllEvenings] = useState(false)
   const nextUp =
     state.status === 'ready' ? state.sessions?.find((s) => s.status === 'pending') : undefined
   const nextTitle = state.status === 'ready' ? titleOfPlan(state.plan, nextUp) : null
-  const backdrop = useTitleBackdrop(newDesign ? nextTitle : null)
+  const backdrop = useTitleBackdrop(nextTitle)
 
   // One film picker for three jobs: a member's suggestion, the owner's replacement, a new film.
   const [picking, setPicking] = useState<
@@ -229,19 +215,16 @@ function PlanView({ id }: { id: string }) {
 
   const members = isVisitor(role) ? [] : membersOf(plan)
   const people = [plan.ownerName, ...members.map((m) => m.name)]
-  const poster = imageUrl(plan.media?.posterPath ?? firstMoviePoster(sessions), 'w185')
-  const progress = planProgress(plan)
   const finished =
     plan.status === 'done' ||
     (sessions !== null && sessions.length > 0 && !sessions.some((s) => s.status === 'pending'))
 
   // Weeks, Monday first, in date order (sessions arrive sorted by date and index).
-  // The new design starts with what matters now: the last two evenings and the next few.
+  // Starts with what matters now: the last two evenings and the next few.
   const fromIndex = Math.max(0, (sessions ?? []).findIndex((s) => s === nextUp) - 2)
-  const shownSessions =
-    newDesign && !allEvenings
-      ? (sessions ?? []).slice(fromIndex, fromIndex + EVENINGS_SHOWN)
-      : (sessions ?? [])
+  const shownSessions = !allEvenings
+    ? (sessions ?? []).slice(fromIndex, fromIndex + EVENINGS_SHOWN)
+    : (sessions ?? [])
   const weeks = groupByWeek(shownSessions)
   const moreEvenings = (sessions?.length ?? 0) - shownSessions.length
   const pendingCopy = (s: PlanSession) =>
@@ -279,18 +262,9 @@ function PlanView({ id }: { id: string }) {
         >
           {t('plan.export')}
         </Button>
-        {newDesign ? (
-          <Button variant="ghost" onClick={() => setConfirmDelete(true)}>
-            {t('plan.delete')}
-          </Button>
-        ) : (
-          <IconButton
-            icon="trash"
-            label={t('plan.delete')}
-            variant="secondary"
-            onClick={() => setConfirmDelete(true)}
-          />
-        )}
+        <Button variant="ghost" onClick={() => setConfirmDelete(true)}>
+          {t('plan.delete')}
+        </Button>
       </>
     )
   } else {
@@ -426,57 +400,46 @@ function PlanView({ id }: { id: string }) {
   return (
     <article className={styles.page} aria-labelledby="plan-title">
       <title>{t('common:ui.pageTitle', { title: plan.title })}</title>
-      {newDesign ? (
-        <Cover backdropPath={backdrop} className={styles.cover}>
-          <ButtonLink to={user ? '/planner' : '/'} icon="chevron-left">
-            {user ? t('plan.backPlanner') : t('plan.backHome')}
-          </ButtonLink>
-          <p className={styles.coverKicker}>
-            {t('plan.kicker', { schedule: scheduleLabel(plan.options) })}
-          </p>
-          {planTitle}
-          <p className={styles.coverPeople}>
-            <AvatarStack people={people} size={34} />
-            {isVisitor(role)
-              ? peopleLine(plan.ownerName, members, role)
-              : listNames(
-                  [plan.ownerUid === user?.uid ? t('aside.you') : plan.ownerName].concat(
-                    members.map((m) => (m.email === user?.uid ? t('aside.you') : m.name)),
-                  ),
-                  3,
-                )}
-          </p>
-          <div className={styles.coverActions}>
-            {nextTitle && !finished && (
-              <ButtonLink
-                {...watchLink({ mediaType: nextTitle.mediaType, id: nextTitle.tmdbId })}
-                variant="primary"
-                size="lg"
-                icon="play"
-              >
-                {t('aside.watch')}
-              </ButtonLink>
-            )}
-            {editable && nextUp && (
-              <Button size="lg" icon="calendar" onClick={() => setMoving(nextUp)}>
-                {t('week.move')}
-              </Button>
-            )}
-          </div>
-        </Cover>
-      ) : (
-        <ButtonLink
-          to={user ? '/planner' : '/'}
-          variant="ghost"
-          icon="chevron-left"
-          className={styles.back}
-        >
+      <Cover backdropPath={backdrop} className={styles.cover}>
+        <ButtonLink to={user ? '/planner' : '/'} icon="chevron-left">
           {user ? t('plan.backPlanner') : t('plan.backHome')}
         </ButtonLink>
-      )}
+        <p className={styles.coverKicker}>
+          {t('plan.kicker', { schedule: scheduleLabel(plan.options) })}
+        </p>
+        {planTitle}
+        <p className={styles.coverPeople}>
+          <AvatarStack people={people} size={34} />
+          {isVisitor(role)
+            ? peopleLine(plan.ownerName, members, role)
+            : listNames(
+                [plan.ownerUid === user?.uid ? t('aside.you') : plan.ownerName].concat(
+                  members.map((m) => (m.email === user?.uid ? t('aside.you') : m.name)),
+                ),
+                3,
+              )}
+        </p>
+        <div className={styles.coverActions}>
+          {nextTitle && !finished && (
+            <ButtonLink
+              {...watchLink({ mediaType: nextTitle.mediaType, id: nextTitle.tmdbId })}
+              variant="primary"
+              size="lg"
+              icon="play"
+            >
+              {t('aside.watch')}
+            </ButtonLink>
+          )}
+          {editable && nextUp && (
+            <Button size="lg" icon="calendar" onClick={() => setMoving(nextUp)}>
+              {t('week.move')}
+            </Button>
+          )}
+        </div>
+      </Cover>
 
-      <div className={cx(newDesign ? styles.columns : styles.plain)}>
-        <div className={cx(newDesign ? styles.mainColumn : styles.plain)}>
+      <div className={cx(styles.columns)}>
+        <div className={cx(styles.mainColumn)}>
           {role === 'viewer' && (
             <Banner>
               {t(plan.kind === 'list' ? 'votes.viewerBanner' : 'plan.viewerBanner', {
@@ -530,56 +493,6 @@ function PlanView({ id }: { id: string }) {
             <Banner icon="users">{t('plan.friendBanner', { owner: plan.ownerName })}</Banner>
           )}
 
-          {!newDesign && (
-            <header className={styles.header}>
-              <PlanPoster src={poster} icon={plan.kind === 'series' ? 'tv' : 'film'} />
-              <div className={styles.heading}>
-                <span className={styles.kickerRow}>
-                  <span
-                    className={styles.dot}
-                    style={{ background: `var(--plan-${plan.color})` }}
-                    aria-hidden="true"
-                  />
-                  <span className={styles.kicker}>
-                    {t('plan.kicker', {
-                      schedule: scheduleLabel(plan.options),
-                    })}
-                  </span>
-                </span>
-                {planTitle}
-                <div className={styles.progress}>
-                  <ProgressBar
-                    value={progress}
-                    label={t('plan.progress')}
-                    caption={t(plan.status === 'done' ? 'plan.captionDone' : 'plan.captionOpen', {
-                      done: plan.doneUnits,
-                      total: unitWord(plan, plan.totalUnits),
-                      date: plan.endDate
-                        ? formatDay(plan.endDate, {
-                            weekday: 'short',
-                            month: 'short',
-                            day: 'numeric',
-                          })
-                        : '—',
-                    })}
-                  />
-                </div>
-                <div className={styles.meta}>
-                  {people.length > 1 && <AvatarStack people={people} />}
-                  <span>{peopleLine(plan.ownerName, members, role)}</span>
-                  <RoleBadge role={role} />
-                  {role === 'owner' && (
-                    <VisibilityBadge
-                      visibility={plan.visibility}
-                      members={plan.memberEmails.length}
-                    />
-                  )}
-                </div>
-              </div>
-              <div className={styles.actions}>{actionsBar}</div>
-            </header>
-          )}
-
           {plan.kind === 'series' && plan.media && !finished && (
             <WatchDisclosure mediaType="tv" tmdbId={plan.media.tmdbId} />
           )}
@@ -631,16 +544,14 @@ function PlanView({ id }: { id: string }) {
 
           {body}
         </div>
-        {newDesign && (
-          <PlanAside
-            plan={plan}
-            role={role}
-            ownUid={user?.uid ?? null}
-            members={members}
-            onInvite={role === 'owner' ? () => setShareOpen(true) : undefined}
-            actions={actionsBar}
-          />
-        )}
+        <PlanAside
+          plan={plan}
+          role={role}
+          ownUid={user?.uid ?? null}
+          members={members}
+          onInvite={role === 'owner' ? () => setShareOpen(true) : undefined}
+          actions={actionsBar}
+        />
       </div>
 
       {picking && sessions && (
@@ -821,21 +732,6 @@ function PlanView({ id }: { id: string }) {
   )
 }
 
-/** The picker's words for each of its three jobs. */
-/** The plan's poster; the kind's icon stands in when there is none or it does not load. */
-function PlanPoster({ src, icon }: { src: string | null; icon: IconName }) {
-  const image = useImageFailed(src)
-  return (
-    <span className={styles.poster} aria-hidden="true">
-      {image.failed ? (
-        <Icon name={icon} size={28} />
-      ) : (
-        <img src={src ?? ''} alt="" onError={image.onError} />
-      )}
-    </span>
-  )
-}
-
 function pickerTexts(
   picking: { mode: 'suggest' | 'replace'; session: PlanSession } | { mode: 'add' },
   ownerName: string,
@@ -861,11 +757,6 @@ function pickerTexts(
         body: i18n.t('planner:votes.dialog.body', { film, owner: ownerName }),
         submitLabel: i18n.t('planner:votes.dialog.submit'),
       }
-}
-
-/** A marathon has no series poster: use the first movie's. */
-function firstMoviePoster(sessions: PlanSession[] | null) {
-  return sessions?.[0]?.units[0]?.media?.posterPath ?? null
 }
 
 function peopleLine(ownerName: string, members: Member[], role: PlanRole): string {

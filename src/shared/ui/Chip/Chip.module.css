@@ -3,74 +3,41 @@
   align-items: center;
   gap: var(--space-1);
   min-height: 32px;
-  padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface);
-  color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 500;
   line-height: 20px;
   white-space: nowrap;
+  padding: 0 14px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 400;
 }
 
 button.chip {
-  min-height: 36px;
   cursor: pointer;
-}
-
-a.link {
-  min-height: 36px;
-  text-decoration: none;
-}
-
-@media (pointer: coarse) {
-  button.chip,
-  a.link {
-    min-height: 44px;
-  }
-}
-
-a.link:hover,
-button.chip:hover {
-  background: var(--surface-hover);
-  color: var(--text);
 }
 
 .selected {
   background: var(--accent-soft);
   border-color: var(--link);
-  color: var(--text);
 }
 
 .tonight {
   background: var(--surface-raised);
-  color: var(--text);
-  font-weight: 600;
-}
-
-.tonight svg {
-  color: var(--link);
-}
-
-.filter {
-  padding-right: 2px;
-  background: var(--accent-soft);
-  border-color: transparent;
-  color: var(--text);
 }
 
 .remove {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
   border: 0;
   border-radius: 50%;
   background: none;
   color: var(--text-muted);
   cursor: pointer;
   position: relative;
+  width: 32px;
+  height: 32px;
 }
 
 .remove:hover {
@@ -83,77 +50,53 @@ button.chip:hover {
   .remove::after {
     content: '';
     position: absolute;
-    inset: -8px;
+    inset: -6px;
   }
 }
 
-/* A chip that has to stand out on a photo (title hero): brand-tinted glass with a bright edge. */
 .onImage {
-  min-height: 36px;
-  padding: 0 var(--space-4);
-  border-color: rgba(60, 198, 234, 0.7);
-  background: rgba(60, 198, 234, 0.2);
-  color: #fff;
-  font-weight: 600;
-  backdrop-filter: blur(6px);
   transition:
     background-color var(--dur-fast) var(--ease-out),
     transform var(--dur-fast) var(--ease-out);
 }
 
 a.onImage:hover {
-  background: rgba(60, 198, 234, 0.4);
-  color: #fff;
   transform: translateY(-1px);
 }
 
-/* ---------- The new design ---------- */
-
-:where(:global([data-design='2'])) .chip {
-  padding: 0 14px;
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 400;
-}
-
-:where(:global([data-design='2'])) button.chip,
-:where(:global([data-design='2'])) a.link {
+button.chip,
+a.link {
   min-height: 40px;
   border-color: var(--border-strong);
   background: transparent;
   font-size: 15px;
 }
 
-:where(:global([data-design='2'])) button.chip:hover,
-:where(:global([data-design='2'])) a.link:hover {
+button.chip:hover,
+a.link:hover {
   background: var(--surface-hover);
 }
 
-:where(:global([data-design='2'])) button.selected,
-:where(:global([data-design='2'])) .filter {
+button.selected,
+.filter {
   border-color: color-mix(in srgb, var(--link) 55%, transparent);
   background: var(--accent-soft);
 }
 
-:where(:global([data-design='2'])) .filter {
+.filter {
   min-height: 40px;
   padding-right: 3px;
   font-size: 15px;
 }
 
-:where(:global([data-design='2'])) .tonight svg {
+.tonight svg {
   color: var(--link);
 }
 
-:where(:global([data-design='2'])) .remove {
-  width: 32px;
-  height: 32px;
-}
-
 /* On a picture a chip is glass. */
-:where(:global([data-design='2'])) .onImage,
-:where(:global([data-design='2'])) a.onImage,
-:where(:global([data-design='2'])) a.onImage:hover {
+.onImage,
+a.onImage,
+a.onImage:hover {
   min-height: 40px;
   border-color: rgba(255, 255, 255, 0.2);
   background: color-mix(in srgb, var(--glass-base) var(--glass), transparent);
@@ -163,18 +106,14 @@ a.onImage:hover {
 }
 
 @media (pointer: coarse) {
-  :where(:global([data-design='2'])) button.chip,
-  :where(:global([data-design='2'])) a.link,
-  :where(:global([data-design='2'])) .filter {
+  button.chip,
+  a.link,
+  .filter {
     min-height: var(--touch-min);
-  }
-
-  :where(:global([data-design='2'])) .remove::after {
-    inset: -6px;
   }
 }
 
-:where(:global([data-design='2'][data-tint])) button.chip:not(.selected) {
+:where(:global([data-tint])) button.chip:not(.selected) {
   border-color: transparent;
   background: var(--control);
   box-shadow: var(--control-shadow);

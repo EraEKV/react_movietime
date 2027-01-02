@@ -35,13 +35,13 @@
   height: var(--touch-min);
   padding: 0 var(--space-2);
   border: 0;
-  border-radius: var(--radius-sm);
   background: none;
   color: var(--text-muted);
-  font-size: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
 }
 
 .button:hover:not(:disabled) {
@@ -54,26 +54,13 @@
   cursor: not-allowed;
 }
 
-.button[aria-current='page'] {
-  background: var(--accent-soft);
-  color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--link);
-}
-
 .gap {
   min-width: 24px;
   color: var(--text-subtle);
   text-align: center;
 }
 
-/* ---------- The new design ---------- */
-
-:where(:global([data-design='2'])) .button {
-  border-radius: var(--radius-pill);
-  font-size: 15px;
-}
-
-:where(:global([data-design='2'])) .button[aria-current='page'] {
+.button[aria-current='page'] {
   background: var(--text);
   box-shadow: none;
   color: var(--bg);

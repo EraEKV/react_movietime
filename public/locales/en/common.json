@@ -6,7 +6,7 @@
     "movies": "Movies",
     "series": "Series",
     "library": "Library",
-    "lists": "Lists",
+    "lists": "Shelves",
     "planner": "Planner",
     "discover": "Discover",
     "profile": "Profile",
@@ -57,7 +57,7 @@
     "byDescription": "Find by description: “{{query}}”"
   },
   "verify": {
-    "text": "Verify <strong>{{email}}</strong> to use shared lists and plans.",
+    "text": "Verify <strong>{{email}}</strong> to use shared shelves and plans.",
     "done": "I’ve verified",
     "resend": "Resend email",
     "sent": "Sent"
@@ -100,7 +100,6 @@
   },
   "search": {
     "clear": "Clear search",
-    "seriesLabel": "Search series",
     "seriesPlaceholder": "Search series by title"
   },
   "field": {

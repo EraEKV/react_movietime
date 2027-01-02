@@ -5,16 +5,10 @@
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
-  padding: var(--space-4);
-  border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  background:
-    radial-gradient(
-      90% 120% at 100% 0%,
-      color-mix(in srgb, var(--accent) 10%, transparent),
-      transparent 65%
-    ),
-    var(--surface);
+  padding: var(--space-5);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
 }
 
 /* Links and buttons look like the plain tile; hover lifts the surface (focus ring is global). */
@@ -91,12 +85,6 @@
   color: var(--text-muted);
 }
 
-.tile[data-size='sm'] {
-  padding: 0;
-  border: 0;
-  background: none;
-}
-
 .tile[data-size='sm'] .value {
   font-size: 22px;
   line-height: 28px;
@@ -114,21 +102,14 @@
   }
 }
 
-/* ---------- The new design ---------- */
-
-:where(:global([data-design='2'])) .tile {
-  padding: var(--space-5);
-  border-radius: var(--radius-panel);
-  background: var(--surface);
-}
-
-:where(:global([data-design='2'])) .tile[data-size='sm'] {
+.tile[data-size='sm'] {
+  border: 0;
   padding: 0;
   background: none;
 }
 
-:where(:global([data-design='2'])) .top,
-:where(:global([data-design='2'])) .detail {
+.top,
+.detail {
   font-size: 14px;
   line-height: 18px;
 }

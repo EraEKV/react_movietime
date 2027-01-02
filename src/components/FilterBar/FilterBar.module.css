@@ -78,25 +78,23 @@
   }
 }
 
-/* ---------- The new design ---------- */
-
 /* Pills that say their own value ("Any year"); the names stay for screen readers. */
 @media (min-width: 768px) {
-  :where(:global([data-design='2'])) .inline .fields {
+  .inline .fields {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
   }
 
-  :where(:global([data-design='2'])) .inline .fields > * {
+  .inline .fields > * {
     max-width: 240px;
   }
 
-  :where(:global([data-design='2'])) .inline .fields > :last-child {
+  .inline .fields > :last-child {
     margin-left: auto;
   }
 
-  :where(:global([data-design='2'])) .inline .fields label {
+  .inline .fields label {
     position: absolute;
     width: 1px;
     height: 1px;

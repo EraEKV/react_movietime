@@ -1,4 +1,3 @@
-/* Only the new design has this page, so its rules need no switch. */
 .welcome {
   display: flex;
   flex-direction: column;

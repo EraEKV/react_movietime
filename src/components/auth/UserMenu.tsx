@@ -3,7 +3,6 @@ import { useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../../hooks/useAuth'
 import { useAppSelector } from '../../store/hooks'
 import { selectAvatar } from '../../store/authSlice'
-import { useNewDesign } from '../../shared/hooks/useNewDesign'
 import { loginPath } from '../../shared/lib/redirect'
 import Avatar from '../../shared/ui/Avatar/Avatar'
 import ButtonLink from '../../shared/ui/ButtonLink/ButtonLink'
@@ -17,7 +16,6 @@ export default function UserMenu() {
   const avatar = useAppSelector(selectAvatar)
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
-  const newDesign = useNewDesign()
 
   // Nothing while the session is being restored: avoids a "Sign in" flash for signed-in users.
   if (status === 'loading') return <span className={styles.placeholder} aria-hidden="true" />
@@ -52,11 +50,11 @@ export default function UserMenu() {
       }
       items={[
         { label: t('nav.profile'), icon: 'user', to: '/profile' },
-        // In the new design Friends is a section of the menu, and phones have no other place for About.
-        ...(newDesign ? [] : [{ label: t('nav.friends'), icon: 'users', to: '/friends' } as const]),
+        // Friends is a section of the menu, and phones have no other place for About.
+        ...[],
         { label: t('nav.dashboard'), icon: 'chart', to: '/dashboard' },
         { label: t('nav.settings'), icon: 'settings', to: '/profile/settings' },
-        ...(newDesign ? [{ label: t('nav.about'), icon: 'info', to: '/about' } as const] : []),
+        ...[{ label: t('nav.about'), icon: 'info', to: '/about' } as const],
         { kind: 'divider' },
         { label: t('auth.signOut'), icon: 'logout', danger: true, onSelect: handleSignOut },
       ]}

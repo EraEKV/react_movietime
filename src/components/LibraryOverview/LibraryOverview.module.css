@@ -1,0 +1,227 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.header > div {
+  flex: 1 1 320px;
+}
+
+.header h1 {
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 44px;
+  letter-spacing: -0.02em;
+}
+
+.header p {
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+}
+
+.header form {
+  flex: 0 1 300px;
+}
+
+.statuses,
+.shelves {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.watching {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+@media (min-width: 1024px) {
+  .watching {
+    grid-template-columns: 180px repeat(3, minmax(0, 1fr));
+  }
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+}
+
+.summary b {
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.summary span {
+  color: var(--text-muted);
+}
+
+.summary strong {
+  margin-top: auto;
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 50px;
+  font-weight: 600;
+}
+
+.title {
+  display: flex;
+  gap: 14px;
+  min-width: 0;
+}
+
+.poster {
+  flex: none;
+  width: 118px;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-poster);
+  background: var(--surface-hover);
+}
+
+.poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.titleText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--text-muted);
+}
+
+.titleText b {
+  color: var(--text);
+  font-size: 17px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.title:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+  font-size: 14px;
+}
+
+.cards,
+.pinned,
+.grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pinned {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr));
+}
+
+.grid {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.shelves {
+  margin-top: var(--space-4);
+}
+
+.shelves > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--text-muted);
+}
+
+.shelves h2 {
+  color: var(--text);
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 700;
+}
+
+.shelves h2 small {
+  margin-left: var(--space-1);
+  color: var(--text-muted);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.newShelf {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 200px;
+  padding: var(--space-5);
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-panel);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.newShelf:hover {
+  background: var(--surface);
+}
+
+.newShelf svg {
+  color: var(--link);
+}
+
+.newShelf b {
+  color: var(--text);
+  font-size: 17px;
+}
+
+@media (max-width: 767px) {
+  .header h1 {
+    font-size: 30px;
+    line-height: 38px;
+  }
+
+  .header form {
+    flex: 1 1 100%;
+    order: 3;
+  }
+
+  .poster {
+    width: 72px;
+  }
+
+  .cards,
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .newShelf {
+    min-height: 150px;
+    padding: var(--space-3);
+  }
+}

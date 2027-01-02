@@ -214,7 +214,7 @@ describe('plan stats', () => {
   })
 })
 
-describe('records of the new design', () => {
+describe('records', () => {
   const evening = (date: string, time: string, minutes: number, title: string, status = 'done') =>
     ({
       plan: { id: title, title, media: null, ownerName: title },

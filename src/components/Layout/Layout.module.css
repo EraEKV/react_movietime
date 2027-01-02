@@ -56,13 +56,13 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  height: 40px;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-sm);
   color: var(--text-muted);
-  font-size: 14px;
-  font-weight: 600;
   white-space: nowrap;
+  height: var(--touch-min);
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
+  font-weight: 400;
 }
 
 .navLink:hover {
@@ -72,10 +72,11 @@
 
 .navLink[aria-current='page'] {
   color: var(--text);
+  background: var(--surface);
+  font-weight: 600;
 }
 
 .navLink[aria-current='page']::after {
-  content: '';
   position: absolute;
   left: var(--space-3);
   right: var(--space-3);
@@ -83,6 +84,7 @@
   height: 2px;
   border-radius: 2px;
   background: var(--gradient-brand);
+  content: none;
 }
 
 .tools {
@@ -112,10 +114,13 @@
   }
 }
 
+/* ---------- Header search results (cards under the field) ---------- */
+
 .search {
   display: none;
   /* Six nav items leave little room at 1024px: the field grows to full width from 1280px. */
   width: 180px;
+  position: relative;
 }
 
 .search > div {
@@ -132,12 +137,18 @@
 /* The phone layout (compact bar + bottom tab bar) ends at 767px; from 768px the header
    carries the navigation. */
 @media (min-width: 768px) {
-  .header {
-    height: var(--header-height);
-  }
-
   .headerInner {
     gap: var(--space-3);
+    --bar-pad: 20px;
+
+    position: relative;
+    width: min(
+      calc(var(--container-max) - 2 * var(--page-gutter) + 2 * var(--bar-pad)),
+      calc(100% - 2 * var(--space-3))
+    );
+    max-width: none;
+    padding: 0 var(--bar-pad);
+    pointer-events: auto;
   }
 
   .nav {
@@ -155,7 +166,6 @@
   .navLink {
     width: 40px;
     justify-content: center;
-    padding: 0;
   }
 
   .navLabel {
@@ -192,19 +202,11 @@
   .headerInner {
     gap: var(--space-4);
   }
-
-  .navLink {
-    padding: 0 var(--space-2);
-  }
 }
 
 /* The language menu and longer Russian/Kazakh labels leave no room for the search field
    between 1024px and 1180px: the search icon (which opens the catalog search) stays. */
 @media (min-width: 1180px) {
-  .search {
-    display: flex;
-  }
-
   .mobileOnly {
     display: none;
   }
@@ -240,11 +242,6 @@
   }
 }
 
-/* ---------- Header search results (cards under the field) ---------- */
-.search {
-  position: relative;
-}
-
 .searchResults {
   z-index: var(--z-menu);
   display: flex;
@@ -271,7 +268,7 @@
   top: calc(100% + var(--space-2));
   right: 0;
   width: min(420px, calc(100vw - 2 * var(--space-4)));
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-panel);
 }
 
 /* Below 1180px: spans the width under the header, scrolls if the screen is short. */
@@ -301,8 +298,8 @@
   gap: var(--space-3);
   min-height: var(--touch-min);
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
   color: var(--text);
+  border-radius: var(--radius-poster);
 }
 
 .resultLink:hover {
@@ -316,9 +313,9 @@
   width: 36px;
   height: 54px;
   overflow: hidden;
-  border-radius: var(--radius-xs);
-  background: var(--surface-sunken);
   color: var(--text-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
 }
 
 .resultPoster img {
@@ -341,11 +338,11 @@
   margin: 0;
   padding: var(--space-1) var(--space-3) 0;
   color: var(--text-muted);
-  font-size: 11px;
-  line-height: 16px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 /* A person is a round photo, a title a poster. */
@@ -501,20 +498,23 @@
 }
 
 /* ---------- Tab bar ---------- */
+/* A glass bar that floats above the page. */
 .tabBar {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
   z-index: var(--z-header);
   display: grid;
   grid-auto-columns: 1fr;
   grid-auto-flow: column;
-  height: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid var(--border);
+  right: var(--space-3);
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: var(--space-3);
+  height: 68px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 34px;
+  background: color-mix(in srgb, var(--surface) var(--glass-bar), transparent);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
 }
 
 .tab {
@@ -525,23 +525,11 @@
   justify-content: center;
   gap: 2px;
   min-height: var(--touch-min);
-  color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.tab[aria-current='page'] {
-  color: var(--link);
-}
-
-.tab[aria-current='page']::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  width: 32px;
-  height: 3px;
-  border-radius: 0 0 3px 3px;
-  background: var(--gradient-brand);
+  border-radius: 28px;
+  color: color-mix(in srgb, var(--text) 86%, var(--bg));
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
 }
 
 .tab:focus-visible {
@@ -566,103 +554,48 @@
   }
 }
 
-/* ---------- The new design ---------- */
-
-:where(:global([data-design='2'])) .navLink {
-  height: var(--touch-min);
-  padding: 0 14px;
-  border-radius: var(--radius-pill);
-  font-size: 15px;
-  font-weight: 400;
-}
-
-:where(:global([data-design='2'])) .navLink[aria-current='page'] {
-  background: var(--surface);
-  font-weight: 600;
-}
-
-:where(:global([data-design='2'])) .navLink[aria-current='page']::after {
-  content: none;
-}
-
-:where(:global([data-design='2'])) .search > div,
-:where(:global([data-design='2'])) .searchOverlayField {
+.search > div,
+.searchOverlayField {
   min-height: var(--touch-min);
   border-color: var(--border-strong);
   border-radius: var(--radius-pill);
 }
 
-:where(:global([data-design='2'])) .popover {
-  border-radius: var(--radius-panel);
-}
-
-:where(:global([data-design='2'])) .resultPoster {
-  border-radius: var(--radius-sm);
-  background: var(--surface-hover);
-}
-
-:where(:global([data-design='2'])) .resultLink {
-  border-radius: var(--radius-poster);
-}
-
-:where(:global([data-design='2'])) .resultsGroupTitle {
-  font-size: 14px;
-  line-height: 18px;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-/* A glass bar that floats above the page. */
-:where(:global([data-design='2'])) .tabBar {
-  right: var(--space-3);
-  bottom: calc(14px + env(safe-area-inset-bottom));
-  left: var(--space-3);
-  height: 68px;
-  padding: 5px;
-  border: 1px solid var(--border);
-  border-radius: 34px;
-  background: color-mix(in srgb, var(--surface) var(--glass-bar), transparent);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--shadow-glass);
-}
-
-:where(:global([data-design='2'])) .tab {
-  border-radius: 28px;
-  color: color-mix(in srgb, var(--text) 86%, var(--bg));
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 400;
-}
-
-:where(:global([data-design='2'])) .tab[aria-current='page'] {
+.tab[aria-current='page'] {
   background: color-mix(in srgb, var(--text) 10%, transparent);
   color: var(--link);
   font-weight: 600;
 }
 
-:where(:global([data-design='2'])) .tab[aria-current='page']::before {
+.tab[aria-current='page']::before {
+  position: absolute;
+  top: 0;
+  width: 32px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--gradient-brand);
   content: none;
 }
 
 @media (max-width: 767px) {
   /* The end of the page stays clear of the floating bar. */
-  :where(:global([data-design='2'])) .shell {
+  .shell {
     padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
 
   /* The account opens from the avatar; what the menu button held has other places now. */
-  :where(:global([data-design='2'])) .compactTools .account {
+  .compactTools .account {
     display: contents;
   }
 
-  :where(:global([data-design='2'])) .compactTools .more {
+  .compactTools .more {
     display: none;
   }
 }
 
 /* Five sections instead of six: the words fit earlier. */
 @media (min-width: 1024px) and (max-width: 1179px) {
-  :where(:global([data-design='2'])) .navLink {
+  .navLink {
     padding: 0 var(--space-3);
   }
 }
@@ -702,7 +635,7 @@
 /* From a tablet up: a glass bar that follows, as far outside the column as its own padding, so
    the logo and the avatar stand exactly over the edges of the page. */
 @media (min-width: 768px) {
-  :where(:global([data-design='2'])) .header {
+  .header {
     top: var(--space-3);
     height: var(--header-bar);
     margin-top: var(--space-3);
@@ -713,22 +646,9 @@
     pointer-events: none;
   }
 
-  :where(:global([data-design='2'])) .headerInner {
-    --bar-pad: 20px;
-
-    position: relative;
-    width: min(
-      calc(var(--container-max) - 2 * var(--page-gutter) + 2 * var(--bar-pad)),
-      calc(100% - 2 * var(--space-3))
-    );
-    max-width: none;
-    padding: 0 var(--bar-pad);
-    pointer-events: auto;
-  }
-
   /* The glass is a layer of its own: a blur on the bar itself would cut off the blur of its
      menus. */
-  :where(:global([data-design='2'])) .headerInner::before {
+  .headerInner::before {
     position: absolute;
     inset: 0;
     z-index: -1;
@@ -741,7 +661,7 @@
     content: '';
   }
 
-  :where(:global([data-design='2'])) .navLink[aria-current='page'] {
+  .navLink[aria-current='page'] {
     background: color-mix(in srgb, var(--text) 12%, transparent);
   }
 
@@ -753,13 +673,14 @@
 
 /* With "Tonight" in the bar the search field gives way, so the avatar stays in the column. */
 @media (min-width: 1180px) {
-  :where(:global([data-design='2'])) .tools {
+  .tools {
     flex: 1;
     justify-content: flex-end;
     min-width: 0;
   }
 
-  :where(:global([data-design='2'])) .search {
+  .search {
+    display: flex;
     flex: 0 1 240px;
     width: auto;
     min-width: 120px;

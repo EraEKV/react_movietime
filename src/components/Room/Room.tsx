@@ -39,7 +39,6 @@ import { STARTED_SECONDS } from '../WatchPanel/started'
 import ChooseVideo from './ChooseVideo'
 import { usePosterTint } from '../../hooks/usePosterTint'
 import { useTheme } from '../../hooks/useTheme'
-import { useNewDesign } from '../../shared/hooks/useNewDesign'
 import HostBar from './HostBar'
 import RoomChat from './RoomChat'
 import RoomClosed from './RoomClosed'
@@ -99,10 +98,9 @@ export default function Room({ id, me, mediaKey, kpId, mic = false, onComeBack }
     }
   }, [movie.data, show.data, mediaType, tmdbId])
   const title = media.title || room?.video.title || ''
-  const newDesign = useNewDesign()
   const { theme } = useTheme()
   const poster = movie.data || show.data ? media.posterPath : undefined
-  usePosterTint(newDesign ? poster : undefined, [], theme)
+  usePosterTint(poster, [], theme)
 
   const canTalk = status === 'open' && room?.voice === true
   const talked = useRef(false)
@@ -311,7 +309,7 @@ export default function Room({ id, me, mediaKey, kpId, mic = false, onComeBack }
           onSeek={(at) => room && client.send({ type: 'seek', seq: room.play.seq, at })}
           onOpenChat={() => look({ tab: 'chat', folded: false })}
         />
-        {newDesign && room && room.owner === me && room.people.length > 1 && (
+        {room && room.owner === me && room.people.length > 1 && (
           <HostBar
             room={room}
             me={me}

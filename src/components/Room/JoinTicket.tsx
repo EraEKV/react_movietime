@@ -22,7 +22,7 @@ interface JoinTicketProps {
 }
 
 /**
- * The way into a room in the new design: a ticket whose stub tears off, then the hall with its
+ * The way into a room: a ticket whose stub tears off, then the hall with its
  * seats. Two taps, and the second one lets the browser play the video with sound.
  */
 export default function JoinTicket({ room, onEnter }: JoinTicketProps) {

@@ -51,7 +51,7 @@ interface TitlePageProps {
 }
 
 /**
- * A film or a series in the new design: a cover with the actions, a floating bar of sections,
+ * A film or a series: a cover with the actions, a floating bar of sections,
  * the page itself on the left and what to check on the right.
  */
 export default function TitlePage(props: TitlePageProps) {

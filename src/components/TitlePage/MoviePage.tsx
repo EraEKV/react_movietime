@@ -31,7 +31,6 @@ import { countryNames, factLine } from './words'
 const SIMILAR_SHOWN = 10
 const NO_GENRES = new Map<number, string>()
 
-/** A film in the new design. */
 export default function MoviePage({ movie, kp }: { movie: MovieDetails; kp: KinopoiskSearch }) {
   const { t } = useTranslation(['catalog', 'person'])
   const now = useMinute()

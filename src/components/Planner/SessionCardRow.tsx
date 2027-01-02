@@ -27,7 +27,7 @@ interface SessionCardRowProps {
   children?: ReactNode
 }
 
-/** An evening of a plan in the new design: the date as a small ticket, the title, one action. */
+/** An evening of a plan: the date as a small ticket, the title, one action. */
 export default function SessionCardRow(props: SessionCardRowProps) {
   const { session, today, isNext, editable, busy } = props
   const { t } = useTranslation(['planner', 'common'])

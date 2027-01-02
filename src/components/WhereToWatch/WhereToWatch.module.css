@@ -5,10 +5,6 @@
   max-width: 800px;
 }
 
-.region {
-  max-width: 280px;
-}
-
 .group {
   display: flex;
   flex-direction: column;
@@ -18,11 +14,11 @@
 .kind {
   margin: 0;
   color: var(--text-muted);
-  font-size: 13px;
   font-weight: 600;
-  line-height: 18px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .list {
@@ -92,14 +88,6 @@
   text-decoration: none;
 }
 
-/* ---------- The new design ---------- */
-:where(:global([data-design='2'])) .kind {
-  font-size: 15px;
-  line-height: 20px;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-:where(:global([data-design='2'])) .region {
+.region {
   max-width: none;
 }

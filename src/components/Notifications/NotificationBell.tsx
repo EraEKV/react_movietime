@@ -7,15 +7,12 @@ import CounterBadge from '../../shared/ui/CounterBadge/CounterBadge'
 import EmptyState from '../../shared/ui/EmptyState/EmptyState'
 import Icon from '../../shared/ui/Icon/Icon'
 import Popover from '../../shared/ui/Popover/Popover'
-import { useNewDesign } from '../../shared/hooks/useNewDesign'
 import ButtonLink from '../../shared/ui/ButtonLink/ButtonLink'
 import NotificationCard from './NotificationCard'
 import cardStyles from './NotificationCard.module.css'
-import { pathOf } from './notificationText'
-import NotificationItem from './NotificationItem'
 import styles from './Notifications.module.css'
 
-/** The new design: the rest is on a page of its own. */
+/** The rest is on a page of its own. */
 const PANEL_SHOWN = 5
 
 /**
@@ -26,7 +23,6 @@ const PANEL_SHOWN = 5
 export default function NotificationBell() {
   const { t } = useTranslation('notifications')
   const { status, items, unread, retry, markRead, markAllRead, decline } = useNotifications()
-  const newDesign = useNewDesign()
   const [error, setError] = useState<string | null>(null)
 
   /** A failed write shows one sentence in the panel; the snapshot shows every success. */
@@ -47,7 +43,7 @@ export default function NotificationBell() {
       }
     >
       {(close) =>
-        newDesign && items.length > 0 ? (
+        items.length > 0 ? (
           <div className={cardStyles.panel}>
             <div className={cardStyles.panelHead}>
               <h2>{t('title')}</h2>
@@ -85,11 +81,6 @@ export default function NotificationBell() {
           <div className={styles.panel}>
             <div className={styles.head}>
               <h2 className={styles.title}>{t('title')}</h2>
-              {unread > 0 && (
-                <Button size="sm" variant="ghost" onClick={() => run(markAllRead())}>
-                  {t('markAll')}
-                </Button>
-              )}
             </div>
 
             {status === 'error' ? (
@@ -99,31 +90,10 @@ export default function NotificationBell() {
                   {t('retry')}
                 </Button>
               </div>
-            ) : items.length === 0 ? (
+            ) : (
               status === 'success' && (
                 <EmptyState icon="bell" title={t('empty')} body={t('emptyHint')} />
               )
-            ) : (
-              <ul className={styles.list}>
-                {items.map((item) => (
-                  <NotificationItem
-                    key={item.id}
-                    item={item}
-                    to={pathOf(item)}
-                    onOpen={() => {
-                      if (!item.read) run(markRead(item.id))
-                      close()
-                    }}
-                    onMarkRead={() => run(markRead(item.id))}
-                    onDecline={() => run(decline(item))}
-                  />
-                ))}
-              </ul>
-            )}
-            {error && (
-              <p className={styles.error} role="alert">
-                {error}
-              </p>
             )}
           </div>
         )

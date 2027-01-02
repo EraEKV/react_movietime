@@ -327,7 +327,7 @@ export function hoursValue(minutes: number): { value: string; unit: string } {
   return { value: String(Math.round(minutes / 60)), unit: i18n.t('dashboard:units.hour') }
 }
 
-/* ---------- Records and charts of the new design ---------- */
+/* ---------- Records and charts ---------- */
 
 const watchedIn = (sessions: PlannedSession[], start: string | null, today: string) =>
   sessions.filter(

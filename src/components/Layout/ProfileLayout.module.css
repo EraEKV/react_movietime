@@ -12,45 +12,6 @@
      is a shadow, because a scrolling box would cut the marker that sits on a border. */
   overflow-x: auto;
   scrollbar-width: none;
-  box-shadow: inset 0 -1px 0 var(--border);
-}
-
-.link {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  min-height: var(--touch-min);
-  padding: 0 var(--space-3);
-  color: var(--text-muted);
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.link:hover,
-.link[aria-current='page'] {
-  color: var(--text);
-}
-
-.link[aria-current='page']::after {
-  content: '';
-  position: absolute;
-  left: var(--space-3);
-  right: var(--space-3);
-  bottom: 0;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--gradient-brand);
-}
-
-.link:focus-visible {
-  outline-offset: -2px;
-}
-
-/* ---------- The new design ---------- */
-
-:where(:global([data-design='2'])) .nav {
   align-self: flex-start;
   max-width: 100%;
   padding: var(--space-1);
@@ -60,16 +21,40 @@
   box-shadow: none;
 }
 
-:where(:global([data-design='2'])) .link {
+.link:hover,
+.link[aria-current='page'] {
+  color: var(--text);
+}
+
+.link[aria-current='page']::after {
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--gradient-brand);
+  content: none;
+}
+
+.link:focus-visible {
+  outline-offset: -2px;
+}
+
+.link {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: var(--touch-min);
+  color: var(--text-muted);
+  font-weight: 600;
+  white-space: nowrap;
   padding: 0 var(--space-4);
   border-radius: var(--radius-pill);
   font-size: 15px;
 }
 
-:where(:global([data-design='2'])) .link[aria-current='page'] {
+.link[aria-current='page'] {
   background: var(--surface-hover);
-}
-
-:where(:global([data-design='2'])) .link[aria-current='page']::after {
-  content: none;
 }

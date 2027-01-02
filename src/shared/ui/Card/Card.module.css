@@ -1,8 +1,9 @@
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-1);
+  border-color: var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: none;
 }
 
 /* Dark theme separates cards by surface step, not hairlines. */
@@ -11,23 +12,5 @@
 }
 
 .padded {
-  padding: var(--space-4);
-}
-
-@media (min-width: 768px) {
-  .padded {
-    padding: var(--space-6);
-  }
-}
-
-/* ---------- The new design ---------- */
-
-:where(:global([data-design='2'])) .card {
-  border-color: var(--border);
-  border-radius: var(--radius-panel);
-  box-shadow: none;
-}
-
-:where(:global([data-design='2'])) .padded {
   padding: var(--space-5);
 }

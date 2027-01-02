@@ -11,7 +11,7 @@ import styles from './LookSettings.module.css'
 /** Shown when the library is empty. */
 const SAMPLE = { mediaType: 'movie', tmdbId: 157336, title: 'Interstellar' } as const
 
-/** Glass, colour and grain of the new design, with a picture that shows every change at once. */
+/** Glass, colour and grain, with a picture that shows every change at once. */
 export default function LookSettings() {
   const { t } = useTranslation(['profile', 'catalog', 'home'])
   const { entries, status } = useLibrary()

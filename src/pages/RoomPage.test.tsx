@@ -4,7 +4,6 @@ import { Provider } from 'react-redux'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { setExperiment } from '../storage/experimentsStorage'
-import { setNewDesign } from '../shared/lib/design'
 import { store } from '../store/store'
 
 const state = vi.hoisted(() => ({
@@ -48,7 +47,6 @@ const show = (id = ID) =>
   )
 
 afterEach(() => {
-  setNewDesign(false)
   vi.unstubAllGlobals()
 })
 beforeEach(() => {
@@ -59,18 +57,15 @@ beforeEach(() => {
   state.peek.mockReset().mockResolvedValue(ROOM)
 })
 
-it('asks for the consent to the beta test first, then shows who invites', async () => {
+it('asks for the consent to the beta test first, then shows the ticket', async () => {
   setExperiment('together', false)
   show()
   expect(state.peek).not.toHaveBeenCalled()
   await userEvent.click(screen.getByRole('button', { name: 'Turn on and continue' }))
-  expect(await screen.findByText('Dana invites you to watch together')).toBeInTheDocument()
-  await userEvent.click(screen.getByRole('button', { name: 'Come in' }))
-  expect(screen.getByText('Inside')).toBeInTheDocument()
+  expect(await screen.findByText('A ticket for tonight')).toBeInTheDocument()
 })
 
-it('opens the hall by the ticket in the new design', async () => {
-  setNewDesign(true)
+it('opens the hall by the ticket', async () => {
   // Without animations there is nothing to wait for.
   vi.stubGlobal('matchMedia', () => ({ matches: true }))
   show()

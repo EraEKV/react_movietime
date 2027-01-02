@@ -33,7 +33,6 @@ import { countryNames, factLine } from './words'
 const SIMILAR_SHOWN = 10
 const NO_GENRES = new Map<number, string>()
 
-/** A series in the new design. */
 export default function SeriesPage({ series, kp }: { series: SeriesDetails; kp: KinopoiskSearch }) {
   const { t } = useTranslation(['catalog', 'common', 'person'])
   const media = seriesToLibraryMedia(series)

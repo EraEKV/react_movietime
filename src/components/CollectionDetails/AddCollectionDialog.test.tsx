@@ -61,12 +61,12 @@ describe('AddCollectionDialog', () => {
         <AddCollectionDialog name="X" films={films} onClose={() => {}} />
       </MemoryRouter>,
     )
-    expect(screen.getByLabelText('Loading lists')).toHaveAttribute('aria-busy', 'true')
+    expect(screen.getByLabelText('Loading shelves')).toHaveAttribute('aria-busy', 'true')
     unmount()
 
     lists = { status: 'error', data: null, error: new Error('x') }
     setup()
-    expect(screen.getByText(/couldn’t load your lists/)).toBeInTheDocument()
+    expect(screen.getByText(/couldn’t load your shelves/)).toBeInTheDocument()
   })
 
   it('cannot add until a list is chosen', () => {
@@ -85,7 +85,7 @@ describe('AddCollectionDialog', () => {
     expect((media as { tmdbId: number }[]).map((m) => m.tmdbId)).toEqual([1, 2, 3])
     expect(author).toEqual({ uid: 'u1', name: 'Ada' })
     expect(await screen.findByRole('status')).toHaveTextContent('Added 3 movies to “Space”.')
-    expect(screen.getByRole('link', { name: 'Open the list' })).toHaveAttribute('href', '/lists/b')
+    expect(screen.getByRole('link', { name: 'Open the shelf' })).toHaveAttribute('href', '/lists/b')
   })
 
   it('reports films that were already in the list', async () => {
@@ -94,7 +94,7 @@ describe('AddCollectionDialog', () => {
     await userEvent.click(screen.getByRole('radio', { name: /Weekend/ }))
     await userEvent.click(screen.getByRole('button', { name: 'Add 3 movies' }))
     expect(await screen.findByRole('status')).toHaveTextContent(
-      'Added 1, skipped 2 already in “Weekend”.',
+      'Added 1, skipped 2 already on “Weekend”.',
     )
   })
 
@@ -104,14 +104,14 @@ describe('AddCollectionDialog', () => {
     await userEvent.click(screen.getByRole('radio', { name: /Weekend/ }))
     await userEvent.click(screen.getByRole('button', { name: 'Add 3 movies' }))
     expect(await screen.findByRole('status')).toHaveTextContent(
-      'All films are already in “Weekend”.',
+      'All films are already on “Weekend”.',
     )
   })
 
   it('creates a list named after the collection, cut to 60 characters, and fills it', async () => {
     const long = 'A'.repeat(80)
     setup(long)
-    await userEvent.click(screen.getByRole('radio', { name: /New list/ }))
+    await userEvent.click(screen.getByRole('radio', { name: /New shelf/ }))
     await userEvent.click(screen.getByRole('button', { name: 'Add 3 movies' }))
 
     expect(createList).toHaveBeenCalledWith(
@@ -119,8 +119,8 @@ describe('AddCollectionDialog', () => {
       expect.objectContaining({ name: 'A'.repeat(60), description: '' }),
     )
     expect(addMissingItems.mock.calls[0]?.[0]).toMatchObject({ id: 'new-id' })
-    expect(await screen.findByRole('status')).toHaveTextContent('Created the list')
-    expect(screen.getByRole('link', { name: 'Open the list' })).toHaveAttribute(
+    expect(await screen.findByRole('status')).toHaveTextContent('Created the shelf')
+    expect(screen.getByRole('link', { name: 'Open the shelf' })).toHaveAttribute(
       'href',
       '/lists/new-id',
     )
@@ -129,7 +129,7 @@ describe('AddCollectionDialog', () => {
   it('offers only a new list when you have none', () => {
     lists = { status: 'success', data: [], error: null }
     setup()
-    expect(screen.getByText(/You don’t have any lists yet/)).toBeInTheDocument()
+    expect(screen.getByText(/You don’t have any shelves yet/)).toBeInTheDocument()
     expect(screen.getAllByRole('radio')).toHaveLength(1)
   })
 

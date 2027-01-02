@@ -7,7 +7,6 @@ import { cx } from '../../shared/lib/cx'
 import { episodeCode, formatNumber } from '../../shared/lib/format'
 import { LIBRARY_STATUSES, progressRatio } from '../../utils/library'
 import { mediaHref } from '../../utils/media'
-import { useNewDesign } from '../../shared/hooks/useNewDesign'
 import ButtonLink from '../../shared/ui/ButtonLink/ButtonLink'
 import { watchLink } from '../Tonight/watchLink'
 import { buttonClass } from '../../shared/ui/Button/variants'
@@ -39,7 +38,6 @@ export default function LibraryItem({
   position,
 }: LibraryItemProps) {
   const { t } = useTranslation(['library', 'common'])
-  const newDesign = useNewDesign()
   const href = mediaHref(entry.mediaType, entry.tmdbId)
   const poster = imageUrl(entry.posterPath, 'w185')
   const progress = progressRatio(entry)
@@ -106,7 +104,7 @@ export default function LibraryItem({
         {entry.notes && <p className={styles.notes}>“{entry.notes}”</p>}
       </div>
 
-      {newDesign && entry.status === 'watching' && (
+      {entry.status === 'watching' && (
         <ButtonLink
           {...watchLink({ mediaType: entry.mediaType, id: entry.tmdbId })}
           icon="play"

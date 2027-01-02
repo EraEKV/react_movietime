@@ -93,6 +93,10 @@
 
 .kicker {
   composes: overline from '../../shared/styles/typography.module.css';
+}
+
+/* Two classes: the type scale may load after this file and has a colour of its own. */
+.hero .kicker {
   color: var(--text-on-backdrop-muted);
 }
 

@@ -7,14 +7,8 @@
 .header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-4) var(--space-5);
-}
-
-.emoji {
-  flex: none;
-  font-size: 56px;
-  line-height: 1;
+  align-items: flex-end;
+  gap: var(--space-5) var(--space-8);
 }
 
 .heading {
@@ -25,14 +19,11 @@
   min-width: 0;
 }
 
-.title {
-  composes: displayL from '../shared/styles/typography.module.css';
-  overflow-wrap: anywhere;
-}
-
 .description {
   max-width: 60ch;
-  color: var(--text-muted);
+  color: var(--text);
+  font-size: 17px;
+  line-height: 24px;
 }
 
 .meta {
@@ -41,7 +32,7 @@
   align-items: center;
   gap: var(--space-2);
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .actions {
@@ -49,7 +40,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  margin-left: auto;
+  flex-basis: 100%;
+  margin-left: 0;
 }
 
 .items {
@@ -74,22 +66,15 @@
 }
 
 @media (max-width: 639px) {
-  .emoji {
-    font-size: 40px;
-  }
-
   /* Actions go full width under the heading on phones. */
   .actions {
     width: 100%;
-    margin-left: 0;
   }
 
   .actions > :first-child {
     flex: 1;
   }
 }
-
-/* ---------- The new design ---------- */
 
 .back {
   align-self: flex-start;
@@ -108,39 +93,21 @@
   color: var(--link);
 }
 
-:where(:global([data-design='2'])) .header {
-  align-items: flex-end;
-  gap: var(--space-5) var(--space-8);
-}
-
-:where(:global([data-design='2'])) .title {
+.title {
+  composes: displayL from '../shared/styles/typography.module.css';
+  overflow-wrap: anywhere;
   font-size: clamp(30px, 4vw, 48px);
   line-height: 1.15;
 }
 
-:where(:global([data-design='2'])) .description {
-  color: var(--text);
-  font-size: 17px;
-  line-height: 24px;
-}
-
-:where(:global([data-design='2'])) .meta {
-  font-size: 15px;
-}
-
-:where(:global([data-design='2'])) .actions {
-  flex-basis: 100%;
-  margin-left: 0;
-}
-
 @media (min-width: 1024px) {
   /* Under the name, beside the fan. */
-  :where(:global([data-design='2'])) .actions {
+  .actions {
     margin-left: 332px;
     margin-top: -64px;
   }
 
-  :where(:global([data-design='2'])) .heading {
+  .heading {
     padding-bottom: 64px;
   }
 }

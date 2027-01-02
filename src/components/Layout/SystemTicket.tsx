@@ -13,7 +13,7 @@ interface SystemTicketProps {
   alert?: boolean
 }
 
-/** A page that isn't there, in the new design: a ticket instead of an icon. */
+/** A page that isn't there: a torn ticket. */
 export default function SystemTicket({ kind, ...page }: SystemTicketProps) {
   const { t } = useTranslation()
   return (

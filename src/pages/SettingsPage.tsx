@@ -18,7 +18,6 @@ import RadioCards from '../shared/ui/RadioCards/RadioCards'
 import SegmentedControl from '../shared/ui/SegmentedControl/SegmentedControl'
 import DisplayNameForm from '../components/Settings/DisplayNameForm'
 import ThemePreview from '../components/Settings/ThemePreview'
-import { useNewDesign } from '../shared/hooks/useNewDesign'
 import { useAuth } from '../hooks/useAuth'
 import { useTheme } from '../hooks/useTheme'
 import { useAppDispatch, useAppSelector } from '../store/hooks'
@@ -41,7 +40,6 @@ const THEMES = [
  */
 export default function SettingsPage() {
   const { t } = useTranslation('profile')
-  const newDesign = useNewDesign()
   const { user, pending, signOut } = useAuth()
   const { preference, setTheme } = useTheme()
   const language = useAppSelector(selectLanguage)
@@ -145,16 +143,14 @@ export default function SettingsPage() {
         </div>
       </Card>
 
-      {newDesign && (
-        <Card as="section" aria-labelledby="look-title">
-          <div className={styles.section}>
-            <h2 id="look-title" className={styles.sectionTitle}>
-              {t('look.title')}
-            </h2>
-            <LookSettings />
-          </div>
-        </Card>
-      )}
+      <Card as="section" aria-labelledby="look-title">
+        <div className={styles.section}>
+          <h2 id="look-title" className={styles.sectionTitle}>
+            {t('look.title')}
+          </h2>
+          <LookSettings />
+        </div>
+      </Card>
 
       <Card as="section" aria-labelledby="notifications-title">
         <div className={styles.section}>

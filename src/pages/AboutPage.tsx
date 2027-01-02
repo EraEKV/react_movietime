@@ -1,5 +1,4 @@
 import { Trans, useTranslation } from 'react-i18next'
-import { useNewDesign } from '../shared/hooks/useNewDesign'
 import ButtonLink from '../shared/ui/ButtonLink/ButtonLink'
 import Card from '../shared/ui/Card/Card'
 import type { IconName } from '../shared/ui/Icon/icons'
@@ -14,7 +13,6 @@ const FEATURES: { icon: IconName; id: 'heatmap' | 'planner' | 'sharing' }[] = [
 
 export default function AboutPage() {
   const { t } = useTranslation('home')
-  const newDesign = useNewDesign()
   return (
     <div className={styles.page}>
       <title>{t('about.pageTitle')}</title>
@@ -25,11 +23,9 @@ export default function AboutPage() {
           {t('about.title')}
         </h1>
         <p className={styles.lead}>{t('about.lead')}</p>
-        {newDesign && (
-          <ButtonLink to="/welcome" icon="play">
-            {t('about.intro')}
-          </ButtonLink>
-        )}
+        <ButtonLink to="/welcome" icon="play">
+          {t('about.intro')}
+        </ButtonLink>
       </section>
 
       <section aria-labelledby="features-title">

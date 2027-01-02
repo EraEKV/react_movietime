@@ -14,7 +14,6 @@ import EmptyState from '../shared/ui/EmptyState/EmptyState'
 import ErrorState from '../shared/ui/EmptyState/ErrorState'
 import Icon from '../shared/ui/Icon/Icon'
 import { PosterFan } from '../components/Shelf/ShelfCard'
-import { useNewDesign } from '../shared/hooks/useNewDesign'
 import ListItems from '../components/ListItems/ListItems'
 import NoteDialog from '../components/ListItems/NoteDialog'
 import Menu from '../shared/ui/Menu/Menu'
@@ -64,8 +63,6 @@ function ListView({ id }: { id: string }) {
     state.status === 'ready' ? state.list : null,
     state.status === 'ready' ? state.list.name : '',
   )
-
-  const newDesign = useNewDesign()
   const [view, setView] = useState<'grid' | 'rows'>('grid')
   const [picking, setPicking] = useState(false)
   const [noteFor, setNoteFor] = useState<ListItem | null>(null)
@@ -213,20 +210,18 @@ function ListView({ id }: { id: string }) {
         <Button variant="primary" icon="plus" onClick={() => setPicking(true)}>
           {t('page.addTitles')}
         </Button>
-        {newDesign && (
-          <Button
-            icon="pin"
-            aria-pressed={list.pinned === true}
-            className={list.pinned ? styles.pinned : undefined}
-            onClick={() =>
-              void loadListsService()
-                .then((service) => service.setPinned(list.id, !list.pinned))
-                .catch(reportFailure)
-            }
-          >
-            {t(list.pinned ? 'library:shelf.pinned' : 'library:shelf.pin')}
-          </Button>
-        )}
+        <Button
+          icon="pin"
+          aria-pressed={list.pinned === true}
+          className={list.pinned ? styles.pinned : undefined}
+          onClick={() =>
+            void loadListsService()
+              .then((service) => service.setPinned(list.id, !list.pinned))
+              .catch(reportFailure)
+          }
+        >
+          {t(list.pinned ? 'library:shelf.pinned' : 'library:shelf.pin')}
+        </Button>
         <Button icon="share" onClick={() => setShareOpen(true)}>
           {t('page.share')}
         </Button>
@@ -306,11 +301,9 @@ function ListView({ id }: { id: string }) {
   return (
     <article className={styles.page} aria-labelledby="list-title">
       <title>{t('page.pageTitle', { title: list.name })}</title>
-      {newDesign && (
-        <ButtonLink to="/library" variant="ghost" icon="chevron-left" className={styles.back}>
-          {t('library:title')}
-        </ButtonLink>
-      )}
+      <ButtonLink to="/library" variant="ghost" icon="chevron-left" className={styles.back}>
+        {t('library:title')}
+      </ButtonLink>
 
       {role === 'viewer' && <Banner>{t('page.viewerBanner', { owner: list.ownerName })}</Banner>}
       {role === 'link' && (
@@ -322,13 +315,7 @@ function ListView({ id }: { id: string }) {
       )}
 
       <header className={styles.header}>
-        {newDesign ? (
-          <PosterFan covers={list.covers} className={styles.fan} />
-        ) : (
-          <span className={styles.emoji} aria-hidden="true">
-            {list.emoji}
-          </span>
-        )}
+        <PosterFan covers={list.covers} className={styles.fan} />
         <div className={styles.heading}>
           <h1 id="list-title" className={styles.title}>
             {list.name}

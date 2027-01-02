@@ -31,15 +31,5 @@ for (const lang of ['ru', 'kk']) {
   }
 }
 
-// Texts of the new design replace the ones in the dictionaries, so each must have one to replace.
-for (const lang of ['en', 'ru', 'kk']) {
-  for (const [name, texts] of Object.entries(read(lang, 'shelves.json'))) {
-    const known = new Set(keys(read(lang, `${name}.json`)))
-    for (const key of keys(texts)) {
-      if (!known.has(key)) (problems++, console.error(`${lang}/shelves.json: no ${name}:${key}`))
-    }
-  }
-}
-
 if (problems) process.exit(1)
 console.log(`Locales OK: ${files.length} namespaces × en, ru, kk`)

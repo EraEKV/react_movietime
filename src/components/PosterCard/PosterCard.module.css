@@ -16,10 +16,10 @@
   aspect-ratio: 2 / 3;
   overflow: hidden;
   border-radius: var(--radius-sm);
-  background: var(--surface-sunken);
   transition:
     transform var(--dur-base) var(--ease-out),
     box-shadow var(--dur-base) var(--ease-out);
+  background: var(--surface-hover);
 }
 
 .art img {
@@ -43,10 +43,10 @@
   gap: var(--space-2);
   height: 100%;
   padding: var(--space-3);
-  color: var(--text-subtle);
   text-align: center;
-  font-size: 13px;
-  line-height: 18px;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 20px;
 }
 
 .badges {
@@ -109,16 +109,16 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: 15px;
   line-height: 20px;
   font-weight: 600;
+  font-size: 16px;
 }
 
 .meta {
-  margin-top: -4px;
   color: var(--text-muted);
-  font-size: 13px;
   line-height: 18px;
+  margin-top: -6px;
+  font-size: 14px;
 }
 
 /* The whole tile is one link: an invisible layer over the card. */
@@ -141,39 +141,18 @@
   }
 }
 
-/* ---------- The new design ---------- */
-
-:where(:global([data-design='2'])) .art,
-:where(:global([data-design='2'])) .link {
+.art,
+.link {
   border-radius: var(--radius-poster);
 }
 
-:where(:global([data-design='2'])) .art {
-  background: var(--surface-hover);
-}
-
-:where(:global([data-design='2'])) .placeholder {
-  color: var(--text-muted);
-  font-size: 15px;
-  line-height: 20px;
-}
-
-:where(:global([data-design='2'])) .title {
-  font-size: 16px;
-}
-
-:where(:global([data-design='2'])) .meta {
-  margin-top: -6px;
-  font-size: 14px;
-}
-
 @media (max-width: 767px) {
-  :where(:global([data-design='2'])) .dense {
+  .dense {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-4) var(--space-2);
   }
 
-  :where(:global([data-design='2'])) .dense .title {
+  .dense .title {
     font-size: 14px;
     line-height: 18px;
   }

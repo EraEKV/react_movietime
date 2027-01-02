@@ -6,7 +6,7 @@ interface PosterGridProps {
   children: ReactNode
   label?: string
   busy?: boolean
-  /** Three in a row on phones in the new design (the catalogue). */
+  /** Three in a row on phones (the catalogue). */
   dense?: boolean
 }
 

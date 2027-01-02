@@ -3,13 +3,12 @@
   "bell": "Notifications",
   "bellUnread_one": "Notifications, {{count}} unread",
   "bellUnread_other": "Notifications, {{count}} unread",
-  "markAll": "Mark all as read",
   "empty": "No notifications yet",
-  "emptyHint": "You will see it here when someone wants to be friends, shares a list or a plan with you, or suggests a film for your marathon.",
+  "emptyHint": "You will see it here when someone wants to be friends, shares a shelf or a plan with you, or suggests a film for your marathon.",
   "shared": {
     "lists": {
-      "editor": "{{name}} invited you to edit the list “{{title}}”",
-      "viewer": "{{name}} shared the list “{{title}}” with you to view"
+      "editor": "{{name}} invited you to edit the shelf “{{title}}”",
+      "viewer": "{{name}} shared the shelf “{{title}}” with you to view"
     },
     "plans": {
       "editor": "{{name}} invited you to edit the plan “{{title}}”",

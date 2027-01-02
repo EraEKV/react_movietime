@@ -6,9 +6,8 @@ import FriendAvatar from '../components/Friends/FriendAvatar'
 import FriendLibrary from '../components/Friends/FriendLibrary'
 import FriendLists from '../components/Friends/FriendLists'
 import FriendPlanner from '../components/Friends/FriendPlanner'
-import { CloseLibrary, FriendShelves } from '../components/NewPeople/FriendSections'
-import people from '../components/NewPeople/NewPeople.module.css'
-import { useNewDesign } from '../shared/hooks/useNewDesign'
+import { CloseLibrary, FriendShelves } from '../components/People/FriendSections'
+import people from '../components/People/People.module.css'
 import ButtonLink from '../shared/ui/ButtonLink/ButtonLink'
 import { useFriendActions, useFriends, useMe, useNow } from '../hooks/useFriends'
 import { useTimedState } from '../shared/hooks/useTimedState'
@@ -47,7 +46,6 @@ export default function FriendPage() {
 function FriendView({ friend }: { friend: Friend }) {
   const { t } = useTranslation(['friends', 'common'])
   const navigate = useNavigate()
-  const newDesign = useNewDesign()
   const actions = useFriendActions()
   const now = useNow()
   const [params, setParams] = useSearchParams()
@@ -77,32 +75,23 @@ function FriendView({ friend }: { friend: Friend }) {
       <title>{t('common:ui.pageTitle', { title: name })}</title>
       <BackButton />
       <header className={styles.person}>
-        <FriendAvatar
-          card={friend.card}
-          fallbackName={name}
-          online={online}
-          size={newDesign ? 112 : 72}
-        />
+        <FriendAvatar card={friend.card} fallbackName={name} online={online} size={112} />
         <div className={styles.identity}>
           <h1 id="friend-name" className={styles.name}>
             {name}
           </h1>
           <p className={online ? styles.online : styles.presence}>
             {[
-              newDesign
-                ? presenceLabel(friend.presence, now).trim()
-                : presenceLabel(friend.presence, now),
-              ...(newDesign && view.close ? [t('people.close'), t('people.wholeLibrary')] : []),
+              presenceLabel(friend.presence, now).trim(),
+              ...(view.close ? [t('people.close'), t('people.wholeLibrary')] : []),
             ]
               .filter(Boolean)
               .join(' · ')}
           </p>
         </div>
-        {newDesign && (
-          <ButtonLink to={`/planner/new?with=${friend.uid}`} variant="primary" size="lg">
-            {t('people.askWatch')}
-          </ButtonLink>
-        )}
+        <ButtonLink to={`/planner/new?with=${friend.uid}`} variant="primary" size="lg">
+          {t('people.askWatch')}
+        </ButtonLink>
         <Menu
           label={t('page.more', { name })}
           align="right"
@@ -125,7 +114,7 @@ function FriendView({ friend }: { friend: Friend }) {
         onMessage={(text, error) => showToast({ text, error })}
       />
 
-      {newDesign && !params.has('tab') ? (
+      {!params.has('tab') ? (
         <div className={people.page}>
           {view.close && <CloseLibrary uid={view.uid} />}
           <FriendShelves uid={view.uid} reach={view.close ? 'close' : 'friend'} />
@@ -139,9 +128,7 @@ function FriendView({ friend }: { friend: Friend }) {
             label={t('page.tabs', { name })}
             value={tab}
             panelId="friend-panel"
-            onChange={(next) =>
-              setParams(next === 'lists' && !newDesign ? {} : { tab: next }, { replace: true })
-            }
+            onChange={(next) => setParams({ tab: next }, { replace: true })}
             items={[
               { value: 'lists', label: t('page.lists'), icon: 'list' },
               { value: 'planner', label: t('page.planner'), icon: 'calendar' },

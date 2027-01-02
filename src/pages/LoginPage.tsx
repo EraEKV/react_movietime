@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useLocation } from 'react-router'
+import {} from 'react-router'
 import styles from '../components/auth/AuthLayout.module.css'
 import AuthModes from '../components/auth/AuthModes'
 import ForgotPasswordDialog, { ResetForm } from '../components/auth/ForgotPasswordDialog'
@@ -9,16 +9,13 @@ import Banner from '../shared/ui/Banner/Banner'
 import Button from '../shared/ui/Button/Button'
 import TextField from '../shared/ui/TextField/TextField'
 import { useAuth } from '../hooks/useAuth'
-import { useNewDesign } from '../shared/hooks/useNewDesign'
 import { useForm } from '../shared/hooks/useForm'
 import { errorField } from '../utils/firebaseErrors'
 import { validateEmail, validatePassword } from '../shared/lib/validation'
 
 export default function LoginPage() {
   const { t } = useTranslation('auth')
-  const { search } = useLocation()
   const { signIn, pending, error, clearError } = useAuth()
-  const newDesign = useNewDesign()
   const [resetOpen, setResetOpen] = useState(false)
   const form = useForm({ email: '', password: '' }, (v) => ({
     email: validateEmail(v.email),
@@ -45,8 +42,8 @@ export default function LoginPage() {
     await signIn(form.values.email, form.values.password)
   }
 
-  // The new design asks for the address right here, in the place of the form.
-  if (newDesign && resetOpen) {
+  // Forgot password asks for the address right here, in the place of the form.
+  if (resetOpen) {
     return (
       <>
         <title>{t('login.pageTitle')}</title>
@@ -66,9 +63,9 @@ export default function LoginPage() {
       <title>{t('login.pageTitle')}</title>
       <div className={styles.heading}>
         <h1 className={styles.title}>{t('login.title')}</h1>
-        <p className={styles.subtitle}>{t(newDesign ? 'seat.loginNote' : 'login.subtitle')}</p>
+        <p className={styles.subtitle}>{t('seat.loginNote')}</p>
       </div>
-      {newDesign && <AuthModes />}
+      <AuthModes />
 
       {error && !serverField && <Banner tone="warning">{error.message}</Banner>}
 
@@ -85,7 +82,7 @@ export default function LoginPage() {
           error={fieldError('email')}
           autoComplete="email"
           placeholder={t('emailPlaceholder')}
-          icon={newDesign ? 'mail' : undefined}
+          icon={'mail'}
         />
         <div className={styles.passwordGroup}>
           <TextField
@@ -116,16 +113,6 @@ export default function LoginPage() {
           {t('login.submit')}
         </Button>
       </form>
-
-      {!newDesign && (
-        <p className={styles.footer}>
-          {t('login.newHere')}
-          {/* Keeps ?redirect= so signing up also returns the user where they were going. */}
-          <Link to={`/signup${search}`} className={styles.link}>
-            {t('login.create')}
-          </Link>
-        </p>
-      )}
 
       <ForgotPasswordDialog
         open={resetOpen}

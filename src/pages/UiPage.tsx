@@ -10,8 +10,6 @@ import SystemTicket from '../components/Layout/SystemTicket'
 import Progress from '../components/TitlePage/Progress'
 import { useTheme } from '../hooks/useTheme'
 import { imageUrl } from '../shared/api/tmdb'
-import { useNewDesign } from '../shared/hooks/useNewDesign'
-import { setNewDesign } from '../shared/lib/design'
 import type { Language } from '../shared/types/preferences'
 import ActionButton from '../shared/ui/ActionButton/ActionButton'
 import Button from '../shared/ui/Button/Button'
@@ -98,13 +96,12 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-/** Every base component in every state, with switches for design, theme and language. */
+/** Every base component in every state, with switches for theme and language. */
 export default function UiPage() {
   const { t } = useTranslation('home')
   const dispatch = useAppDispatch()
   const language = useAppSelector(selectLanguage)
   const { theme, setTheme } = useTheme()
-  const newDesign = useNewDesign()
   const [kind, setKind] = useState('0')
   const [view, setView] = useState('0')
   const [player, setPlayer] = useState('0')
@@ -127,15 +124,6 @@ export default function UiPage() {
   return (
     <main className={styles.page}>
       <header className={styles.switches}>
-        <SegmentedControl
-          label="Design"
-          value={newDesign ? '2' : '1'}
-          onChange={(value) => setNewDesign(value === '2')}
-          options={[
-            { value: '1', label: 'Movietime' },
-            { value: '2', label: 'Movietime 2' },
-          ]}
-        />
         <SegmentedControl
           label="Theme"
           value={theme}
@@ -299,103 +287,100 @@ export default function UiPage() {
         </PosterRow>
       </Block>
 
-      {/* Only the new design has these. */}
-      {newDesign && (
-        <>
-          <Block title="ActionButton">
+      <>
+        <Block title="ActionButton">
+          <div className={styles.row}>
+            <ActionButton icon="x" title={t('tonight.skip')} note={t('tonight.skipNote')} />
+            <ActionButton
+              tone="main"
+              icon="play"
+              title={t('tonight.watch')}
+              note={t('tonight.watchNote')}
+              to="/ui"
+            />
+            <ActionButton
+              tone="save"
+              icon="bookmark"
+              title={t('tonight.save')}
+              note={t('tonight.saveNote')}
+            />
+            <ActionButton
+              icon="x"
+              title={t('tonight.skip')}
+              note={t('tonight.skipNote')}
+              disabled
+            />
+          </div>
+        </Block>
+        <Block title="Ticket">
+          <div className={styles.tickets}>
+            <Ticket
+              to="/ui"
+              title={text.film}
+              posterUrl={FILM}
+              day="03.01"
+              time="21:00"
+              kind={t('tonight.tickets.film')}
+              number="M·04"
+              people={['Dana', 'Aidar']}
+              company="Dana, Aidar"
+            />
+            <Ticket
+              to="/ui"
+              title={text.longTitle}
+              posterUrl={null}
+              day="09.01"
+              time="19:00"
+              kind={t('tonight.tickets.episode')}
+              number="2×04"
+              people={[]}
+              company={t('tonight.tickets.alone')}
+            />
+            <TicketSkeleton />
+            <NewTicket to="/ui" />
+          </div>
+        </Block>
+        <Block title="Cover">
+          <Cover backdropPath="/xJHokMbljvjADYdit5fK5VQsXEG.jpg">
+            <h2>{text.longTitle}</h2>
             <div className={styles.row}>
-              <ActionButton icon="x" title={t('tonight.skip')} note={t('tonight.skipNote')} />
-              <ActionButton
-                tone="main"
-                icon="play"
-                title={t('tonight.watch')}
-                note={t('tonight.watchNote')}
-                to="/ui"
-              />
-              <ActionButton
-                tone="save"
-                icon="bookmark"
-                title={t('tonight.save')}
-                note={t('tonight.saveNote')}
-              />
-              <ActionButton
-                icon="x"
-                title={t('tonight.skip')}
-                note={t('tonight.skipNote')}
-                disabled
-              />
+              <Chip tone="onImage">{text.kinds[1]}</Chip>
+              <Button>{text.share}</Button>
             </div>
-          </Block>
-          <Block title="Ticket">
-            <div className={styles.tickets}>
-              <Ticket
-                to="/ui"
-                title={text.film}
-                posterUrl={FILM}
-                day="03.01"
-                time="21:00"
-                kind={t('tonight.tickets.film')}
-                number="M·04"
-                people={['Dana', 'Aidar']}
-                company="Dana, Aidar"
-              />
-              <Ticket
-                to="/ui"
-                title={text.longTitle}
-                posterUrl={null}
-                day="09.01"
-                time="19:00"
-                kind={t('tonight.tickets.episode')}
-                number="2×04"
-                people={[]}
-                company={t('tonight.tickets.alone')}
-              />
-              <TicketSkeleton />
-              <NewTicket to="/ui" />
-            </div>
-          </Block>
-          <Block title="Cover">
-            <Cover backdropPath="/xJHokMbljvjADYdit5fK5VQsXEG.jpg">
-              <h2>{text.longTitle}</h2>
-              <div className={styles.row}>
-                <Chip tone="onImage">{text.kinds[1]}</Chip>
-                <Button>{text.share}</Button>
-              </div>
-            </Cover>
-          </Block>
-          <Block title="Progress">
-            <Progress
-              title={text.show}
-              minute={23}
-              runtime={47}
-              done={10}
-              total={62}
-              onWatch={noop}
+          </Cover>
+        </Block>
+        <Block title="Progress">
+          <Progress
+            title={text.show}
+            minute={23}
+            runtime={47}
+            done={10}
+            total={62}
+            onWatch={noop}
+          />
+        </Block>
+        <Block title="StateTicket">
+          {(['notFound', 'offline', 'error', 'update'] as const).map((kind) => (
+            <SystemTicket
+              key={kind}
+              kind={kind}
+              title={text.film}
+              text={text.long}
+              actions={<Button>{text.plan}</Button>}
             />
-          </Block>
-          <Block title="StateTicket">
-            {(['notFound', 'offline', 'error', 'update'] as const).map((kind) => (
-              <SystemTicket
-                key={kind}
-                kind={kind}
-                title={text.film}
-                text={text.long}
-                actions={<Button>{text.plan}</Button>}
-              />
-            ))}
-          </Block>
-          <Block title="Deck">
-            <Deck
-              titles={deck}
-              front={front}
-              onFront={setFront}
-              onSkip={noop}
-              onSave={noop}
-              gone={null}
-            />
-          </Block>
-        </>
-      )}
+          ))}
+        </Block>
+        <Block title="Deck">
+          <Deck
+            titles={deck}
+            front={front}
+            onFront={setFront}
+            onSkip={noop}
+            onSave={noop}
+            gone={null}
+          />
+        </Block>
+      </>
     </main>
   )
 }

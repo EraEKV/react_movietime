@@ -5,7 +5,6 @@
     "kicker": "Your evening programme",
     "title": "Stop asking “what do we watch tonight?”",
     "text": "Find a series, see which episodes are worth it, and turn it into a watch schedule you share with friends.",
-    "explore": "Explore titles",
     "plan": "Start planning",
     "tonight": "Tonight 21:00"
   },
@@ -26,13 +25,11 @@
   "trending": {
     "title": "Trending this week",
     "type": "Type",
-    "error": "We couldn’t load trending titles",
-    "rowSeries": "Trending series",
-    "rowMovies": "Trending movies"
+    "error": "We couldn’t load trending titles"
   },
   "shared": {
     "title": "Shared with you",
-    "all": "All lists"
+    "all": "All shelves"
   },
   "upNext": {
     "title": "Up next",
@@ -58,9 +55,9 @@
     "heatmapTitle": "Episode heatmap",
     "heatmapText": "Every episode of a series, coloured by rating. Spot the strong seasons and the slumps before you commit.",
     "plannerTitle": "Watch planner",
-    "plannerText": "Pick a series or a list, choose your evenings, and get a schedule with a finish date.",
+    "plannerText": "Pick a series or a shelf, choose your evenings, and get a schedule with a finish date.",
     "sharingTitle": "Sharing",
-    "sharingText": "Share lists and plans by link, or invite friends as editors or viewers. Everyone marks progress together.",
+    "sharingText": "Share shelves and plans by link, or invite friends as editors or viewers. Everyone marks progress together.",
     "credit": "Movie and series data and images are provided by <tmdb>TMDB</tmdb>. Movietime uses the TMDB API but is not endorsed or certified by TMDB.",
     "creditRatings": "IMDb, Rotten Tomatoes and Metacritic ratings come from <omdb>OMDb</omdb> (CC BY-NC 4.0).",
     "analytics": "Visits are counted with Google Analytics: which pages are opened, which movies and series are played, and which features are used, without your name, email or the contents of your library and lists.",

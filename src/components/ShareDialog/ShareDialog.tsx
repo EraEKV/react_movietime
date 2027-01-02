@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import { useRef, useState, type FormEvent } from 'react'
-import { useNewDesign } from '../../shared/hooks/useNewDesign'
 import { useTimedState } from '../../shared/hooks/useTimedState'
 import type { Invitee, Member, MemberRole, Visibility } from '../../types/sharing'
 import { cx } from '../../shared/lib/cx'
@@ -95,7 +94,6 @@ function ShareDialogBody({
   const { t } = useTranslation(['sharing', 'common'])
   // Only the owner opens this dialog, so "you" in the list is the signed-in user.
   const ownAvatar = useAppSelector(selectAvatar)
-  const newDesign = useNewDesign()
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<MemberRole>('editor')
   const [inviteError, setInviteError] = useState<string | null>(null)
@@ -179,9 +177,7 @@ function ShareDialogBody({
         </span>
       </section>
 
-      {newDesign && (
-        <FriendChoice taken={Object.keys(roles)} onPick={(friend) => run(onInvite(friend, role))} />
-      )}
+      <FriendChoice taken={Object.keys(roles)} onPick={(friend) => run(onInvite(friend, role))} />
 
       <form className={styles.invite} onSubmit={(e) => void handleInvite(e)} noValidate>
         <div className={styles.inviteRow}>

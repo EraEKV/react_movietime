@@ -1,6 +1,12 @@
 @import './tokens.css';
 
 /* App-level variables that are not part of tokens.json (motion, gutters, image scrims). */
+/*
+ * Colours of other sites, the same in both themes: a Metascore and a Tomatometer are known by
+ * them. Only for TitleRatings; our own ratings use --rating-*.
+ */
+/* The texture of the page and of a ticket; Settings → Look turns both off. */
+/* Chart colours of the statistics; nothing else uses them. */
 :root {
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-fast: 120ms;
@@ -20,13 +26,6 @@
   );
   --text-on-backdrop-muted: rgba(255, 255, 255, 0.82);
   --skeleton-shine: rgba(127, 127, 127, 0.12);
-}
-
-/*
- * Colours of other sites, the same in both themes: a Metascore and a Tomatometer are known by
- * them. Only for TitleRatings; our own ratings use --rating-*.
- */
-:root {
   --metascore-good: #00ce7a;
   --metascore-mixed: #ffbd3f;
   --metascore-bad: #ff6874;
@@ -34,29 +33,21 @@
   --tomato-red: #f93208;
   --tomato-leaf: #02902e;
   --tomato-rotten: #0fc755;
+  --grain-page: url('../assets/grain-page.png');
+  --grain-paper: url('../assets/grain-paper.png');
+  --chart-1: #14a3b8;
+  --chart-2: #dd5a86;
+  --chart-3: #cc8c22;
+  --chart-4: #8b6fe0;
+  --chart-5: #3fa35f;
 }
 
-/*
- * Dashboard chart colours (not in tokens.json). One hue for ranked bars (--chart-1) and a
- * second for the movies/series split; green, slate and red join them for the four statuses. Checked for colour-blind separation, lightness and
- * ≥3:1 contrast against --surface in each theme; the dark pair is a step darker than
- * --accent, which is too light for a large filled mark on the dark surface.
- */
-:root,
-[data-theme='dark'] {
-  --chart-1: #1fa3cc;
-  --chart-2: #c9813f;
-  --chart-3: #43b283;
-  --chart-4: #8a93a6;
-  --chart-5: #d4675f;
-}
-
-[data-theme='light'] {
-  --chart-1: #0a8fba;
-  --chart-2: #d2761a;
-  --chart-3: #2f9e6b;
-  --chart-4: #7a84a0;
-  --chart-5: #d5584d;
+:root[data-theme='light'] {
+  --chart-1: #0b93a8;
+  --chart-2: #cf4576;
+  --chart-3: #b87a10;
+  --chart-4: #7a5ad6;
+  --chart-5: #2b8f57;
 }
 
 @media (min-width: 1024px) {
@@ -77,8 +68,7 @@
 /* Increased contrast: hairlines become visible borders, muted text gets darker. */
 @media (prefers-contrast: more) {
   :root,
-  /* The light block of the new design is more specific than :root. */
-  :root[data-design='2'][data-theme] {
+  :root[data-theme] {
     --border: var(--border-strong);
     --text-muted: var(--text);
     --text-subtle: var(--text-muted);
@@ -101,10 +91,12 @@ body {
   margin: 0;
   min-height: 100dvh;
   background: var(--bg);
+  /* Film grain, barely visible. */
+  background-image: var(--grain-page);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 15px;
+  line-height: 22px;
   -webkit-font-smoothing: antialiased;
   transition:
     background var(--dur-base) var(--ease-out),
@@ -153,7 +145,8 @@ ol {
 /* One focus style for every focusable element (≥3:1 on all grounds, both themes). */
 :focus-visible {
   outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+  outline-width: 3px;
+  outline-offset: 3px;
 }
 
 ::selection {
@@ -183,6 +176,7 @@ img[loading='lazy']:not([data-loaded]) {
     linear-gradient(90deg, transparent, var(--skeleton-shine), transparent) no-repeat;
   background-size: 50% 100%;
   animation: img-shimmer 1.4s infinite;
+  background-color: var(--surface-hover);
 }
 
 @keyframes img-shimmer {
@@ -200,60 +194,19 @@ img[loading='lazy']:not([data-loaded]) {
   }
 }
 
-/* ---------- The new design (data-design="2"). :where() adds no weight to the rules. ---------- */
-
-:where([data-design='2']) body {
-  /* Film grain, barely visible. */
-  background-image: var(--grain-page);
-  font-size: 15px;
-  line-height: 22px;
-}
-
 /* Every page heading, also one that a component has sized itself. */
-:where([data-design='2']) h1 {
+h1 {
   font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: -0.02em;
 }
 
-:where([data-design='2']) :focus-visible {
-  outline-width: 3px;
-  outline-offset: 3px;
-}
-
-:where([data-design='2']) img[loading='lazy']:not([data-loaded]) {
-  background-color: var(--surface-hover);
-}
-
 /* The colour of a tinted page is animated on <html>; a second transition would only lag behind. */
-:where([data-design='2'][data-tint]) body {
+:where([data-tint]) body {
   transition: none;
 }
 
-/* The texture of the page and of a ticket; Settings → Look turns both off. */
-:root[data-design='2'] {
-  --grain-page: url('../assets/grain-page.png');
-  --grain-paper: url('../assets/grain-paper.png');
-}
-
-:root[data-design='2'][data-plain~='grain'] {
+:root[data-plain~='grain'] {
   --grain-page: none;
   --grain-paper: none;
-}
-
-/* Charts of the new design; outside of the statistics these colours are not used. */
-:root[data-design='2'] {
-  --chart-1: #14a3b8;
-  --chart-2: #dd5a86;
-  --chart-3: #cc8c22;
-  --chart-4: #8b6fe0;
-  --chart-5: #3fa35f;
-}
-
-:root[data-design='2'][data-theme='light'] {
-  --chart-1: #0b93a8;
-  --chart-2: #cf4576;
-  --chart-3: #b87a10;
-  --chart-4: #7a5ad6;
-  --chart-5: #2b8f57;
 }

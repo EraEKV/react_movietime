@@ -6,7 +6,6 @@ import ButtonLink from '../shared/ui/ButtonLink/ButtonLink'
 import ErrorState from '../shared/ui/EmptyState/ErrorState'
 import ShelfExtras, { type ShelfStart } from '../components/ListForm/ShelfExtras'
 import { useLibrary } from '../hooks/useLibrary'
-import { useNewDesign } from '../shared/hooks/useNewDesign'
 import type { LibraryEntry } from '../types/library'
 import ListForm from '../components/ListForm/ListForm'
 import Skeleton from '../shared/ui/Skeleton/Skeleton'
@@ -51,7 +50,6 @@ function NewList() {
   const { t } = useTranslation('lists')
   const navigate = useNavigate()
   const author = useListAuthor()
-  const newDesign = useNewDesign()
   const library = useLibrary()
   const [start, setStart] = useState<ShelfStart>({ titles: [], pinned: false, byLink: false })
   const goBack = useGoBack('/lists')
@@ -60,7 +58,7 @@ function NewList() {
     const service = await loadListsService()
     const id = await service.createList(author, draft)
     // The shelf is there: what it starts with may fail without losing it.
-    if (newDesign) await fill(id, start, library.entries, author).catch(() => {})
+    await fill(id, start, library.entries, author).catch(() => {})
     // The next page reads the notice from history state and shows a toast.
     navigate(`/lists/${id}`, { replace: true, state: { notice: t('form.created') } })
   })
@@ -75,7 +73,7 @@ function NewList() {
         onSubmit={(draft) => void submit(draft)}
         onCancel={goBack}
       >
-        {newDesign && <ShelfExtras value={start} onChange={setStart} />}
+        <ShelfExtras value={start} onChange={setStart} />
       </ListForm>
     </FormShell>
   )
