@@ -7,6 +7,8 @@ class FakePlayer {
   time = 0
   playing = false
   loading = false
+  /** Stands although it says it plays; only a pause gets it out of that. */
+  frozen = false
   /** When the adverts are over; null before anybody has pressed play. */
   filmAt: number | null = null
   adverts = 0
@@ -40,6 +42,7 @@ class FakePlayer {
   pause() {
     if (!this.playing) return
     this.playing = false
+    this.frozen = false
     this.sync.event('pause', this.time)
   }
   /** What a person does on the player's own bar. */
@@ -65,7 +68,7 @@ class FakePlayer {
       this.seekAt = null
       this.sync.event('seek', this.time)
     }
-    if (this.playing && !this.loading && !this.seekAt) {
+    if (this.playing && !this.loading && !this.frozen && !this.seekAt) {
       this.time += ms / 1000
       this.sync.event('timeupdate', this.time)
     }
@@ -302,6 +305,21 @@ describe('the video doesn’t load', () => {
     roomIs('playing', player.time)
     pass(1000)
     expect(player.playing).toBe(true)
+  })
+
+  it('wakes up a film that stopped without a word, and nobody is paused by that', () => {
+    roomIs('playing', 0)
+    sync.tick()
+    pass(5000)
+    sent.length = 0
+    player.frozen = true
+    pass(2500)
+    expect(last()).toMatchObject({ type: 'status', status: 'stalled' })
+    roomIs('holding', player.time)
+    pass(8000)
+    expect(player.frozen).toBe(false)
+    expect(last()).toMatchObject({ type: 'status', status: 'ready' })
+    expect(sent.map((message) => message.type)).not.toContain('pause')
   })
 
   it('stands still while somebody else loads', () => {

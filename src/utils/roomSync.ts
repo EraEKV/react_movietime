@@ -53,6 +53,8 @@ const STUCK_MS = 75_000
 const START_AGAIN_MS = 3000
 /** The film says it plays but stands for this long: a seek to the same place wakes it up. */
 const WAKE_MS = 12_000
+/** A film that has stopped on the way without a word takes no "play", only a pause before it. */
+const NUDGE_MS = 8000
 /** Without adverts the film begins in three or four seconds; with them it takes much longer. */
 const ADVERTS_MS = 8000
 /** The player breaks off this soon after a start to show one more advert; people don't. */
@@ -342,6 +344,11 @@ export class RoomSync {
     const stuck = now - this.movedAt > STALL_MS && now - this.actedAt > SETTLE_MS
     if (this.wanted() && stuck && this.askedAt === -Infinity) {
       this.show(this.playing ? 'stalled' : 'tap')
+      // Once it has paused, follow() lets it go on.
+      if (this.playing && now - Math.max(this.movedAt, this.actedAt) > NUDGE_MS) {
+        this.actedAt = now
+        this.order('pause')
+      }
     } else if (!this.wanted() && this.view !== 'ready') this.show('ready')
   }
 
