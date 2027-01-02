@@ -8,7 +8,7 @@
   "notVerified": "Не подтверждена",
   "signedInWith": "Вход через {{methods}}",
   "and": " и ",
-  "memberSince": "С нами с {{date}}",
+  "memberSince": "С нами: {{date}}",
   "settingsLink": "Настройки",
   "counters": {
     "label": "Ваши цифры",

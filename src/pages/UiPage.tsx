@@ -1,10 +1,13 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import Cover from '../components/Cover/Cover'
 import Deck from '../components/Deck/Deck'
 import PosterCard from '../components/PosterCard/PosterCard'
 import PosterRow from '../components/PosterRow/PosterRow'
 import StatusMarker from '../components/StatusMarker/StatusMarker'
 import Ticket, { NewTicket, TicketSkeleton } from '../components/Ticket/Ticket'
+import SystemTicket from '../components/Layout/SystemTicket'
+import Progress from '../components/TitlePage/Progress'
 import { useTheme } from '../hooks/useTheme'
 import { imageUrl } from '../shared/api/tmdb'
 import { useNewDesign } from '../shared/hooks/useNewDesign'
@@ -350,6 +353,36 @@ export default function UiPage() {
               <TicketSkeleton />
               <NewTicket to="/ui" />
             </div>
+          </Block>
+          <Block title="Cover">
+            <Cover backdropPath="/xJHokMbljvjADYdit5fK5VQsXEG.jpg">
+              <h2>{text.longTitle}</h2>
+              <div className={styles.row}>
+                <Chip tone="onImage">{text.kinds[1]}</Chip>
+                <Button>{text.share}</Button>
+              </div>
+            </Cover>
+          </Block>
+          <Block title="Progress">
+            <Progress
+              title={text.show}
+              minute={23}
+              runtime={47}
+              done={10}
+              total={62}
+              onWatch={noop}
+            />
+          </Block>
+          <Block title="StateTicket">
+            {(['notFound', 'offline', 'error', 'update'] as const).map((kind) => (
+              <SystemTicket
+                key={kind}
+                kind={kind}
+                title={text.film}
+                text={text.long}
+                actions={<Button>{text.plan}</Button>}
+              />
+            ))}
           </Block>
           <Block title="Deck">
             <Deck

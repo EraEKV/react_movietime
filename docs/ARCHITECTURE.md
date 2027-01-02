@@ -66,6 +66,16 @@ React.**
   Home is another page there (`pages/TonightPage.tsx`, loaded only with the new design): a wish, a
   deck, tickets. `hooks/usePosterTint.ts` colours the page from the poster in front: it sets
   `--tint` and `data-tint` on `<html>`, and every neutral is mixed from it in `tokens.css`.
+  Where the markup is another one, the page asks `useNewDesign()` once, at the top, and renders
+  its own component: `TitlePage` (film and series), `NewPlanner`, `NewPlan`, `NewLibrary`,
+  `NewPeople`, `NewProfile`, `NewStats`, `Room/JoinTicket`. The data stays in the same hooks
+  (`usePlanDraft`, `useLibraryMenu`, `useDashboardStats`), so the two designs can't disagree.
+  Only there: `/catalog` (both kinds on one page, `utils/catalog.ts` takes half of every page from
+  each) and `/notifications`. `/lists` and `/users` lead to `/library` and `/friends`.
+  `components/Cover` marks a picture from edge to edge with `data-cover` and `data-on-cover`: the
+  header lies on it, and everything inside uses light-on-dark colours in both themes.
+  Settings → Look (`shared/lib/look.ts`) turns off glass, the poster's colour or grain on this
+  device: a list of words in `data-plain` on `<html>`, set before the first paint too.
 - **`/ui`** (development only, not in a build) shows the base components in every state, with
   switches for the design, theme and language.
 - `shared/styles/global.css`: motion (`--dur-fast/base/slow`, `--ease-out`, zeroed under
@@ -224,6 +234,11 @@ people, on a computer, with Player 3 only: it is the one that takes commands and
 
 - **An experiment** (`together`), like the search by mood: without it there is no button, and an
   invited person is asked for the consent at the door of the room.
+- **The way in** (new design, `JoinTicket`): a ticket, its stub tears off, then the hall with the
+  seats. The second tap lets the browser play the video with sound and may open the call at once.
+- **Time together** (`togetherSince` in `RoomView`) is kept by the room, so a reload doesn't start it
+  over; it does once somebody was alone. Whoever runs the room has a bar under the video: pause for
+  everybody is the usual `pause`, "mute everybody" is a `mute` for each open microphone.
 - **The room decides** (`worker/room.ts`, a Durable Object behind `worker/rooms.ts`; messages in
   `api/_lib/room.ts`). It holds who is in, who runs the room, what is watched and the chat, and
   deletes all of it half an hour after the last person has left. Nothing of it is in Firestore.
@@ -303,6 +318,11 @@ reads them with `useNotifications` → `useSubscription` → `onSnapshot` on
 `where toEmail == me orderBy createdAt desc limit 30` (index in `firestore.indexes.json`).
 _Decline_ is the normal leave write plus the deletion of the notification in one batch.
 
+A friend is invited by account (`Invitee` is an email or a uid with a name): the owner never sees a
+friend's email, so the uid takes its place in `roles` and `memberEmails`, and `toUid` in the
+notification. A new plan invites people as it is created (`useInvitePeople`): friends are told in
+the app, an email gets a link that the plan's page shows, because no letters are sent.
+
 For people outside the app, `ShareDialog` shows `InviteLink` after an invite (and from the
 member menu): `/signup?invite=lists/<id>&email=<email>`. `parseInvite` accepts only
 `lists|plans/<id>` (letters, digits, `-`, `_`), so the parameter cannot become an open redirect; `GuestRoute`
@@ -355,6 +375,9 @@ exists, or put into a `mailto:` with a subject and body from the `sharing` dicti
 - Types: `src/shared/i18n/i18next.d.ts` imports the English JSON from `public/locales`, so `t('nav.hme')` fails the build.
   `npm run check:locales` checks that ru and kk have exactly the keys of en (no fallback language is
   loaded, to keep the first load small).
+- The new design calls a list a shelf. `shelves.json` holds only the texts that say so, by namespace;
+  the backend lays them over a dictionary while the new design is on. `check:locales` makes sure that
+  each has a text to replace. Once the old design is gone they move into the dictionaries.
 - Plurals use i18next's `_one/_few/_many/_other` keys; Russian has all four, English two, Kazakh
   nouns stay singular after numbers.
 - Dates, numbers, relative time and language names go through `Intl` with the current locale

@@ -66,6 +66,22 @@
   line-height: 18px;
 }
 
+/* Phones: the time goes under the text, which needs the whole width. */
+@media (max-width: 767px) {
+  .card {
+    flex-wrap: wrap;
+  }
+
+  .body {
+    flex-basis: calc(100% - 58px);
+  }
+
+  .card time {
+    order: 1;
+    margin: -6px 0 0 58px;
+  }
+}
+
 /* ---------- The page ---------- */
 .page {
   display: flex;

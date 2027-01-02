@@ -149,6 +149,7 @@ ties an email to a browser.
 | `stoppedAt`                                                                    | number \| null                                     | Minute where the user stopped the movie (typed in under the player); cleared when completed                                                          |
 | `place`                                                                        | map \| null                                        | Series only: the episode that was begun, `{ season, episode, minute }`; 0 minutes when the player doesn't tell the time; cleared when it is finished |
 | `episodeScores`                                                                | map                                                | Series only: 1–10 for single episodes, `{ s2e3: 8.5 }`; written only when set                                                                        |
+| `recommendedAt`                                                                | string \| null                                     | ISO time since when the person recommends the title to friends; null or missing = they don't                                                         |
 
 Guests: the same objects in `localStorage` under `movietime.library.v1`.
 
@@ -212,10 +213,12 @@ Top-level, not under `users/`, because lists are shared between users.
 | `description`            | string                             | ≤ 300 chars                                            |
 | `emoji`                  | string                             | Cover, for example "🍿"                                |
 | `visibility`             | `"private" \| "link"`              | `link` = anyone with the URL can read                  |
-| `roles`                  | map `email → "editor" \| "viewer"` | Members (the owner isn't listed here)                  |
+| `roles`                  | map `email → "editor" \| "viewer"` | Members (the owner isn't listed here); a friend by uid |
 | `memberEmails`           | string[]                           | Keys of `roles`, for `array-contains` queries          |
+| `memberNames`            | map `uid → name`                   | Names of the friends among the members; missing = none |
 | `itemCount`              | number                             | Updated with `increment()` in the same batch as items  |
 | `covers`                 | string[] (≤ 4)                     | Poster paths of the newest items, for the card collage |
+| `pinned`                 | boolean                            | First in the owner's library and profile; missing = no |
 | `createdAt`, `updatedAt` | Timestamp                          |                                                        |
 
 ### `lists/{listId}/items/{mediaKey}`: list item
@@ -230,23 +233,23 @@ Top-level, not under `users/`, because lists are shared between users.
 
 ### `plans/{planId}`: watch plan (business feature)
 
-| Field                                 | Type                                                                           | Notes                                                                                                                                                                                                                                          |
-| ------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ownerUid`, `ownerName`               | string                                                                         |                                                                                                                                                                                                                                                |
-| `title`                               | string                                                                         | "Breaking Bad — season 2"                                                                                                                                                                                                                      |
-| `kind`                                | `"series" \| "list" \| "movie"`                                                | A series, the movies of a list, or one movie on one evening (one unit, one session, `media` null)                                                                                                                                              |
-| `media`                               | library media snapshot \| null                                                 | When `kind = "series"`                                                                                                                                                                                                                         |
-| `sourceListId`                        | string \| null                                                                 | When `kind = "list"`: a list id, `collection:<tmdb id>` for a marathon planned from a collection, or `person:<tmdb id>` for a director's marathon (the movies they directed that are out, oldest first, short films under 40 minutes left out) |
-| `options`                             | `{ startDate, weekdays, time, times?, perSession, from: { season, episode } }` | `weekdays`: 0 = Sun … 6 = Sat; `time`: the usual start; `times`: optional `{ weekday: "HH:mm" }` for days with their own start (Friday 22:30)                                                                                                  |
-| `color`                               | number 1–6                                                                     | `--plan-N` token, in creation order                                                                                                                                                                                                            |
-| `totalUnits`                          | number                                                                         | Episodes or movies in the plan                                                                                                                                                                                                                 |
-| `doneUnits`                           | number                                                                         |                                                                                                                                                                                                                                                |
-| `totalMinutes`                        | number                                                                         |                                                                                                                                                                                                                                                |
-| `nextDate`                            | string \| null                                                                 | Next pending session day, for sorting                                                                                                                                                                                                          |
-| `endDate`                             | string                                                                         | Last session day                                                                                                                                                                                                                               |
-| `status`                              | `"active" \| "done" \| "archived"`                                             |                                                                                                                                                                                                                                                |
-| `visibility`, `roles`, `memberEmails` |                                                                                | Same as lists                                                                                                                                                                                                                                  |
-| `createdAt`, `updatedAt`              | Timestamp                                                                      |                                                                                                                                                                                                                                                |
+| Field                                                | Type                                                                           | Notes                                                                                                                                                                                                                                          |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ownerUid`, `ownerName`                              | string                                                                         |                                                                                                                                                                                                                                                |
+| `title`                                              | string                                                                         | "Breaking Bad — season 2"                                                                                                                                                                                                                      |
+| `kind`                                               | `"series" \| "list" \| "movie"`                                                | A series, the movies of a list, or one movie on one evening (one unit, one session, `media` null)                                                                                                                                              |
+| `media`                                              | library media snapshot \| null                                                 | When `kind = "series"`                                                                                                                                                                                                                         |
+| `sourceListId`                                       | string \| null                                                                 | When `kind = "list"`: a list id, `collection:<tmdb id>` for a marathon planned from a collection, or `person:<tmdb id>` for a director's marathon (the movies they directed that are out, oldest first, short films under 40 minutes left out) |
+| `options`                                            | `{ startDate, weekdays, time, times?, perSession, from: { season, episode } }` | `weekdays`: 0 = Sun … 6 = Sat; `time`: the usual start; `times`: optional `{ weekday: "HH:mm" }` for days with their own start (Friday 22:30)                                                                                                  |
+| `color`                                              | number 1–6                                                                     | `--plan-N` token, in creation order                                                                                                                                                                                                            |
+| `totalUnits`                                         | number                                                                         | Episodes or movies in the plan                                                                                                                                                                                                                 |
+| `doneUnits`                                          | number                                                                         |                                                                                                                                                                                                                                                |
+| `totalMinutes`                                       | number                                                                         |                                                                                                                                                                                                                                                |
+| `nextDate`                                           | string \| null                                                                 | Next pending session day, for sorting                                                                                                                                                                                                          |
+| `endDate`                                            | string                                                                         | Last session day                                                                                                                                                                                                                               |
+| `status`                                             | `"active" \| "done" \| "archived"`                                             |                                                                                                                                                                                                                                                |
+| `visibility`, `roles`, `memberEmails`, `memberNames` |                                                                                | Same as lists                                                                                                                                                                                                                                  |
+| `createdAt`, `updatedAt`                             | Timestamp                                                                      |                                                                                                                                                                                                                                                |
 
 ### `plans/{planId}/sessions/{sessionId}`: session
 
@@ -305,7 +308,7 @@ suggestion per person per session (a new one replaces the old).
 ### `notifications/{notificationId}`: in-app notification
 
 Written by the owner in the same batch as the sharing change; read by the person whose
-verified email equals `toEmail`. No account lookup: if nobody has that email yet, the document
+verified email equals `toEmail`, or by the friend whose uid is `toUid` (one of the two is there). No account lookup: if nobody has that email yet, the document
 waits.
 
 | Field         | Type              | Notes                                          |
@@ -459,6 +462,9 @@ The owner's access comes from `ownerUid`. Members are stored on the shared docum
 
 - **Notifications:** adding a member also writes a `notifications` document (see above); the
   person is told in the app, and the invite link covers people without an account.
+- **A friend** is a member by uid: the owner doesn't see a friend's email. The uid stands in `roles`
+  and `memberEmails` like an email would, and `memberNames` keeps the name to show. "Shared with
+  me" asks twice, by email and by uid.
 - **"Shared with me"** query: `where("memberEmails", "array-contains", myEmail)`.
 - **Rules** read the signed-in user's email from the ID token (`request.auth.token.email`),
   so no invitation server is needed.
@@ -514,8 +520,14 @@ service cloud.firestore {
     function verified() { return signedIn() && request.auth.token.email_verified == true; }
 
     function isOwner(doc) { return signedIn() && doc.ownerUid == uid(); }
-    function isMember(doc) { return verified() && email() in doc.memberEmails; }
-    function isEditor(doc) { return verified() && doc.roles.get(email(), '') == 'editor'; }
+    // By email, or (a friend) by uid.
+    function isMember(doc) {
+      return verified() && (email() in doc.memberEmails || uid() in doc.memberEmails);
+    }
+    function isEditor(doc) {
+      return verified()
+        && (doc.roles.get(email(), '') == 'editor' || doc.roles.get(uid(), '') == 'editor');
+    }
     function isPublic(doc) { return doc.visibility == 'link'; }
 
     // friendships/{smaller uid}_{larger uid}; two uids in `close` = close friends.
@@ -540,9 +552,10 @@ service cloud.firestore {
     }
     // A member removes only themselves from roles and memberEmails.
     function isLeaving() {
-      let me = [email()].toSet();
+      let me = [email(), uid()].toSet();
       return isMember(resource.data)
-        && onlyChanges(['roles', 'memberEmails', 'updatedAt'])
+        // Of memberNames only their own name (see firestore.rules).
+        && onlyChanges(['roles', 'memberEmails', 'memberNames', 'updatedAt'])
         && request.resource.data.memberEmails.toSet() == resource.data.memberEmails.toSet().difference(me)
         && request.resource.data.roles.keys().toSet() == resource.data.roles.keys().toSet().difference(me);
     }
@@ -556,7 +569,9 @@ service cloud.firestore {
         && d.memberEmails.size() <= 20
         && d.roles.keys().toSet() == d.memberEmails.toSet()
         && d.roles.values().hasOnly(['editor', 'viewer'])
-        && !(request.auth.token.get('email', '').lower() in d.memberEmails);
+        && !(request.auth.token.get('email', '').lower() in d.memberEmails)
+        && !(uid() in d.memberEmails)
+        && d.get('memberNames', {}) is map && d.get('memberNames', {}).size() <= 20;
     }
 
     // ---------- private user data ----------
