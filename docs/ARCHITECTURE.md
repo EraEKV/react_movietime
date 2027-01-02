@@ -57,6 +57,14 @@ React.**
 - **Theme switch = one attribute.** `<html data-theme>` swaps every colour at once; components
   only ever write `var(--token)`, never a hex value. An inline script in `index.html` applies the
   saved theme before the first paint, so there is no flash of the wrong theme.
+- **The new design** is being moved in step by step behind `<html data-design="2">`; without the
+  attribute none of it applies. `?design=2` turns it on for this browser, `?design=1` turns it off
+  (the script in `index.html`, `shared/lib/design.ts`). It gives the same tokens new values; a
+  component adds its rules to its own module under `:where(:global([data-design='2']))`, which adds
+  no weight, and asks `useNewDesign()` only when the markup or the text differs. `--link` is the
+  accent as text or a line, `--accent` is for fills.
+- **`/ui`** (development only, not in a build) shows the base components in every state, with
+  switches for the design, theme and language.
 - `shared/styles/global.css`: motion (`--dur-fast/base/slow`, `--ease-out`, zeroed under
   `prefers-reduced-motion`), `prefers-contrast: more`, base element styles, the focus ring.
 - `shared/styles/typography.module.css`: the type scale (Unbounded for display text, Onest for UI);
