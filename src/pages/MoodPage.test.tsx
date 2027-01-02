@@ -55,6 +55,6 @@ it('asks for consent first and comes back to the same wish', async () => {
 it('can be turned off again', async () => {
   setExperiment('mood', true)
   show('/profile/settings')
-  await userEvent.click(screen.getByRole('switch'))
+  await userEvent.click(screen.getByRole('switch', { name: /Find by mood/ }))
   expect(screen.queryByRole('link', { name: 'Try it' })).not.toBeInTheDocument()
 })

@@ -36,6 +36,11 @@ export default function ExperimentSettings() {
         </div>
       </header>
       <ul className={styles.list}>
+        <Feature name="together" icon="users" label={t('together')} note={t('togetherNote')}>
+          <ButtonLink to="/series" icon="arrow-right">
+            {t('togetherOpen')}
+          </ButtonLink>
+        </Feature>
         <Feature name="mood" icon="text" label={t('mood')} note={t('moodNote')}>
           <ButtonLink
             to={{ pathname: '/mood', search: wish ? `?${createSearchParams({ q: wish })}` : '' }}

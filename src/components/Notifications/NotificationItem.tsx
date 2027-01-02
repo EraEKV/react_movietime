@@ -28,6 +28,7 @@ export default function NotificationItem({
   const text = (n: AppNotification) => {
     if (n.type === 'friend') return t(`friend.${n.event}`, { name: n.fromName || '—' })
     const values = { name: n.fromName || '—', title: n.targetTitle }
+    if (n.type === 'room') return t('room', values)
     if (n.type === 'shared') return t(`shared.${n.collection}.${n.role}`, values)
     if (n.type === 'proposal') return t('suggestion.proposal', { ...values, film: n.film })
     return t(n.decision === 'accepted' ? 'suggestion.accepted' : 'suggestion.rejected', {

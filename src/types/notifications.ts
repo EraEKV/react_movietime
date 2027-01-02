@@ -42,5 +42,14 @@ export interface FriendNotification extends NoticeBase {
   fromUid: string
 }
 
+/** A friend invites to a room for watching together; written by the server (worker/rooms.ts). */
+export interface RoomNotification extends NoticeBase {
+  type: 'room'
+  roomId: string
+  /** The title, in the friend's language. */
+  targetTitle: string
+}
+
 /** One in-app notification as the app reads it. */
-export type AppNotification = SharedNotification | SuggestionNotification | FriendNotification
+export type AppNotification =
+  SharedNotification | SuggestionNotification | FriendNotification | RoomNotification

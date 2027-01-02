@@ -36,5 +36,6 @@
     "accepted": "{{name}} is now your friend",
     "close": "{{name}} wants to be close friends",
     "closeBoth": "You and {{name}} are close friends now"
-  }
+  },
+  "room": "{{name}} invites you to watch “{{title}}” together"
 }

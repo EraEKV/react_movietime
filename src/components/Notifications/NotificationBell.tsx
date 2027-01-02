@@ -7,9 +7,16 @@ import CounterBadge from '../../shared/ui/CounterBadge/CounterBadge'
 import EmptyState from '../../shared/ui/EmptyState/EmptyState'
 import Icon from '../../shared/ui/Icon/Icon'
 import Popover from '../../shared/ui/Popover/Popover'
+import type { AppNotification } from '../../types/notifications'
 import { sharePath } from '../../utils/sharing'
 import NotificationItem from './NotificationItem'
 import styles from './Notifications.module.css'
+
+function pathOf(item: AppNotification): string {
+  if (item.type === 'friend') return '/friends'
+  if (item.type === 'room') return `/room/${item.roomId}`
+  return sharePath(item.collection, item.targetId)
+}
 
 /**
  * Header bell with an unread counter and the list of notifications ("X shared a list with
@@ -66,9 +73,7 @@ export default function NotificationBell() {
                 <NotificationItem
                   key={item.id}
                   item={item}
-                  to={
-                    item.type === 'friend' ? '/friends' : sharePath(item.collection, item.targetId)
-                  }
+                  to={pathOf(item)}
                   onOpen={() => {
                     if (!item.read) run(markRead(item.id))
                     close()
