@@ -106,3 +106,70 @@ a.onImage:hover {
   color: #fff;
   transform: translateY(-1px);
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .chip {
+  padding: 0 14px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+:where(:global([data-design='2'])) button.chip,
+:where(:global([data-design='2'])) a.link {
+  min-height: 40px;
+  border-color: var(--border-strong);
+  background: transparent;
+  font-size: 15px;
+}
+
+:where(:global([data-design='2'])) button.chip:hover,
+:where(:global([data-design='2'])) a.link:hover {
+  background: var(--surface-hover);
+}
+
+:where(:global([data-design='2'])) button.selected,
+:where(:global([data-design='2'])) .filter {
+  border-color: color-mix(in srgb, var(--link) 55%, transparent);
+  background: var(--accent-soft);
+}
+
+:where(:global([data-design='2'])) .filter {
+  min-height: 40px;
+  padding-right: 3px;
+  font-size: 15px;
+}
+
+:where(:global([data-design='2'])) .tonight svg {
+  color: var(--link);
+}
+
+:where(:global([data-design='2'])) .remove {
+  width: 32px;
+  height: 32px;
+}
+
+/* On a picture a chip is glass. */
+:where(:global([data-design='2'])) .onImage,
+:where(:global([data-design='2'])) a.onImage,
+:where(:global([data-design='2'])) a.onImage:hover {
+  min-height: 40px;
+  border-color: rgba(255, 255, 255, 0.2);
+  background: color-mix(in srgb, var(--glass-base) var(--glass), transparent);
+  color: #fff;
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+
+@media (pointer: coarse) {
+  :where(:global([data-design='2'])) button.chip,
+  :where(:global([data-design='2'])) a.link,
+  :where(:global([data-design='2'])) .filter {
+    min-height: var(--touch-min);
+  }
+
+  :where(:global([data-design='2'])) .remove::after {
+    inset: -6px;
+  }
+}

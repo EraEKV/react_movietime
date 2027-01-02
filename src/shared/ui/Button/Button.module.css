@@ -117,3 +117,67 @@
     transform: rotate(360deg);
   }
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .button {
+  /* The vertical padding is for a label of two lines. */
+  padding: 6px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
+}
+
+:where(:global([data-design='2'])) .sm {
+  padding: var(--space-1) 14px;
+  font-size: 14px;
+}
+
+:where(:global([data-design='2'])) .lg {
+  padding: 6px var(--space-6);
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+}
+
+:where(:global([data-design='2'])) .iconOnly {
+  padding: 0;
+}
+
+:where(:global([data-design='2'])) .primary:hover:not(:disabled) {
+  box-shadow: none;
+  filter: brightness(1.07);
+}
+
+:where(:global([data-design='2'])) .primary:disabled,
+:where(:global([data-design='2'])) .dangerSolid:disabled {
+  background: var(--surface-hover);
+  color: var(--text-disabled);
+}
+
+:where(:global([data-design='2'])) .danger:disabled {
+  border-color: var(--border);
+}
+
+:where(:global([data-design='2'])) .secondary {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* As light as the class itself: a place may give a quiet button its own colour (TitleHero). */
+:where(:global([data-design='2'])) .ghost {
+  color: var(--text-muted);
+}
+
+:where(:global([data-design='2'])) .pressed {
+  color: var(--link);
+}
+
+@media (pointer: coarse) {
+  :where(:global([data-design='2'])) .sm {
+    min-height: var(--touch-min);
+  }
+
+  :where(:global([data-design='2'])) .iconOnly.sm {
+    width: var(--touch-min);
+  }
+}
