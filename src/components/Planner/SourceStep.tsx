@@ -49,7 +49,7 @@ export default function SourceStep({ kind, onKindChange, pick, onPick }: SourceS
 }
 
 /** Search (or your library) for one title: the series or the film to plan. */
-function TitlePicker({
+export function TitlePicker({
   kind,
   pick,
   onPick,
@@ -150,7 +150,7 @@ function TitlePicker({
   )
 }
 
-function ListPicker({ pick, onPick }: Pick<SourceStepProps, 'pick' | 'onPick'>) {
+export function ListPicker({ pick, onPick }: Pick<SourceStepProps, 'pick' | 'onPick'>) {
   const { t } = useTranslation(['planner', 'common', 'lists'])
   const mine = useMyLists()
   const shared = useSharedLists()

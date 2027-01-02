@@ -42,6 +42,8 @@ export interface ShareDialogProps {
   visibility: Visibility
   roles: Record<string, MemberRole>
   memberNames?: Record<string, string>
+  /** An address whose invite link is shown at once. */
+  linkFor?: string | null
   /** All actions resolve when the server has the change; a rejection is shown in the dialog. */
   onVisibilityChange: (visibility: Visibility) => Promise<void>
   onInvite: (invitee: Invitee, role: MemberRole) => Promise<void>
@@ -84,6 +86,7 @@ function ShareDialogBody({
   visibility,
   roles,
   memberNames,
+  linkFor: firstLink = null,
   onVisibilityChange,
   onInvite,
   onRoleChange,
@@ -102,7 +105,7 @@ function ShareDialogBody({
   // Removing access is instant (no confirm), so it can be undone for a few seconds.
   const [removed, showRemoved, clearRemoved] = useTimedState<Member>(8000)
   // The person whose invite link is shown: the one just invited, or picked in the menu.
-  const [linkFor, setLinkFor] = useState<string | null>(null)
+  const [linkFor, setLinkFor] = useState<string | null>(firstLink)
   const linkRef = useRef<HTMLInputElement>(null)
   const members = membersOf({ roles, memberNames })
   const linkOn = visibility === 'link'

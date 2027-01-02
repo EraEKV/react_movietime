@@ -111,6 +111,14 @@ export function scheduleLabel(
     .join(' · ')
 }
 
+/** "Mon, Wed" or "every day". */
+export const scheduleDays = ({ weekdays }: Pick<ScheduleOptions, 'weekdays'>): string =>
+  weekdays.length === 7
+    ? i18n.t('planner:everyDay')
+    : WEEK_ORDER.filter((day) => weekdays.includes(day))
+        .map((day) => weekdayShort(day))
+        .join(', ') || '—'
+
 /** 0…1 for the progress ring and bar. */
 export const planProgress = (plan: Pick<Plan, 'doneUnits' | 'totalUnits'>) =>
   plan.totalUnits > 0 ? Math.min(1, plan.doneUnits / plan.totalUnits) : 0

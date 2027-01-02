@@ -38,7 +38,7 @@ import { useImageFailed } from '../shared/hooks/useImageFailed'
 import type { Plan, PlanRole, PlanSession } from '../types/plan'
 import { formatDay, localToday } from '../utils/calendar'
 import { offlineMessage } from '../utils/listErrors'
-import { noticeFromState } from '../shared/lib/notice'
+import { noticeFromState, textFromState } from '../shared/lib/notice'
 import {
   canEditSessions,
   planErrorMessage,
@@ -113,7 +113,9 @@ function PlanView({ id }: { id: string }) {
   >(null)
   const [moving, setMoving] = useState<PlanSession | null>(null)
   const [reordering, setReordering] = useState(false)
-  const [shareOpen, setShareOpen] = useState(false)
+  // Somebody was invited by email while the plan was made: their link is the next thing to send.
+  const [linkFor] = useState(() => textFromState(location.state, 'linkFor'))
+  const [shareOpen, setShareOpen] = useState(linkFor !== null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
@@ -611,6 +613,7 @@ function PlanView({ id }: { id: string }) {
           visibility={plan.visibility}
           roles={plan.roles}
           memberNames={plan.memberNames}
+          linkFor={linkFor}
           onVisibilityChange={sharing.setVisibility}
           onInvite={sharing.invite}
           onRoleChange={sharing.changeRole}
