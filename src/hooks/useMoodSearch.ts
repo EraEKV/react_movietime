@@ -10,8 +10,7 @@ export const REFINE: readonly Refinement[] = ['shorter', 'newer', 'series']
 
 /**
  * A search by mood that lives in the address (`q`, `without`, `refine`), so Back undoes a step
- * and returns to the same list. `enabled` is false for those who may not search: a guest, or
- * someone who hasn't turned the experiment on.
+ * and returns to the same list. `enabled` is false for a guest, who may not search.
  */
 export function useMoodSearch(enabled = true) {
   const { i18n } = useTranslation()

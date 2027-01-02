@@ -6,30 +6,25 @@ import LocalAddress from '../components/IframePlayer/LocalAddress'
 import JoinTicket from '../components/Room/JoinTicket'
 import Room from '../components/Room/Room'
 import RoomClosed from '../components/Room/RoomClosed'
-import { useExperiment } from '../hooks/useExperiment'
 import { useMe } from '../hooks/useFriends'
 import { track } from '../services/analytics'
 import { peekRoom, RoomError } from '../services/roomService'
 import { useRequest } from '../shared/hooks/useRequest'
 import Banner from '../shared/ui/Banner/Banner'
-import Button from '../shared/ui/Button/Button'
 import ButtonLink from '../shared/ui/ButtonLink/ButtonLink'
-import EmptyState from '../shared/ui/EmptyState/EmptyState'
 import ErrorState from '../shared/ui/EmptyState/ErrorState'
 import Skeleton from '../shared/ui/Skeleton/Skeleton'
-import { setExperiment } from '../storage/experimentsStorage'
 import { rememberRoom, wasInRoom } from '../storage/roomStorage'
 import type { MediaKey } from '../types/media'
 
 /**
  * /room/:id: watching together. Signing in comes before it (ProtectedRoute brings people back
- * here), then a confirmed email, the consent to the beta test, and the door of the room.
+ * here), then a confirmed email and the door of the room.
  */
 export default function RoomPage() {
   const { t } = useTranslation('room')
   const { id = '' } = useParams()
   const me = useMe()
-  const on = useExperiment('together')
 
   let content
   if (!isRoomId(id)) content = <RoomClosed reason="gone" onComeBack={() => {}} />
@@ -45,19 +40,6 @@ export default function RoomPage() {
       >
         {t('gate.verifyBanner')}
       </Banner>
-    )
-  } else if (!on) {
-    content = (
-      <EmptyState
-        icon="flask"
-        title={t('gate.betaTitle')}
-        body={t('gate.betaBody')}
-        actions={
-          <Button variant="primary" onClick={() => setExperiment('together', true)}>
-            {t('gate.betaOn')}
-          </Button>
-        }
-      />
     )
   } else content = <Door key={id} id={id} me={me.uid} />
 

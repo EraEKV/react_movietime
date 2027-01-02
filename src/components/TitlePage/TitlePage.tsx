@@ -1,7 +1,6 @@
 import { lazy, Suspense, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../hooks/useAuth'
-import { useExperiment } from '../../hooks/useExperiment'
 import type { KinopoiskSearch } from '../../hooks/useKinopoiskSearch'
 import { loginPath } from '../../shared/lib/redirect'
 import ActionButton from '../../shared/ui/ActionButton/ActionButton'
@@ -57,8 +56,8 @@ export default function TitlePage(props: TitlePageProps) {
   const { t } = useTranslation('catalog')
   const { user } = useAuth()
   const player = useRef<HTMLDivElement>(null)
-  // Rooms are for those who turned them on (see TogetherButton).
-  const canTogether = useExperiment('together') && Boolean(user?.emailVerified)
+  // Rooms need a confirmed email (see TogetherButton).
+  const canTogether = Boolean(user?.emailVerified)
   const opened = kp.step === 'found'
 
   function open() {

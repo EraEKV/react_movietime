@@ -730,7 +730,7 @@ Sessions are queried inside one plan by `date` (single-field index, created auto
 | `movietime.home.v1`        | `storage/homeShapeStorage.ts`     | Home's last layout: signed in or not, sizes and counts, no titles     |
 | `movietime.player.v1`      | `storage/playerStorage.ts`        | The player and the translation picked last                            |
 | `movietime.watch.v1`       | `storage/watchSettingsStorage.ts` | Spoilers hidden, scores after episodes, the tip about Player 3 closed |
-| `movietime.experiments.v1` | `storage/experimentsStorage.ts`   | Experiments turned on: `mood`, `together`                             |
+| `movietime.experiments.v1` | `storage/experimentsStorage.ts`   | Experiments turned on; there are none now                             |
 | `movietime.watchlist.v1`   | (legacy)                          | Migrated to the library once, then removed                            |
 
 ### Sessions that overlap

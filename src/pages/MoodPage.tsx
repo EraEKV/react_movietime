@@ -9,7 +9,6 @@ import MoodNote from '../components/Mood/MoodNote'
 import MoodResults from '../components/Mood/MoodResults'
 import styles from '../components/Mood/Mood.module.css'
 import { useAuth } from '../hooks/useAuth'
-import { useExperiment } from '../hooks/useExperiment'
 import { REFINE, useMoodSearch } from '../hooks/useMoodSearch'
 import { MoodLimitError } from '../services/moodService'
 import { loadHomeShape } from '../storage/homeShapeStorage'
@@ -24,18 +23,15 @@ const LONG_WAIT_MS = 12_000
 /**
  * /mood: films and series for a wish in free words. The wish, the removed labels and the
  * refinements live in the address, so Back undoes a step and returns to the same list.
- * An experiment for people with an account: it works once turned on in Settings, until then the
- * page says how.
+ * Only with an account; a guest sees why.
  */
 export default function MoodPage() {
-  const on = useExperiment('mood')
   const [params] = useSearchParams()
   const { status, user } = useAuth()
   // While the session is being restored: whoever was here last time, so that nothing is replaced.
   const [last] = useState(loadHomeShape)
   const guest = status === 'loading' ? last.signedIn === false : !user
-  if (on && !guest) return <MoodSearch />
-  return <MoodInvite query={params.get('q') ?? ''} guest={guest} />
+  return guest ? <MoodInvite query={params.get('q') ?? ''} /> : <MoodSearch />
 }
 
 function MoodSearch() {
@@ -52,6 +48,7 @@ function MoodSearch() {
           <p className={styles.subtitle}>{t('subtitle')}</p>
         </header>
         <MoodField key={query} query={query} loading={loading} onSearch={search} />
+        {!query && <p className={styles.hint}>{t('sent')}</p>}
         {!query && (
           <section className={styles.group} aria-labelledby="mood-examples">
             <h2 id="mood-examples" className={styles.label}>

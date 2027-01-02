@@ -48,12 +48,10 @@ export default function SettingsPage() {
   const { hash } = useLocation()
   const [verifyNote, setVerifyNote] = useState<string | null>(null)
 
-  // Links from elsewhere land on their card: #calendar (the planner), #experiments (/mood).
+  // Links from elsewhere land on their card: #calendar (the planner).
   useEffect(() => {
     if (hash === '#calendar')
       document.getElementById('calendar')?.scrollIntoView({ block: 'center' })
-    // Higher than a phone's screen: its heading has to be in view.
-    if (hash === '#experiments') document.getElementById('experiments')?.scrollIntoView()
   }, [hash, user])
 
   if (!user) return null // ProtectedRoute guarantees a user here.

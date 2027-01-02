@@ -21,9 +21,6 @@
   "gate": {
     "verifyBanner": "Rooms need a confirmed email.",
     "verify": "Confirm the email",
-    "betaTitle": "Watching together is in beta testing",
-    "betaBody": "The feature is new and can still make mistakes. Turn it on to come into the room. It can be turned off in Settings → Experiments.",
-    "betaOn": "Turn on and continue",
     "goneTitle": "This room is closed",
     "goneBody": "A room lives while somebody is in it. Ask for a new link or open your own room.",
     "fullTitle": "The room is full",

@@ -161,7 +161,7 @@ How it works in detail: [DATA_MODEL.md → Sharing](DATA_MODEL.md#sharing-and-ro
   plans. Both have to agree; either one ends it for both at once.
 - Removing a friend removes all of this. Lists and plans shared by email stay shared.
 
-**Watching together** (an experiment, see [ARCHITECTURE.md](ARCHITECTURE.md)): a room for up to five
+**Watching together** (see [ARCHITECTURE.md](ARCHITECTURE.md)): a room for up to five
 people where pause, play and seek by one person happen for everybody, with a chat and a voice call.
 
 **The player** embeds `iframe.cloud/see/<id>`, the page that lists all the players of a title

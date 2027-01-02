@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 import { Provider } from 'react-redux'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { setExperiment } from '../storage/experimentsStorage'
 import { store } from '../store/store'
 
 const state = vi.hoisted(() => ({
@@ -49,17 +48,8 @@ afterEach(() => {
 })
 beforeEach(() => {
   sessionStorage.clear()
-  setExperiment('together', true)
   state.me = { uid: 'me', name: 'Me', email: 'me@x.kz' }
   state.peek.mockReset().mockResolvedValue(ROOM)
-})
-
-it('asks for the consent to the beta test first, then shows the ticket', async () => {
-  setExperiment('together', false)
-  show()
-  expect(state.peek).not.toHaveBeenCalled()
-  await userEvent.click(screen.getByRole('button', { name: 'Turn on and continue' }))
-  expect(await screen.findByText('A ticket for tonight')).toBeInTheDocument()
 })
 
 it('opens the hall by the ticket', async () => {

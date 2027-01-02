@@ -211,9 +211,8 @@ navigating to a fresh copy starts with fresh state. `ShareDialog` only talks thr
   person, `findUnseen` asks once more with the known titles left out.
 - Only with an account: the server answers 401 to anybody else. A guest sees why and the way to
   sign in, and comes back to the same wish.
-- An experiment: nothing is sent before the person turns it on in Settings → Experiments
-  (`storage/experimentsStorage.ts`, on this device only). Until then `/mood` shows what it is and the
-  way to the switch, and keeps the wish. Once on, Home has a block with the field too.
+- For everybody with an account since 2027-01-02. `/mood` and the About page say that the text goes to
+  Cloudflare's AI service.
 - Ways in: Home, the last row of the header search, and the phone's menu.
 - The server side is in `api/mood.ts` and `api/_lib/mood*.ts`. In development it needs
   `npm run dev:live` and `VITE_LIVE=true`; there the daily limit is off (`MOOD_NO_LIMITS`).
@@ -223,8 +222,8 @@ navigating to a fresh copy starts with fresh state. `ShareDialog` only talks thr
 A room (`/room/<id>`) where a pause, a play and a seek by one person happen for everybody. Up to five
 people, on a phone too (being tried), with Player 3 only: it is the one that takes commands and tells the time.
 
-- **An experiment** (`together`), like the search by mood: without it there is no button, and an
-  invited person is asked for the consent at the door of the room.
+- **For everybody** with a confirmed email. Both were experiments before; a next one gets its switch in
+  `ExperimentSettings`, which is hidden while there are none.
 - **The way in** (`JoinTicket`): a ticket, its stub tears off, then the hall with the
   seats. The second tap lets the browser play the video with sound and may open the call at once.
 - **Time together** (`togetherSince` in `RoomView`) is kept by the room, so a reload doesn't start it

@@ -11,7 +11,6 @@ import { watchLink } from '../components/Tonight/watchLink'
 import WhatsOn from '../components/Tonight/WhatsOn'
 import { useAuth } from '../hooks/useAuth'
 import { useEvening } from '../hooks/useEvening'
-import { useExperiment } from '../hooks/useExperiment'
 import { useLibrary } from '../hooks/useLibrary'
 import { useMoodSearch } from '../hooks/useMoodSearch'
 import { usePosterTint } from '../hooks/usePosterTint'
@@ -75,8 +74,8 @@ export default function TonightPage() {
   const filtersId = useId()
   const searchOnTop = useSearchOnTop()
 
-  // The search asks a service outside: only with an account and only after agreeing to it.
-  const canAsk = useExperiment('mood') && signedIn
+  // The search asks a service outside, and the server answers only those with an account.
+  const canAsk = signedIn
   const mood = useMoodSearch(canAsk)
   const search = (query: string) => {
     if (canAsk) {
@@ -158,8 +157,8 @@ export default function TonightPage() {
     })
   }
 
-  // Rooms are for those who turned them on (see TogetherButton).
-  const canTogether = useExperiment('together') && Boolean(user?.emailVerified)
+  // Rooms need a confirmed email (see TogetherButton).
+  const canTogether = Boolean(user?.emailVerified)
   const plainWatch = front && (
     <ActionButton
       tone="main"
