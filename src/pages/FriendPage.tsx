@@ -6,6 +6,10 @@ import FriendAvatar from '../components/Friends/FriendAvatar'
 import FriendLibrary from '../components/Friends/FriendLibrary'
 import FriendLists from '../components/Friends/FriendLists'
 import FriendPlanner from '../components/Friends/FriendPlanner'
+import { CloseLibrary, FriendShelves } from '../components/NewPeople/FriendSections'
+import people from '../components/NewPeople/NewPeople.module.css'
+import { useNewDesign } from '../shared/hooks/useNewDesign'
+import ButtonLink from '../shared/ui/ButtonLink/ButtonLink'
 import { useFriendActions, useFriends, useMe, useNow } from '../hooks/useFriends'
 import { useTimedState } from '../shared/hooks/useTimedState'
 import BackButton from '../shared/ui/BackButton/BackButton'
@@ -43,6 +47,7 @@ export default function FriendPage() {
 function FriendView({ friend }: { friend: Friend }) {
   const { t } = useTranslation(['friends', 'common'])
   const navigate = useNavigate()
+  const newDesign = useNewDesign()
   const actions = useFriendActions()
   const now = useNow()
   const [params, setParams] = useSearchParams()
@@ -72,15 +77,32 @@ function FriendView({ friend }: { friend: Friend }) {
       <title>{t('common:ui.pageTitle', { title: name })}</title>
       <BackButton />
       <header className={styles.person}>
-        <FriendAvatar card={friend.card} fallbackName={name} online={online} size={72} />
+        <FriendAvatar
+          card={friend.card}
+          fallbackName={name}
+          online={online}
+          size={newDesign ? 112 : 72}
+        />
         <div className={styles.identity}>
           <h1 id="friend-name" className={styles.name}>
             {name}
           </h1>
           <p className={online ? styles.online : styles.presence}>
-            {presenceLabel(friend.presence, now)}
+            {[
+              newDesign
+                ? presenceLabel(friend.presence, now).trim()
+                : presenceLabel(friend.presence, now),
+              ...(newDesign && view.close ? [t('people.close'), t('people.wholeLibrary')] : []),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         </div>
+        {newDesign && (
+          <ButtonLink to={`/planner/new?with=${friend.uid}`} variant="primary" size="lg">
+            {t('people.askWatch')}
+          </ButtonLink>
+        )}
         <Menu
           label={t('page.more', { name })}
           align="right"
@@ -103,24 +125,38 @@ function FriendView({ friend }: { friend: Friend }) {
         onMessage={(text, error) => showToast({ text, error })}
       />
 
-      <Tabs
-        label={t('page.tabs', { name })}
-        value={tab}
-        panelId="friend-panel"
-        onChange={(next) => setParams(next === 'lists' ? {} : { tab: next }, { replace: true })}
-        items={[
-          { value: 'lists', label: t('page.lists'), icon: 'list' },
-          { value: 'planner', label: t('page.planner'), icon: 'calendar' },
-          { value: 'library', label: t('page.library'), icon: 'bookmark' },
-        ]}
-      />
-      <div id="friend-panel" role="tabpanel" aria-label={t(`page.${tab}`)}>
-        {tab === 'lists' && (
-          <FriendLists uid={view.uid} name={name} reach={view.close ? 'close' : 'friend'} />
-        )}
-        {tab === 'planner' && <FriendPlanner {...view} />}
-        {tab === 'library' && <FriendLibrary {...view} />}
-      </div>
+      {newDesign && !params.has('tab') ? (
+        <div className={people.page}>
+          {view.close && <CloseLibrary uid={view.uid} />}
+          <FriendShelves uid={view.uid} close={view.close} />
+          <ButtonLink to={`/friends/${view.uid}?tab=planner`} icon="calendar">
+            {t('people.plans')}
+          </ButtonLink>
+        </div>
+      ) : (
+        <>
+          <Tabs
+            label={t('page.tabs', { name })}
+            value={tab}
+            panelId="friend-panel"
+            onChange={(next) =>
+              setParams(next === 'lists' && !newDesign ? {} : { tab: next }, { replace: true })
+            }
+            items={[
+              { value: 'lists', label: t('page.lists'), icon: 'list' },
+              { value: 'planner', label: t('page.planner'), icon: 'calendar' },
+              { value: 'library', label: t('page.library'), icon: 'bookmark' },
+            ]}
+          />
+          <div id="friend-panel" role="tabpanel" aria-label={t(`page.${tab}`)}>
+            {tab === 'lists' && (
+              <FriendLists uid={view.uid} name={name} reach={view.close ? 'close' : 'friend'} />
+            )}
+            {tab === 'planner' && <FriendPlanner {...view} />}
+            {tab === 'library' && <FriendLibrary {...view} />}
+          </div>
+        </>
+      )}
 
       <Dialog
         open={removing}

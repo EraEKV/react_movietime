@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import LibraryNav from '../components/Layout/LibraryNav'
-import { useLocation } from 'react-router'
+import { Navigate, useLocation } from 'react-router'
+import { useNewDesign } from '../shared/hooks/useNewDesign'
 import Banner from '../shared/ui/Banner/Banner'
 import ButtonLink from '../shared/ui/ButtonLink/ButtonLink'
 import EmptyState from '../shared/ui/EmptyState/EmptyState'
@@ -19,7 +19,7 @@ import styles from './ListsPage.module.css'
 
 const SKELETONS = 3
 
-export default function ListsPage() {
+function ClassicLists() {
   const { t } = useTranslation(['lists', 'common'])
   const lists = useMyLists()
   const shared = useSharedLists()
@@ -81,7 +81,6 @@ export default function ListsPage() {
   return (
     <section className={styles.page} aria-labelledby="lists-title">
       <title>{t('pageTitle')}</title>
-      <LibraryNav />
 
       <header className={styles.header}>
         <div>
@@ -109,6 +108,12 @@ export default function ListsPage() {
       {notice && <Toast icon="check">{notice}</Toast>}
     </section>
   )
+}
+
+/** In the new design the lists are shelves of the library. */
+export default function ListsPage() {
+  const { state } = useLocation()
+  return useNewDesign() ? <Navigate to="/library" replace state={state} /> : <ClassicLists />
 }
 
 function SharedLists({ shared }: { shared: ReturnType<typeof useSharedLists> }) {

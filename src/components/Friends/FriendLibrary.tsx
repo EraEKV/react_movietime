@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 import { useFriendLibrary } from '../../hooks/useFriends'
 import { useShowMore } from '../../shared/hooks/useShowMore'
 import EmptyState from '../../shared/ui/EmptyState/EmptyState'
@@ -33,7 +34,10 @@ export default function FriendLibrary({ uid, name, close }: FriendTabProps) {
 function Entries({ uid }: { uid: string }) {
   const { t } = useTranslation(['friends', 'library'])
   const library = useFriendLibrary(uid)
-  const [status, setStatus] = useState<StatusFilter>('all')
+  const [params] = useSearchParams()
+  const [status, setStatus] = useState<StatusFilter>(
+    () => LIBRARY_STATUSES.find((one) => one.value === params.get('status'))?.value ?? 'all',
+  )
   if (library.status === 'error') {
     return <ErrorState title={t('page.libraryError')} onRetry={library.retry} headingLevel="h3" />
   }

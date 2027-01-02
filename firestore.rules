@@ -93,7 +93,8 @@ service cloud.firestore {
       let d = request.resource.data;
       return d.keys().hasOnly(['mediaType', 'tmdbId', 'title', 'posterPath', 'year', 'genreIds',
           'tmdbRating', 'runtime', 'totalEpisodes', 'status', 'score', 'notes', 'progress',
-          'addedAt', 'updatedAt', 'completedAt', 'order', 'kpId', 'stoppedAt', 'episodeScores', 'place'])
+          'addedAt', 'updatedAt', 'completedAt', 'order', 'kpId', 'stoppedAt', 'episodeScores', 'place',
+          'recommendedAt'])
         && d.mediaType in ['movie', 'tv']
         && d.tmdbId is int
         && mediaKey == d.mediaType + '_' + string(d.tmdbId)
@@ -113,6 +114,9 @@ service cloud.firestore {
         && (d.get('place', null) == null
             || (d.place is map && d.place.keys().hasOnly(['season', 'episode', 'minute'])
                 && d.place.season is int && d.place.episode is int && validMinute(d.place.minute)))
+        // When the person began to recommend the title (ISO time); null or missing = they don't.
+        && (d.get('recommendedAt', null) == null
+            || (d.recommendedAt is string && d.recommendedAt.size() <= 40))
         // Scores of single episodes: { s2e3: 8.5 }. The longest series have about 2000 episodes.
         && d.get('episodeScores', {}) is map && d.get('episodeScores', {}).size() <= 2500
         && d.genreIds is list;
@@ -123,12 +127,13 @@ service cloud.firestore {
       let d = request.resource.data;
       return d.keys().hasOnly(['ownerUid', 'ownerName', 'name', 'description', 'emoji',
           'visibility', 'roles', 'memberEmails', 'memberNames', 'itemCount', 'covers', 'createdAt',
-          'updatedAt'])
+          'updatedAt', 'pinned'])
         && d.ownerName is string && d.ownerName.size() <= 80
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 60
         && d.description is string && d.description.size() <= 300
         && d.emoji is string && d.emoji.size() <= 16
         && validSharing(d)
+        && d.get('pinned', false) is bool
         && d.itemCount is int && d.itemCount >= 0
         && d.covers is list && d.covers.size() <= 4;
     }

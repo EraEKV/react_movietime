@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router'
+import { Navigate, useLocation, useSearchParams } from 'react-router'
+import { useNewDesign } from '../shared/hooks/useNewDesign'
 import ListedBanner from '../components/Users/ListedBanner'
 import PersonTile from '../components/Users/PersonTile'
 import users from '../components/Users/Users.module.css'
@@ -19,7 +20,7 @@ import { friendErrorMessage } from '../utils/friends'
 import styles from './FriendsPage.module.css'
 
 /** /users: people who chose to be found, with their public lists and a button to add them. */
-export default function UsersPage() {
+function ClassicUsers() {
   const { t } = useTranslation('friends')
   const me = useMe()
   const [params, setParams] = useSearchParams()
@@ -105,4 +106,10 @@ export default function UsersPage() {
       {toast && <Toast icon={toast.error ? 'alert' : 'check'}>{toast.text}</Toast>}
     </section>
   )
+}
+
+/** In the new design everyone is on the People page. */
+export default function UsersPage() {
+  const { search } = useLocation()
+  return useNewDesign() ? <Navigate to={`/friends${search}`} replace /> : <ClassicUsers />
 }

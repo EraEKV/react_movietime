@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
+import { useFriends } from '../../hooks/useFriends'
 import { useInvitePeople } from '../../hooks/useInvitePeople'
 import { usePlanDraft } from '../../hooks/usePlanDraft'
 import { imageUrl } from '../../shared/api/tmdb'
@@ -20,6 +21,7 @@ import WhenPart from './WhenPart'
 import WhoPart from './WhoPart'
 
 const TWO_WEEKS = 14
+const NOBODY: Invitee[] = []
 
 /**
  * A new plan on one screen: what, when, with whom. The ticket and the first two weeks beside
@@ -30,7 +32,12 @@ export default function NewPlan() {
   const navigate = useNavigate()
   const draft = usePlanDraft(true)
   const invite = useInvitePeople()
-  const [people, setPeople] = useState<Invitee[]>([])
+  const [params] = useSearchParams()
+  const { friends } = useFriends()
+  // "Invite to watch" on a friend's card: that friend is chosen already, until taken out.
+  const asked = friends?.find((friend) => friend.uid === params.get('with'))
+  const [chosen, setPeople] = useState<Invitee[] | null>(null)
+  const people = chosen ?? (asked?.card ? [{ uid: asked.uid, name: asked.card.name }] : NOBODY)
   const [evenings, setEvenings] = useState(false)
   const [inviting, setInviting] = useState(false)
   const { loaded, isMovie, isList, sessions, summary, today, saving } = draft

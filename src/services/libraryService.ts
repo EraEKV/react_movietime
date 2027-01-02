@@ -72,6 +72,7 @@ function toEntry(id: string, data: DocumentData): LibraryEntry | null {
     stoppedAt: typeof data.stoppedAt === 'number' ? data.stoppedAt : null,
     place: readPlace(data.place),
     episodeScores: readEpisodeScores(data.episodeScores),
+    recommendedAt: typeof data.recommendedAt === 'string' ? data.recommendedAt : null,
   }
 }
 
@@ -103,6 +104,7 @@ function toDocument(
     ...(entry.stoppedAt !== null && { stoppedAt: entry.stoppedAt }),
     ...(entry.place !== null && { place: entry.place }),
     ...(Object.keys(entry.episodeScores).length > 0 && { episodeScores: entry.episodeScores }),
+    ...(entry.recommendedAt !== null && { recommendedAt: entry.recommendedAt }),
     ...dates,
   }
 }

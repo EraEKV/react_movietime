@@ -43,6 +43,7 @@ export function loadGuestLibrary(): LibraryEntry[] {
     stoppedAt: typeof entry.stoppedAt === 'number' ? entry.stoppedAt : null,
     place: readPlace(entry.place),
     episodeScores: readEpisodeScores(entry.episodeScores),
+    recommendedAt: typeof entry.recommendedAt === 'string' ? entry.recommendedAt : null,
   }))
 }
 
@@ -94,6 +95,7 @@ function fromLegacy(value: unknown): LibraryEntry | null {
     place: null,
     stoppedAt: null,
     episodeScores: {},
+    recommendedAt: null,
   }
 }
 

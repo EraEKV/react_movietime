@@ -172,5 +172,31 @@
     "thisIsYou": "This is how others see you",
     "missingTitle": "No such person",
     "missingBody": "They may have hidden themselves from Users."
+  },
+  "people": {
+    "title": "People",
+    "subtitle": "Friends and everyone who shows themselves in Movietime.",
+    "search": "A name or its beginning",
+    "invite": "Add a friend",
+    "online": "Friends online",
+    "offline": "Offline",
+    "requests": "Requests",
+    "wants": "Wants to be friends",
+    "askWatch": "Invite to watch",
+    "everyone": "People in Movietime",
+    "hiddenHere": "You are not seen here",
+    "seenHere": "You are seen here",
+    "close": "close friend",
+    "wholeLibrary": "the whole library is open",
+    "recommends": "Recommends",
+    "both": "You both have",
+    "pickTonight": "Pick one for tonight",
+    "more": "{{count}} more",
+    "shelves": "Shelves",
+    "statuses": "Statuses",
+    "score": "Score {{score}}",
+    "noneOnline": "Nobody is online right now",
+    "plans": "Plans",
+    "unknown": "Friends"
   }
 }

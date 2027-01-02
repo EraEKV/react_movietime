@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import LibraryNav from '../components/Layout/LibraryNav'
+import { useSearchParams } from 'react-router'
+import LibraryOverview from '../components/NewLibrary/LibraryOverview'
+import { useNewDesign } from '../shared/hooks/useNewDesign'
 import { useMemo } from 'react'
 import Banner from '../shared/ui/Banner/Banner'
 import Button from '../shared/ui/Button/Button'
@@ -46,8 +48,9 @@ interface UndoToast {
   undo: () => void
 }
 
-export default function LibraryPage() {
+function StatusPage() {
   const { t } = useTranslation(['library', 'common'])
+  const newDesign = useNewDesign()
   const dispatch = useAppDispatch()
   const { entries, status, error, isGuest, update, remove, restore, reorder } = useLibrary()
   const filters = useLibraryFilters()
@@ -192,11 +195,15 @@ export default function LibraryPage() {
   return (
     <section className={styles.page} aria-labelledby="library-title">
       <title>{t('pageTitle')}</title>
-      <LibraryNav />
+      {newDesign && (
+        <ButtonLink to="/library" variant="ghost" icon="chevron-left" className={styles.back}>
+          {t('title')}
+        </ButtonLink>
+      )}
 
       <header>
         <h1 id="library-title" className={styles.title}>
-          {t('title')}
+          {newDesign && query.status !== 'all' ? statusLabel(query.status) : t('title')}
         </h1>
         <p className={styles.subtitle}>
           {status === 'ready' ? t('common:count.titles', { count: counts.all }) : ' '}
@@ -300,4 +307,11 @@ export default function LibraryPage() {
       )}
     </section>
   )
+}
+
+/** The new design opens with an overview; a status, a search or a filter shows the titles. */
+export default function LibraryPage() {
+  const newDesign = useNewDesign()
+  const [params] = useSearchParams()
+  return newDesign && params.size === 0 ? <LibraryOverview /> : <StatusPage />
 }

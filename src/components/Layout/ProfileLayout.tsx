@@ -24,19 +24,20 @@ export default function ProfileLayout() {
   const { pathname } = useLocation()
   // In the new design people are a section of their own, apart from the account.
   const isPeople = (path: string) => path === '/friends' || path === '/users'
-  const links = newDesign
-    ? LINKS.filter((link) => isPeople(link.to) === isPeople(pathname.replace(/\/$/, '')))
-    : LINKS
+  const links = newDesign ? LINKS.filter((link) => !isPeople(link.to)) : LINKS
   return (
     <div className={styles.layout}>
-      <nav className={styles.nav} aria-label={t('accountNav')}>
-        {links.map((link) => (
-          // NavLink sets aria-current="page" on the active link; CSS styles that attribute.
-          <NavLink key={link.to} to={link.to} end={link.end} className={styles.link}>
-            {t(link.label)}
-          </NavLink>
-        ))}
-      </nav>
+      {/* People are one page in the new design: nothing to switch. */}
+      {!(newDesign && isPeople(pathname.replace(/\/$/, ''))) && (
+        <nav className={styles.nav} aria-label={t('accountNav')}>
+          {links.map((link) => (
+            // NavLink sets aria-current="page" on the active link; CSS styles that attribute.
+            <NavLink key={link.to} to={link.to} end={link.end} className={styles.link}>
+              {t(link.label)}
+            </NavLink>
+          ))}
+        </nav>
+      )}
       <Outlet />
     </div>
   )

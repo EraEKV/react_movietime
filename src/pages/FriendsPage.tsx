@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
+import PeoplePage from '../components/NewPeople/PeoplePage'
+import { useNewDesign } from '../shared/hooks/useNewDesign'
 import AddFriendDialog from '../components/Friends/AddFriendDialog'
 import FriendRow from '../components/Friends/FriendRow'
 import Requests from '../components/Friends/Requests'
@@ -20,8 +22,8 @@ import Toast from '../shared/ui/Toast/Toast'
 import type { Friend } from '../types/friends'
 import { byPresence, isOnline } from '../utils/friends'
 
-/** /friends: requests to answer, close friends, everyone else, and how to add one. */
-export default function FriendsPage() {
+/** The current design. /friends: requests to answer, close friends, everyone else, and how to add one. */
+function ClassicFriends() {
   const { t } = useTranslation('friends')
   const me = useMe()
   const { status, friends, retry } = useFriends()
@@ -151,4 +153,9 @@ export default function FriendsPage() {
       {toast && <Toast icon={toast.error ? 'alert' : 'check'}>{toast.text}</Toast>}
     </section>
   )
+}
+
+/** The new design has one page for friends and everybody else. */
+export default function FriendsPage() {
+  return useNewDesign() ? <PeoplePage /> : <ClassicFriends />
 }

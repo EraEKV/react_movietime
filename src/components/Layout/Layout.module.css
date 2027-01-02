@@ -701,3 +701,18 @@
   background: var(--control);
   backdrop-filter: var(--glass-blur);
 }
+
+/* With "Tonight" in the bar the search field gives way, so the avatar stays in the column. */
+@media (min-width: 1180px) {
+  :where(:global([data-design='2'])) .tools {
+    flex: 1;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  :where(:global([data-design='2'])) .search {
+    flex: 0 1 240px;
+    width: auto;
+    min-width: 120px;
+  }
+}

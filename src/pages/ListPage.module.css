@@ -88,3 +88,59 @@
     flex: 1;
   }
 }
+
+/* ---------- The new design ---------- */
+
+.back {
+  align-self: flex-start;
+  margin: 0 0 calc(var(--space-5) * -1) -18px;
+}
+
+.fan {
+  flex: none;
+  width: 300px;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+}
+
+.pinned {
+  color: var(--link);
+}
+
+:where(:global([data-design='2'])) .header {
+  align-items: flex-end;
+  gap: var(--space-5) var(--space-8);
+}
+
+:where(:global([data-design='2'])) .title {
+  font-size: clamp(30px, 4vw, 48px);
+  line-height: 1.15;
+}
+
+:where(:global([data-design='2'])) .description {
+  color: var(--text);
+  font-size: 17px;
+  line-height: 24px;
+}
+
+:where(:global([data-design='2'])) .meta {
+  font-size: 15px;
+}
+
+:where(:global([data-design='2'])) .actions {
+  flex-basis: 100%;
+  margin-left: 0;
+}
+
+@media (min-width: 1024px) {
+  /* Under the name, beside the fan. */
+  :where(:global([data-design='2'])) .actions {
+    margin-left: 332px;
+    margin-top: -64px;
+  }
+
+  :where(:global([data-design='2'])) .heading {
+    padding-bottom: 64px;
+  }
+}

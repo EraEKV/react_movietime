@@ -79,6 +79,7 @@ export function createEntry(media: LibraryMedia, status: LibraryStatus, now: str
     place: null,
     stoppedAt: null,
     episodeScores: {},
+    recommendedAt: null,
   }
 }
 

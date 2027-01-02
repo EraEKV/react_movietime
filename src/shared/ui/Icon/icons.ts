@@ -11,6 +11,8 @@ export const ICON_PATHS = {
   calendar:
     'M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 10h16M8 3v4M16 3v4',
   list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  pin: 'M9 4h6l-1 6 3 3H7l3-3zM12 13v7',
+  swap: 'M8 4v16M8 20l-3-3M8 20l3-3M16 20V4M16 4l-3 3M16 4l3 3',
   shelf: 'M5 4h4v16H5zM11 4h4v16h-4zM17 5l3 14',
   bookmark: 'M6 4h12v17l-6-4-6 4z',
   home: 'M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z',

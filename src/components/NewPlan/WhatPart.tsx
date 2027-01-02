@@ -67,7 +67,7 @@ export default function WhatPart({ draft }: { draft: Draft }) {
               <b>{draft.name || t('source.selected')}</b>
               <span aria-live="polite">{fact}</span>
             </div>
-            <Button icon="refresh" onClick={() => setSearching(true)}>
+            <Button icon="swap" onClick={() => setSearching(true)}>
               {t('one.another')}
             </Button>
           </div>

@@ -97,5 +97,34 @@
     "cancelled": "Moving {{title}} cancelled.",
     "hint": "Drag the handle to set your priorities. Your order is saved automatically."
   },
-  "theirScore": "Scored {{score, number}}"
+  "theirScore": "Scored {{score, number}}",
+  "shelf": {
+    "subtitle": "One status per title and as many shelves as you like.",
+    "search": "Find in the library",
+    "newShelf": "New shelf",
+    "newShelfNote": "For a mood, a genre or company",
+    "continueNote": "From where you stopped",
+    "newest": "Latest: “{{title}}”",
+    "average": "Average score {{score}}",
+    "comeBack": "You can come back any time",
+    "shelves": "My shelves",
+    "pinnedFirst": "Pinned ones first",
+    "personal": "Personal",
+    "shared": "A shared shelf",
+    "byLink": "Open by link",
+    "by": "By {{name}}",
+    "pinnedNote": "Seen in your profile",
+    "empty": "Nothing here yet",
+    "signIn": "Sign in to make shelves and share them",
+    "pin": "Pin",
+    "pinned": "Pinned",
+    "all": "All shelves",
+    "resume": "Continue",
+    "season": "Season {{season}}, episode {{episode}}",
+    "emptyTop": "Your library",
+    "emptyWord": "Empty seats",
+    "emptyBottom": "A film, a series, a shelf",
+    "emptyTitle": "The library is empty",
+    "emptyText": "Save a title from the catalogue: its status and place will be here."
+  }
 }

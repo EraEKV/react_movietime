@@ -77,6 +77,7 @@ function toList(id: string, data: DocumentData): TitleList {
     memberNames: toNames(data.memberNames),
     itemCount: typeof data.itemCount === 'number' ? Math.max(0, data.itemCount) : 0,
     covers: strings(data.covers),
+    pinned: data.pinned === true,
     createdAt: toIso(data.createdAt),
     updatedAt: toIso(data.updatedAt),
   }
@@ -241,6 +242,11 @@ export async function createList(owner: ListAuthor, draft: ListDraft): Promise<s
 
 export function updateList(id: string, draft: ListDraft): Promise<void> {
   return updateDoc(listRef(id), { ...draft, updatedAt: serverTimestamp() })
+}
+
+/** Owner only: keeps a list first. `updatedAt` stays, so the order of the others does too. */
+export function setPinned(id: string, pinned: boolean): Promise<void> {
+  return updateDoc(listRef(id), { pinned })
 }
 
 /**
