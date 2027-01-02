@@ -1,6 +1,7 @@
 import { PING, PONG } from '../../api/_lib/live'
 import {
   type ClosedReason,
+  MAX_TEXT,
   type RefusedReason,
   ROOM_PATH,
   ROOM_PROTOCOL,
@@ -65,6 +66,8 @@ export interface RoomSnapshot {
   /** As it was last known; stays while the connection is lost. */
   room: RoomView | null
   log: readonly RoomEntry[]
+  /** My messages that the room hasn't confirmed yet, the oldest first. */
+  unsent: readonly string[]
 }
 
 export interface RoomDeps {
@@ -75,6 +78,8 @@ export interface RoomDeps {
 
 const PING_MS = 15_000
 const PONG_MS = 8000
+/** When somebody is waiting: a phone breaks a connection without telling the page. */
+const QUICK_PONG_MS = 3000
 const FIRST_RETRY_MS = 500
 const LONGEST_RETRY_MS = 15_000
 /** The clocks are compared a few times in a row; the quickest answer is the most exact one. */
@@ -84,7 +89,9 @@ const COMPARE_MS = 5 * 60_000
 
 type Timer = ReturnType<typeof setTimeout> | undefined
 
-const START: RoomSnapshot = { status: 'connecting', reason: null, room: null, log: [] }
+const START: RoomSnapshot = {
+  ...{ status: 'connecting', reason: null, room: null, log: [], unsent: [] },
+}
 
 export class RoomClient {
   private readonly deps: RoomDeps
@@ -105,6 +112,8 @@ export class RoomClient {
   private compare: Timer
   private signals: ((from: string, data: unknown) => void) | null = null
   private mutes: (() => void) | null = null
+  /** `after`: the last line known when it was written, so an older equal one doesn't count. */
+  private unsent: { uid: string; text: string; after: number }[] = []
 
   constructor(deps: RoomDeps) {
     this.deps = deps
@@ -134,15 +143,17 @@ export class RoomClient {
 
   start() {
     this.wanted = true
-    window.addEventListener('online', this.comeBack)
+    window.addEventListener('online', this.online)
     window.addEventListener('offline', this.hangUp)
+    document.addEventListener('visibilitychange', this.look)
     this.connect()
   }
 
   stop() {
     this.wanted = false
-    window.removeEventListener('online', this.comeBack)
+    window.removeEventListener('online', this.online)
     window.removeEventListener('offline', this.hangUp)
+    document.removeEventListener('visibilitychange', this.look)
     this.hangUp()
   }
 
@@ -156,16 +167,49 @@ export class RoomClient {
     if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify(message))
   }
 
+  /**
+   * A message for the chat. It is kept until it comes back in the log: a connection may be dead
+   * without knowing it, and then the message goes out again over the next one.
+   */
+  say(uid: string, value: string) {
+    const text = value.trim().slice(0, MAX_TEXT)
+    if (!text) return
+    this.unsent.push({ uid, text, after: this.snapshot.log.at(-1)?.id ?? 0 })
+    this.show({ unsent: this.unsent.map((mine) => mine.text) })
+    this.send({ type: 'text', text })
+    this.check(QUICK_PONG_MS)
+  }
+
+  /** Takes the messages that have arrived off the list. */
+  private confirm(entries: readonly RoomEntry[]) {
+    if (this.unsent.length === 0) return this.snapshot.unsent
+    for (const entry of entries) {
+      if (entry.kind !== 'text') continue
+      const index = this.unsent.findIndex(
+        ({ uid, text, after }) => entry.uid === uid && entry.text === text && entry.id > after,
+      )
+      if (index !== -1) this.unsent.splice(index, 1)
+    }
+    return this.unsent.map((mine) => mine.text)
+  }
+
   private show(changes: Partial<RoomSnapshot>) {
     this.snapshot = { ...this.snapshot, ...changes }
     for (const listener of this.listeners) listener()
   }
 
-  private comeBack = () => {
+  private online = () => this.comeBack(PONG_MS)
+
+  private comeBack(patience: number) {
     if (!this.wanted) return
     this.failures = 0
-    if (this.socket) this.check()
+    if (this.socket) this.check(patience)
     else this.connect()
+  }
+
+  /** Back on the screen: the phone may have cut the connection meanwhile. */
+  private look = () => {
+    if (document.visibilityState === 'visible') this.comeBack(QUICK_PONG_MS)
   }
 
   private hangUp = () => {
@@ -214,7 +258,7 @@ export class RoomClient {
     this.retry = setTimeout(() => this.connect(), pause * (0.5 + Math.random() / 2))
   }
 
-  private check() {
+  private check(patience = PONG_MS) {
     if (this.socket?.readyState !== WebSocket.OPEN) return
     clearTimeout(this.ping)
     clearTimeout(this.pong)
@@ -222,7 +266,7 @@ export class RoomClient {
     this.pong = setTimeout(() => {
       this.drop()
       this.later()
-    }, PONG_MS)
+    }, patience)
   }
 
   /** Asks for the server's time a few times in a row, and again in some minutes. */
@@ -264,7 +308,9 @@ export class RoomClient {
       case 'hello': {
         this.failures = 0
         this.offset = message.now - Date.now()
-        this.show({ status: 'open', room: message.room, log: message.log })
+        const unsent = this.confirm(message.log)
+        this.show({ status: 'open', room: message.room, log: message.log, unsent })
+        for (const text of unsent) this.send({ type: 'text', text })
         return this.compareClocks()
       }
       case 'room':
@@ -276,7 +322,7 @@ export class RoomClient {
           if (index === -1) log.push(entry)
           else log[index] = entry
         }
-        return this.show({ log })
+        return this.show({ log, unsent: this.confirm(message.entries) })
       }
       case 'time': {
         const asked = this.samples.get(message.id)

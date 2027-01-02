@@ -13,6 +13,8 @@ interface RoomChatProps {
   log: readonly RoomEntry[]
   people: RoomPerson[]
   me: string
+  /** Written by me, but the room doesn't have it yet. */
+  unsent: readonly string[]
   onSend: (text: string) => void
 }
 
@@ -20,7 +22,7 @@ interface RoomChatProps {
 const NEAR_PX = 60
 
 /** Messages and, in grey, what has happened in the room. */
-export default function RoomChat({ log, people, me, onSend }: RoomChatProps) {
+export default function RoomChat({ log, people, me, unsent, onSend }: RoomChatProps) {
   const { t } = useTranslation('room')
   const [text, setText] = useState('')
   const [below, setBelow] = useState(false)
@@ -34,6 +36,9 @@ export default function RoomChat({ log, people, me, onSend }: RoomChatProps) {
   useLayoutEffect(() => {
     if (atEnd.current || latest?.uid === me) toEnd()
   }, [latest, me])
+  useLayoutEffect(() => {
+    if (unsent.length > 0) toEnd()
+  }, [unsent.length])
 
   function handleScroll() {
     const box = list.current
@@ -87,6 +92,16 @@ export default function RoomChat({ log, people, me, onSend }: RoomChatProps) {
             </li>
           )
         })}
+        {unsent.map((words, index) => (
+          <li key={`unsent-${index}`} className={cx(styles.message, styles.own, styles.unsent)}>
+            {/* .own hides its first child: the face of whoever writes. */}
+            <span />
+            <div className={styles.bubble}>
+              <span className={styles.words}>{words}</span>
+              <span className={styles.sending}>{t('chat.sending')}</span>
+            </div>
+          </li>
+        ))}
       </ol>
       {below && (
         <Button size="sm" icon="chevron-down" className={styles.below} onClick={toEnd}>
