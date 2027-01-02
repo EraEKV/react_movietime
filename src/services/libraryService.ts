@@ -2,6 +2,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   onSnapshot,
   serverTimestamp,
@@ -129,6 +130,23 @@ export function watchLibrary(
     },
     onError,
   )
+}
+
+/** One title in the libraries of several close friends; those who don't have it are left out. */
+export async function loadEntriesOf(
+  uids: string[],
+  key: string,
+): Promise<Map<string, LibraryEntry>> {
+  // One friend who can't be read (no longer close) doesn't hide the others.
+  const found = await Promise.allSettled(uids.map((uid) => getDoc(entryRef(uid, key))))
+  const entries = new Map<string, LibraryEntry>()
+  found.forEach((result, i) => {
+    const data = result.status === 'fulfilled' ? result.value.data() : undefined
+    const entry = data && toEntry(key, data)
+    const uid = uids[i]
+    if (uid && entry) entries.set(uid, entry)
+  })
+  return entries
 }
 
 /** A new entry: the server sets the dates. Also goes to the activity feed. */

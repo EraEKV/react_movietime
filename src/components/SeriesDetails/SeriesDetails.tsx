@@ -6,6 +6,7 @@ import { seriesCredits } from '../../utils/credits'
 import { keyCrew } from '../../utils/person'
 import { useGenres } from '../../hooks/useGenres'
 import type { SeriesDetails as SeriesDetailsData } from '../../types/tmdb'
+import { useNewDesign } from '../../shared/hooks/useNewDesign'
 import { useTmdbLanguage } from '../../shared/hooks/useTmdbLanguage'
 import { fromSeries, overviewOf, pickTrailer, tmdbStatusLabel } from '../../utils/media'
 import { formatYearRange } from '../../shared/lib/format'
@@ -26,6 +27,7 @@ import MediaGrid from '../MediaGrid/MediaGrid'
 import EpisodeHeatmap from '../EpisodeHeatmap/EpisodeHeatmap'
 import SeasonList from '../SeasonList/SeasonList'
 import Section from '../../shared/ui/Section/Section'
+import SeriesPage from '../TitlePage/SeriesPage'
 import TitleHero from '../TitleHero/TitleHero'
 import TitleRatings from '../TitleRatings/TitleRatings'
 import Trailer from '../Trailer/Trailer'
@@ -49,6 +51,7 @@ export default function SeriesDetails({ seriesId }: { seriesId: string }) {
     error,
     reload,
   } = useFetch<SeriesDetailsData>(endpoints.seriesDetails(seriesId, useTmdbLanguage()))
+  const newDesign = useNewDesign()
   const { genresById } = useGenres('tv')
   const kp = useKinopoiskSearch('tv', Number(seriesId), series?.external_ids?.imdb_id)
   useWatchOnArrival(series !== null, kp.watch)
@@ -74,6 +77,15 @@ export default function SeriesDetails({ seriesId }: { seriesId: string }) {
           }
         />
       </>
+    )
+  }
+
+  if (newDesign) {
+    return (
+      <article>
+        <title>{t('details.pageTitle', { title: series.name })}</title>
+        <SeriesPage key={series.id} series={series} kp={kp} />
+      </article>
     )
   }
 

@@ -54,3 +54,16 @@ button.frame:hover .play {
   font-weight: 600;
   text-align: left;
 }
+
+/* ---------- The new design ---------- */
+:where(:global([data-design='2'])) .frame {
+  max-width: none;
+  border-radius: var(--radius-hero);
+}
+
+:where(:global([data-design='2'])) .play {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(20, 26, 32, 0.6);
+  color: #fff;
+  backdrop-filter: var(--glass-blur);
+}

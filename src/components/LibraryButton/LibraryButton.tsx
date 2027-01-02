@@ -1,22 +1,13 @@
 import { useTranslation } from 'react-i18next'
-import { useLibrary, useLibraryEntry } from '../../hooks/useLibrary'
-import { useTimedState } from '../../shared/hooks/useTimedState'
+import { useLibraryMenu } from '../../hooks/useLibraryMenu'
 import type { LibraryMedia } from '../../types/library'
-import { LIBRARY_STATUSES, statusLabel } from '../../utils/library'
-import { mediaKey } from '../../utils/media'
+import { statusLabel } from '../../utils/library'
 import Button from '../../shared/ui/Button/Button'
 import { buttonClass } from '../../shared/ui/Button/variants'
 import Icon from '../../shared/ui/Icon/Icon'
-import Menu, { type MenuItem } from '../../shared/ui/Menu/Menu'
+import Menu from '../../shared/ui/Menu/Menu'
 import { STATUS_ICON } from '../StatusMarker/statusIcons'
 import Toast from '../../shared/ui/Toast/Toast'
-
-const UNDO_MS = 6000
-
-interface UndoToast {
-  text: string
-  undo: () => void
-}
 
 /**
  * Title page action: "Add to library" for a new title, otherwise a status menu
@@ -24,15 +15,7 @@ interface UndoToast {
  */
 export default function LibraryButton({ media }: { media: LibraryMedia }) {
   const { t } = useTranslation(['library', 'common'])
-  const key = mediaKey(media.mediaType, media.tmdbId)
-  const entry = useLibraryEntry(key)
-  const { status, add, update, remove, restore } = useLibrary()
-  const [toast, showToast, hideToast] = useTimedState<UndoToast>(UNDO_MS)
-
-  function handleUndo() {
-    toast?.undo()
-    hideToast()
-  }
+  const { status, entry, items, add, toast } = useLibraryMenu(media)
 
   let control
   if (status === 'loading') {
@@ -45,48 +28,11 @@ export default function LibraryButton({ media }: { media: LibraryMedia }) {
     )
   } else if (!entry) {
     control = (
-      <Button
-        variant="primary"
-        icon="plus"
-        onClick={() => {
-          void add(media, 'plan')
-          showToast({ text: t('button.added'), undo: () => void remove(key) })
-        }}
-      >
+      <Button variant="primary" icon="plus" onClick={add}>
         {t('button.add')}
       </Button>
     )
   } else {
-    const previous = entry.status
-    const items: MenuItem[] = [
-      ...LIBRARY_STATUSES.map((option) => ({
-        label: option.label,
-        icon: STATUS_ICON[option.value],
-        checked: option.value === entry.status,
-        onSelect: () => {
-          if (option.value === previous) return
-          void update(key, { status: option.value })
-          showToast({
-            text: t('button.movedTo', { status: option.label }),
-            undo: () => void update(key, { status: previous }),
-          })
-        },
-      })),
-      { kind: 'divider' },
-      { label: t('button.edit'), icon: 'edit', to: `/library/${key}/edit` },
-      {
-        label: t('button.remove'),
-        icon: 'trash',
-        danger: true,
-        onSelect: () => {
-          void remove(key).then((removed) => {
-            if (removed) {
-              showToast({ text: t('button.removed'), undo: () => void restore(removed) })
-            }
-          })
-        },
-      },
-    ]
     control = (
       <Menu
         label={t('button.status', { status: statusLabel(entry.status) })}
@@ -111,7 +57,7 @@ export default function LibraryButton({ media }: { media: LibraryMedia }) {
           icon="check"
           actionLabel={t('common:actions.undo')}
           actionIcon="undo"
-          onAction={handleUndo}
+          onAction={toast.undo}
         >
           {toast.text}
         </Toast>

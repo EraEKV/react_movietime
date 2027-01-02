@@ -3,9 +3,11 @@ import { useKinopoiskSearch } from '../../hooks/useKinopoiskSearch'
 import { useWatchOnArrival } from '../../hooks/useWatchOnArrival'
 import { ApiError, endpoints } from '../../shared/api/tmdb'
 import { useFetch } from '../../shared/hooks/useFetch'
+import { directorsOf } from '../../utils/credits'
+import { useNewDesign } from '../../shared/hooks/useNewDesign'
 import { keyCrew } from '../../utils/person'
 import { useGenres } from '../../hooks/useGenres'
-import type { CrewMember, MovieDetails as MovieDetailsData } from '../../types/tmdb'
+import type { MovieDetails as MovieDetailsData } from '../../types/tmdb'
 import { formatDate, formatMoney, formatRuntime, getYear } from '../../shared/lib/format'
 import { movieToLibraryMedia } from '../../utils/library'
 import { libraryToListMedia } from '../../utils/lists'
@@ -26,6 +28,7 @@ import LibraryButton from '../LibraryButton/LibraryButton'
 import PlanMovieButton from '../Planner/PlanMovieButton'
 import MediaGrid from '../MediaGrid/MediaGrid'
 import Section from '../../shared/ui/Section/Section'
+import MoviePage from '../TitlePage/MoviePage'
 import TitleHero from '../TitleHero/TitleHero'
 import TitleRatings from '../TitleRatings/TitleRatings'
 import Trailer from '../Trailer/Trailer'
@@ -37,12 +40,6 @@ import WhereToWatch from '../WhereToWatch/WhereToWatch'
 
 const MAX_RECOMMENDATIONS = 10
 
-/** Some movies have two directors (the Wachowskis), so join every "Director" credit. */
-function directorsOf(crew: CrewMember[]): string | null {
-  const names = crew.filter((person) => person.job === 'Director').map((person) => person.name)
-  return names.length > 0 ? [...new Set(names)].join(', ') : null
-}
-
 export default function MovieDetails({ movieId }: { movieId: string }) {
   const { t } = useTranslation('catalog')
   const { t: tPerson } = useTranslation('person')
@@ -53,6 +50,7 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
     error,
     reload,
   } = useFetch<MovieDetailsData>(endpoints.movieDetails(movieId, useTmdbLanguage()))
+  const newDesign = useNewDesign()
   const { genresById } = useGenres('movie')
   const kp = useKinopoiskSearch('movie', Number(movieId), movie?.imdb_id)
   useWatchOnArrival(movie !== null, kp.watch)
@@ -78,6 +76,15 @@ export default function MovieDetails({ movieId }: { movieId: string }) {
           }
         />
       </>
+    )
+  }
+
+  if (newDesign) {
+    return (
+      <article>
+        <title>{t('details.pageTitle', { title: movie.title })}</title>
+        <MoviePage key={movie.id} movie={movie} kp={kp} />
+      </article>
     )
   }
 

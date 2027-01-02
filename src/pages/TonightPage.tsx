@@ -243,7 +243,7 @@ export default function TonightPage() {
             />
             {canTogether && !alone ? (
               <Suspense fallback={plainWatch}>
-                <TogetherAction link={watchLink(front)} disabled={false} />
+                <TogetherAction action={watchLink(front)} alone={plainWatch} />
               </Suspense>
             ) : (
               plainWatch

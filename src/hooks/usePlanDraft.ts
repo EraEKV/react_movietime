@@ -36,13 +36,17 @@ import { loadPlannerService, useBookedSessions, usePlans } from './usePlanner'
 import { usePlanSource, type PickerKind, type SourcePick } from './usePlanSource'
 
 /**
- * ?series=1396, ?list=abc, ?collection=10 or ?person=525 from the entry points ("Plan watching",
+ * ?series=1396, ?movie=603, ?list=abc, ?collection=10 or ?person=525 from the entry points ("Plan watching",
  * "Plan a marathon", "Continue", a director's page).
  */
 function pickFromUrl(params: URLSearchParams): SourcePick | null {
   const series = Number(params.get('series'))
   if (Number.isInteger(series) && series > 0) {
     return { kind: 'series', id: series, title: '', posterPath: null }
+  }
+  const movie = Number(params.get('movie'))
+  if (Number.isInteger(movie) && movie > 0) {
+    return { kind: 'movie', id: movie, title: '', posterPath: null }
   }
   const collection = Number(params.get('collection'))
   if (Number.isInteger(collection) && collection > 0) {

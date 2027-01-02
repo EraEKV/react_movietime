@@ -129,6 +129,8 @@ export interface SeriesBase extends SeriesSummary {
   episode_run_time: number[]
   status: string
   vote_count: number
+  original_language?: string
+  production_countries?: { iso_3166_1: string; name: string }[]
   genres: Genre[]
   created_by: NamedEntity[]
   networks: NamedEntity[]

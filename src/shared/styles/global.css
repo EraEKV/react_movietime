@@ -209,6 +209,13 @@ img[loading='lazy']:not([data-loaded]) {
   line-height: 22px;
 }
 
+/* Every page heading, also one that a component has sized itself. */
+:where([data-design='2']) h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
 :where([data-design='2']) :focus-visible {
   outline-width: 3px;
   outline-offset: 3px;

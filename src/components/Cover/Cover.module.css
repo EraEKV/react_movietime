@@ -91,3 +91,24 @@
     );
   }
 }
+
+/* The picture takes the top of a long cover, and the text below lies on the page's own dark. */
+@media (max-width: 767px) {
+  .tall .picture {
+    bottom: auto;
+    height: 420px;
+  }
+
+  .tall {
+    background: #05090f;
+  }
+
+  :global([data-theme='light']) .tall .picture::after {
+    content: '';
+    background: linear-gradient(transparent, #05090f);
+  }
+
+  :global([data-theme='dark']) .tall {
+    background: var(--page-bg, var(--bg));
+  }
+}

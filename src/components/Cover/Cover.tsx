@@ -10,6 +10,8 @@ interface CoverProps {
   children: ReactNode
   /** Where the picture turns into the page: `side` for text on the left, `bottom` for a wide row. */
   shade?: 'side' | 'bottom'
+  /** More than a picture can hold on a phone: there it ends and the rest lies on the page. */
+  tall?: boolean
   className?: string
 }
 
@@ -18,11 +20,17 @@ interface CoverProps {
  * on it (Layout.module.css looks for data-cover), and everything inside uses light-on-dark
  * colours in both themes (data-on-cover, tokens.css).
  */
-export default function Cover({ backdropPath, children, shade = 'side', className }: CoverProps) {
+export default function Cover({
+  backdropPath,
+  children,
+  shade = 'side',
+  tall,
+  className,
+}: CoverProps) {
   const src = imageUrl(backdropPath, 'w1280')
   const image = useImageFailed(src)
   return (
-    <div className={styles.cover} data-cover data-on-cover>
+    <div className={cx(styles.cover, tall && styles.tall)} data-cover data-on-cover>
       <div className={cx(styles.picture, styles[shade])} aria-hidden="true">
         {!image.failed && <img src={src ?? ''} alt="" onError={image.onError} />}
       </div>

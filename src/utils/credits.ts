@@ -56,3 +56,9 @@ export function seriesCredits(series: Pick<SeriesDetails, 'credits' | 'aggregate
     crew: aggregate?.crew.length ? crewFromAggregate(aggregate.crew) : series.credits.crew,
   }
 }
+
+/** Some movies have two directors (the Wachowskis), so join every "Director" credit. */
+export function directorsOf(crew: CrewMember[]): string | null {
+  const names = crew.filter((person) => person.job === 'Director').map((person) => person.name)
+  return names.length > 0 ? [...new Set(names)].join(', ') : null
+}

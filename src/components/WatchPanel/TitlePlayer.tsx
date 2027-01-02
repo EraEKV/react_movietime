@@ -43,13 +43,15 @@ interface TitlePlayerProps {
   kpId: number
   media: LibraryMedia
   series?: SeriesInfo
+  /** The episode to begin with instead of the next one. */
+  start?: EpisodeRef
 }
 
 /**
  * First what to watch and in which player, then the video. When the list of players doesn't
  * load, "Watch" opens the page with all of them (a film does that by itself).
  */
-export default function TitlePlayer({ kp, kpId, media, series }: TitlePlayerProps) {
+export default function TitlePlayer({ kp, kpId, media, series, start }: TitlePlayerProps) {
   const { t } = useTranslation('catalog')
   const key = mediaKey(media.mediaType, media.tmdbId)
   const entry = useLibraryEntry(key)
@@ -65,7 +67,7 @@ export default function TitlePlayer({ kp, kpId, media, series }: TitlePlayerProp
   const seasons = episodes.seasons ?? []
 
   const [choice, setChoice] = useState<PlayerChoice | null>(loadPlayerChoice)
-  const [picked, setPicked] = useState<EpisodeRef | null>(null)
+  const [picked, setPicked] = useState<EpisodeRef | null>(start ?? null)
   const [season, setSeason] = useState<number | null>(null)
   /** What is open; a new `id` opens the video again. */
   const [opened, setOpened] = useState<{

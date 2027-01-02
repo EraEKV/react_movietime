@@ -1,0 +1,467 @@
+/* Only the new design uses these components, so their rules need no switch. */
+.page {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- The cover ---------- */
+.page .cover {
+  padding-bottom: 64px;
+}
+
+.top {
+  display: grid;
+  align-items: end;
+  gap: var(--space-4) 44px;
+  grid-template-columns: 264px minmax(0, 1fr);
+  margin-top: var(--space-4);
+}
+
+.poster {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+.poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.name {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.name h1 {
+  font-size: clamp(36px, 4.6vw, 64px);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.name p {
+  color: var(--text-muted);
+  font-size: 17px;
+  line-height: 26px;
+}
+
+.genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.about {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.overview {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 720px;
+  font-size: 18px;
+  line-height: 28px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.quiet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-left: calc(-1 * var(--space-4));
+}
+
+.recommended,
+.recommended svg {
+  color: var(--save);
+}
+
+/* ---------- The sections ---------- */
+.bar {
+  position: sticky;
+  top: var(--space-3);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 62px;
+  margin-top: -31px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) var(--glass-bar), transparent);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+
+.bar ul {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.section {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.section:hover {
+  color: var(--text);
+}
+
+.section.current {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+/* ---------- The page ---------- */
+.player {
+  scroll-margin-top: 96px;
+}
+
+.columns {
+  display: grid;
+  align-items: start;
+  gap: var(--space-12);
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+  margin-top: 36px;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.part {
+  min-width: 0;
+  scroll-margin-top: 96px;
+}
+
+.part > section:first-child {
+  margin-top: 0;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  scroll-margin-top: 96px;
+}
+
+.box h2 {
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.ticket:empty {
+  display: none;
+}
+
+.facts {
+  display: flex;
+  margin: 0;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.facts > div {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 128px minmax(0, 1fr);
+}
+
+.facts dt {
+  color: var(--text-muted);
+}
+
+.facts dd {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.facts a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.facts a:hover {
+  text-decoration: underline;
+}
+
+.friends {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.friends li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.friend {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.friend a {
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.friend a:hover {
+  text-decoration: underline;
+}
+
+.friend .recommended {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+/* ---------- Where the person stopped ---------- */
+.progress {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+  padding: 20px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.progress:hover {
+  background: var(--surface-hover);
+}
+
+.progressText {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+}
+
+.progressText b {
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.progressText span,
+.progressNote {
+  color: var(--text-muted);
+}
+
+.track {
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.progressPlay,
+.bottom {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  /* One column: where the person stopped comes before everything else. */
+  .columns {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-8);
+  }
+
+  .aside {
+    display: contents;
+  }
+
+  .progress {
+    order: -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .page .cover {
+    padding-bottom: 48px;
+  }
+
+  .top {
+    gap: var(--space-4) 14px;
+    grid-template-columns: 104px minmax(0, 1fr);
+    margin-top: 120px;
+  }
+
+  .poster {
+    grid-row: auto;
+    border-radius: var(--radius-poster);
+  }
+
+  .genres {
+    display: none;
+  }
+
+  .name {
+    gap: var(--space-2);
+  }
+
+  .name h1 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .name p {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .about {
+    grid-column: 1 / -1;
+    align-items: stretch;
+    gap: var(--space-4);
+  }
+
+  .overview {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  /* The player opens from the bar at the bottom. What is left is a grid of small buttons. */
+  .actions > :not(.save) {
+    display: none;
+  }
+
+  .actions .save,
+  .actions .save > div {
+    display: flex;
+    flex: 1;
+  }
+
+  .actions .save button {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: 52px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--save);
+    border-radius: var(--radius-pill);
+  }
+
+  .actions .save button > span:first-child {
+    width: auto;
+    height: auto;
+    border: 0;
+    background: none;
+  }
+
+  .quiet {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: 1fr 1fr;
+    margin: -6px 0 0;
+  }
+
+  .quiet > button,
+  .quiet > a {
+    justify-content: flex-start;
+    min-height: 48px;
+    padding: 0 var(--space-4);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .bar {
+    min-height: 56px;
+    margin-top: -28px;
+    padding: 5px;
+  }
+
+  .barWatch {
+    display: none;
+  }
+
+  .columns {
+    margin-top: var(--space-6);
+  }
+
+  .bottom {
+    position: fixed;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 10px;
+    z-index: var(--z-header);
+    display: block;
+    padding: 7px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--surface) var(--glass-bar), transparent);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--shadow-glass);
+  }
+}

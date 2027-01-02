@@ -91,3 +91,15 @@
   font-weight: 600;
   text-decoration: none;
 }
+
+/* ---------- The new design ---------- */
+:where(:global([data-design='2'])) .kind {
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:where(:global([data-design='2'])) .region {
+  max-width: none;
+}

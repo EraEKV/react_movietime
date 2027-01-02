@@ -7,7 +7,7 @@ import { aboutTitle, track } from '../../services/analytics'
 import { useTimedState } from '../../shared/hooks/useTimedState'
 import type { TvRequest } from '../../services/tvService'
 import Button from '../../shared/ui/Button/Button'
-import type { ButtonSize } from '../../shared/ui/Button/variants'
+import type { ButtonSize, ButtonVariant } from '../../shared/ui/Button/variants'
 import Toast from '../../shared/ui/Toast/Toast'
 import { loadPlayerChoice } from '../../storage/playerStorage'
 import type { LibraryEntry, LibraryMedia } from '../../types/library'
@@ -20,6 +20,7 @@ interface WatchOnTvButtonProps {
   /** What was chosen on the page: the episode, the player and the voice-over. */
   request?: Pick<TvRequest, 'episode' | 'player' | 'translation' | 'minute'>
   size?: ButtonSize
+  variant?: ButtonVariant
   disabled?: boolean
 }
 
@@ -42,6 +43,7 @@ export default function WatchOnTvButton({
   media,
   request,
   size,
+  variant,
   disabled,
 }: WatchOnTvButtonProps) {
   const { t } = useTranslation('tv', { keyPrefix: 'button' })
@@ -82,6 +84,7 @@ export default function WatchOnTvButton({
       <Button
         icon="tv"
         size={size}
+        variant={variant}
         loading={busy}
         disabled={disabled}
         onClick={() => void send(tv.code)}
