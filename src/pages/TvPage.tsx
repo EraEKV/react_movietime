@@ -12,7 +12,7 @@ import styles from './TvPage.module.css'
 
 /**
  * /tv, opened once in the TV's browser. No header and no sign-in: a code to link the TV, then
- * a waiting screen, then the player over the whole page with whatever the phone sends.
+ * a waiting screen, then whatever the phone sends: what to watch, and the player after OK.
  */
 export default function TvPage() {
   // `catalog` has the words of the picker: asked for here, so opening it doesn't wait for them.
@@ -26,16 +26,14 @@ export default function TvPage() {
   const open = (next: TvView, replace = false) =>
     void navigate('/tv', { state: { view: next }, replace })
 
-  // Something new from the phone: the player at once, with the picker behind it for Back.
-  // Before paint, so the waiting screen isn't seen in between.
+  // Something new from the phone: the picker, never the player at once. Browsers skip history
+  // entries added without a press, so Back from a player opened by itself would miss the picker.
+  // Also after a reload. Before paint, so the waiting screen isn't seen in between.
   const sentAt = now?.sentAt ?? null
   useLayoutEffect(() => {
     if (sentAt === null || shown.current === sentAt) return
-    const reloaded = shown.current === null && view !== undefined
     shown.current = sentAt
-    if (reloaded) return
-    if (!view) open('pick')
-    open('play', view === 'play' || view === 'voice')
+    open('pick', view !== undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new title does this
   }, [sentAt])
 

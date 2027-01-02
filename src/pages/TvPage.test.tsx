@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { LinkedTv } from '../types/tv'
@@ -38,9 +38,21 @@ async function open() {
 }
 
 beforeEach(() => localStorage.clear())
-afterEach(() => watchTv.mockClear())
+afterEach(() => {
+  watchTv.mockClear()
+  vi.unstubAllGlobals()
+})
 
-it('shows a code, then waits, then opens what the phone sends', async () => {
+it('shows a code, then waits, then the picker, and the player only after OK', async () => {
+  // The list of players never answers: the remote has to work without it.
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) =>
+      url.includes('fbphdplay')
+        ? new Promise(() => {})
+        : Promise.resolve(Response.json({ title: 'The Matrix', runtime: 136, overview: '' })),
+    ),
+  )
   await open()
   server('unlinked')
   expect(shownCode()?.replace('-', '')).toBe(watchTv.mock.lastCall?.[0])
@@ -49,7 +61,12 @@ it('shows a code, then waits, then opens what the phone sends', async () => {
   expect(screen.getByRole('heading', { name: 'The TV is ready' })).toBeInTheDocument()
 
   server({ ...film, sentAt: Date.now() })
-  expect(screen.getByTitle('The Matrix')).toHaveAttribute('src', 'https://iframe.cloud/see/301')
+  expect(screen.getByRole('heading', { name: 'The Matrix' })).toBeInTheDocument()
+  expect(screen.queryByTitle('The Matrix')).not.toBeInTheDocument()
+  const watch = screen.getByRole('button', { name: 'Watch the movie' })
+  await waitFor(() => expect(watch).toHaveFocus())
+  fireEvent.click(watch)
+  expect(screen.queryByRole('heading', { name: 'The Matrix' })).not.toBeInTheDocument()
 })
 
 it('does not start what was sent yesterday', async () => {

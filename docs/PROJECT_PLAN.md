@@ -207,7 +207,8 @@ series, two anime, a new series, a film):
 - Nothing is asked ("did you finish?") and nothing is drawn over the video. After it one window under
   the video (on a phone at the bottom) says what was marked: score, next episode, done, undo. Scores
   of episodes can be turned off in Settings.
-- **The TV** opens the player at once. The remote's Back leads to the picker (`components/Tv`), moved
+- **The TV** opens the picker (`components/Tv`) first and the player after OK, because browsers skip
+  history entries added without a press. The remote's Back leads from the video to the picker, moved
   through with the arrows (`utils/remoteKeys.ts`); every step is an entry of the browser's history.
   The TV doesn't know the library: what comes before the episode the phone has sent counts as watched.
 - Known limit: Player 3 remembers the last place itself and offers to continue there. Whoever accepts

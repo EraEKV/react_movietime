@@ -92,8 +92,8 @@ export default function TvPicker({
   const numbers = title.data?.seasons ?? []
   const loaded = useEpisodeRatings(parseMediaKey(now.mediaKey)?.id ?? 0, numbers)
   const seasons = loaded.seasons ?? []
-  const waiting =
-    title.status === 'loading' || players.status === 'loading' || loaded.status === 'loading'
+  // Not for the players: their list can take 18 seconds, and the remote would be dead until then.
+  const waiting = title.status === 'loading' || loaded.status === 'loading'
 
   const last = at ?? now.episode
   const finished = watchedHere(film ? null : last)
