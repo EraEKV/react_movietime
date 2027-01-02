@@ -9,6 +9,7 @@ import {
   type WatchTarget,
 } from '../../utils/watchEnd'
 import styles from './IframePlayer.module.css'
+import { PLAYER_ALLOW, PLAYER_SANDBOX } from './sandbox'
 
 /** One player opened directly, instead of the page that lists them all. */
 export interface PlayerSource {
@@ -41,19 +42,6 @@ interface IframePlayerProps {
 const TICK_MS = 1000
 /** Often enough for another device, and few enough writes. */
 const PLACE_EVERY_MIN = 2
-
-/**
- * What the player page may do. The list leaves out `allow-popups` and
- * `allow-top-navigation*` on purpose: an ad can neither open a tab nor take this page away.
- * The frames inside the player inherit the same limits.
- */
-const SANDBOX = [
-  'allow-scripts',
-  'allow-same-origin',
-  'allow-forms',
-  'allow-presentation',
-  'allow-orientation-lock',
-].join(' ')
 
 /**
  * Without a `source` this is iframe.cloud/see, the page that lists all the players (1, 2, 3, 8…,
@@ -164,9 +152,9 @@ function Frame({
         src={src}
         title={title}
         className={styles.iframe}
-        sandbox={SANDBOX}
+        sandbox={PLAYER_SANDBOX}
         allowFullScreen
-        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+        allow={PLAYER_ALLOW}
         // Player 3 refuses a page that hides its address. Only the site is told, not the title.
         referrerPolicy={source ? 'origin' : 'no-referrer'}
         loading={fullPage ? 'eager' : 'lazy'}

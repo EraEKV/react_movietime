@@ -1,0 +1,105 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-4);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+  /* Below the sticky header when a link leads here. */
+  scroll-margin-top: 88px;
+}
+
+.head {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--on-accent-solid);
+}
+
+.headText {
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.title {
+  composes: titleL from '../../shared/styles/typography.module.css';
+  margin: 0;
+}
+
+.beta {
+  padding: 3px var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent-solid);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.note {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The text comes first here: it is what people agree to. */
+.switch {
+  flex-direction: row-reverse;
+  align-items: flex-start;
+}
+
+.open {
+  margin-top: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .section {
+    padding: var(--space-6);
+  }
+}

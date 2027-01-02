@@ -197,12 +197,48 @@ navigating to a fresh copy starts with fresh state. `ShareDialog` only talks thr
 - "Seen it" saves the title as watched, and watched titles are never suggested. The first answer is
   the same for everybody, so it can come from the cache; when fewer than five of it are left for this
   person, `findUnseen` asks once more with the known titles left out.
+- Only with an account: the server answers 401 to anybody else. A guest sees why and the way to
+  sign in, and comes back to the same wish.
 - An experiment: nothing is sent before the person turns it on in Settings → Experiments
   (`storage/experimentsStorage.ts`, on this device only). Until then `/mood` shows what it is and the
   way to the switch, and keeps the wish. Once on, Home has a block with the field too.
 - Ways in: Home, the last row of the header search, and the phone's menu.
 - The server side is in `api/mood.ts` and `api/_lib/mood*.ts`. In development it needs
   `npm run dev:live` and `VITE_LIVE=true`; there the daily limit is off (`MOOD_NO_LIMITS`).
+
+### Watching together
+
+A room (`/room/<id>`) where a pause, a play and a seek by one person happen for everybody. Up to five
+people, on a computer, with Player 3 only: it is the one that takes commands and tells the time.
+
+- **An experiment** (`together`), like the search by mood: without it there is no button, and an
+  invited person is asked for the consent at the door of the room.
+- **The room decides** (`worker/room.ts`, a Durable Object behind `worker/rooms.ts`; messages in
+  `api/_lib/room.ts`). It holds who is in, who runs the room, what is watched and the chat, and
+  deletes all of it half an hour after the last person has left. Nothing of it is in Firestore.
+- **Few messages.** Players report only changes: the film has begun to move, it stands still, it goes
+  on. The room counts the time itself (`timeAt`), so the object sleeps while everybody just watches.
+- **The player follows** (`utils/roomSync.ts`, used by `components/Room/RoomPlayer.tsx`). The player
+  says the same "pause" for a tap and for our command, so a difference between what it does and what
+  the room wants is the person's wish, unless we have just caused it. A difference in time above
+  1.5 s is corrected by a seek, at most every ten seconds. The server's clock is compared with this
+  device's (`RoomClient.now`).
+- **Adverts** differ from person to person, so "ready" means that the film itself has moved. After a
+  pause right behind the adverts the player shows one more; breaking off within a second of a start is
+  therefore taken for an advert ("loading"), not for a pause.
+- **Waiting.** The film starts when everybody is ready; after 30 s without them. A video that stands
+  for two seconds holds everybody, for 20 s at most. Whoever comes later or reloads catches up.
+- **Who controls:** everybody while there are up to three, otherwise whoever runs the room. Commands
+  carry the number of the state they were made in (`seq`), so a late one is dropped.
+- **Cinema mode** covers the site with the same elements by CSS. The iframe never moves in the page:
+  a moved one would load again.
+- **The call** (`services/callService.ts`, its own chunk) is WebRTC from browser to browser, everybody
+  with everybody; the room only passes on how to connect. In every pair the smaller uid calls. Opus at
+  32 kbit/s, next to nothing in silence and nothing with the microphone off. People in a call learn
+  each other's IP address, as in any direct call.
+- In development it needs `npm run dev:live` in a second terminal and `http://movietime.localhost:5173`
+  (Player 3 refuses plain `localhost`). Two people need two browsers: the player doesn't start in two
+  windows of one.
 
 ### Friends
 

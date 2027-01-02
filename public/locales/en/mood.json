@@ -41,7 +41,6 @@
   "byTitle": "Looking for a specific title? Search by title",
   "limitTitle": "That’s all the new searches for today",
   "limitBody": "They start again at {{time}}. Searches you’ve already made still open.",
-  "limitGuest": "Signed-in people get more searches a day.",
   "catalog": "Browse the catalogue",
   "offline": "You’re offline. Your request is kept.",
   "errorTitle": "Couldn’t get results",
@@ -51,5 +50,10 @@
     "body": "A language model picks films from your description. It can be slow or wrong, so you choose whether to try it: turn it on in Settings, and it will also appear on Home.",
     "action": "Turn on in Settings"
   },
-  "open": "Open"
+  "open": "Open",
+  "account": {
+    "title": "You need an account for this",
+    "body": "Every search is answered by a language model, and there are only so many a day for everybody. So it works after signing in. It’s free, and your wish will still be here.",
+    "action": "Sign in"
+  }
 }

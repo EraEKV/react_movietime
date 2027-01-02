@@ -13,6 +13,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useExperiment } from '../hooks/useExperiment'
 import { useLibrary } from '../hooks/useLibrary'
 import { findUnseen, MoodLimitError, type MoodWish } from '../services/moodService'
+import { loadHomeShape } from '../storage/homeShapeStorage'
 import { useOnlineStatus } from '../shared/hooks/useOnlineStatus'
 import { useRequest } from '../shared/hooks/useRequest'
 import { cx } from '../shared/lib/cx'
@@ -26,12 +27,18 @@ const LONG_WAIT_MS = 12_000
 /**
  * /mood: films and series for a wish in free words. The wish, the removed labels and the
  * refinements live in the address, so Back undoes a step and returns to the same list.
- * An experiment: it works once turned on in Settings, until then the page says how.
+ * An experiment for people with an account: it works once turned on in Settings, until then the
+ * page says how.
  */
 export default function MoodPage() {
   const on = useExperiment('mood')
   const [params] = useSearchParams()
-  return on ? <MoodSearch /> : <MoodInvite query={params.get('q') ?? ''} />
+  const { status, user } = useAuth()
+  // While the session is being restored: whoever was here last time, so that nothing is replaced.
+  const [last] = useState(loadHomeShape)
+  const guest = status === 'loading' ? last.signedIn === false : !user
+  if (on && !guest) return <MoodSearch />
+  return <MoodInvite query={params.get('q') ?? ''} guest={guest} />
 }
 
 function MoodSearch() {
@@ -50,7 +57,7 @@ function MoodSearch() {
     exclude: [],
   }
   const key = JSON.stringify(wish)
-  // The daily limit depends on who asks, and what was watched is not offered: both come first.
+  // The search needs the account, and what was watched is not offered: both come first.
   // A library that failed to load is no reason to refuse the search.
   const waiting = query !== '' && (auth === 'loading' || library.status === 'loading')
   const request = useRequest(query && !waiting ? key : null, (text, signal) =>
@@ -141,13 +148,7 @@ function MoodSearch() {
       {query && (
         <div className={styles.results}>
           {loading && <Waiting key={key} />}
-          {request.status === 'error' && (
-            <Failure
-              error={request.error}
-              guest={auth !== 'authenticated'}
-              retry={request.reload}
-            />
-          )}
+          {request.status === 'error' && <Failure error={request.error} retry={request.reload} />}
           {request.status === 'success' &&
             (request.data.items.length > 0 ? (
               <MoodResults key={key} wish={wish} result={request.data} />
@@ -190,7 +191,7 @@ function Waiting() {
   )
 }
 
-function Failure({ error, guest, retry }: { error: Error; guest: boolean; retry: () => void }) {
+function Failure({ error, retry }: { error: Error; retry: () => void }) {
   const { t, i18n } = useTranslation('mood')
   const online = useOnlineStatus()
   if (error instanceof MoodLimitError) {
@@ -198,9 +199,8 @@ function Failure({ error, guest, retry }: { error: Error; guest: boolean; retry:
       hour: '2-digit',
       minute: '2-digit',
     })
-    const body = [t('limitBody', { time }), guest && t('limitGuest')].filter(Boolean).join(' ')
     return (
-      <MoodNote title={t('limitTitle')} body={body}>
+      <MoodNote title={t('limitTitle')} body={t('limitBody', { time })}>
         <ButtonLink to="/movies">{t('catalog')}</ButtonLink>
       </MoodNote>
     )

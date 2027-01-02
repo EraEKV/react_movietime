@@ -18,6 +18,7 @@ import {
   type Unsubscribe,
   type WriteBatch,
 } from 'firebase/firestore'
+import { isRoomId } from '../../api/_lib/room'
 import type { FriendEvent } from '../types/friends'
 import type { AppNotification } from '../types/notifications'
 import type { MemberRole, SharedCollection } from '../types/sharing'
@@ -121,6 +122,11 @@ function toNotification(id: string, data: DocumentData): AppNotification | null 
   if (data.type === 'friend') {
     const event = FRIEND_EVENTS.find((e) => e === data.event)
     return event ? { ...notice, type: 'friend', event, fromUid: String(data.fromUid ?? '') } : null
+  }
+  if (data.type === 'room') {
+    const roomId = String(data.roomId ?? '')
+    const targetTitle = String(data.targetTitle ?? '')
+    return isRoomId(roomId) ? { ...notice, type: 'room', roomId, targetTitle } : null
   }
   const base = {
     ...notice,

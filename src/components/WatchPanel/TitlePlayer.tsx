@@ -24,6 +24,7 @@ import PlayerPicker from '../EpisodePicker/PlayerPicker'
 import PlayerTip from '../EpisodePicker/PlayerTip'
 import SeasonTabs from '../EpisodePicker/SeasonTabs'
 import IframePlayer from '../IframePlayer/IframePlayer'
+import TogetherButton from '../Room/TogetherButton'
 import WatchOnTvButton from '../Tv/WatchOnTvButton'
 import PickerSkeleton, { ControlsSkeleton } from './PickerSkeleton'
 import Playing from './Playing'
@@ -227,6 +228,14 @@ export default function TitlePlayer({ kp, kpId, media, series }: TitlePlayerProp
               translation: player ? translation : (choice?.translation ?? null),
               minute,
             }}
+          />
+          <TogetherButton
+            media={media}
+            kpId={kpId}
+            players={listing ? null : list}
+            episode={selected}
+            translation={choice?.translation ?? null}
+            minute={minute}
           />
         </div>
         {time && player && (

@@ -1,0 +1,97 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { Provider } from 'react-redux'
+import { MemoryRouter, Route, Routes } from 'react-router'
+import { beforeEach, expect, it, vi } from 'vitest'
+import { setExperiment } from '../storage/experimentsStorage'
+import { store } from '../store/store'
+
+const state = vi.hoisted(() => ({
+  me: null as { uid: string; name: string; email: string } | null,
+  peek: vi.fn(),
+  coarse: false,
+}))
+vi.mock('../hooks/useFriends', () => ({ useMe: () => state.me }))
+vi.mock('../shared/hooks/useMediaQuery', () => ({ useMediaQuery: () => state.coarse }))
+vi.mock('../shared/hooks/useFetch', () => ({ useFetch: () => ({ status: 'loading', data: null }) }))
+vi.mock('../components/Room/Room', () => ({ default: () => <p>Inside</p> }))
+vi.mock('../services/roomService', async (original) => ({
+  ...(await original<object>()),
+  peekRoom: state.peek,
+}))
+import { RoomError } from '../services/roomService'
+import RoomPage from './RoomPage'
+
+const ID = 'a'.repeat(20)
+const ROOM = {
+  video: {
+    mediaKey: 'movie_603',
+    title: 'The Matrix',
+    kpId: 301,
+    episode: null,
+    translation: null,
+  },
+  owner: 'Dana',
+  people: ['Dana'],
+  full: false,
+}
+const show = (id = ID) =>
+  render(
+    <Provider store={store}>
+      <MemoryRouter initialEntries={[`/room/${id}`]}>
+        <Routes>
+          <Route path="/room/:id" element={<RoomPage />} />
+        </Routes>
+      </MemoryRouter>
+    </Provider>,
+  )
+
+beforeEach(() => {
+  sessionStorage.clear()
+  setExperiment('together', true)
+  state.me = { uid: 'me', name: 'Me', email: 'me@x.kz' }
+  state.coarse = false
+  state.peek.mockReset().mockResolvedValue(ROOM)
+})
+
+it('asks for the consent to the beta test first, then shows who invites', async () => {
+  setExperiment('together', false)
+  show()
+  expect(state.peek).not.toHaveBeenCalled()
+  await userEvent.click(screen.getByRole('button', { name: 'Turn on and continue' }))
+  expect(await screen.findByText('Dana invites you to watch together')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Come in' }))
+  expect(screen.getByText('Inside')).toBeInTheDocument()
+})
+
+it('comes straight back after a reload', async () => {
+  sessionStorage.setItem('movietime.room.v1', ID)
+  show()
+  expect(await screen.findByText('Inside')).toBeInTheDocument()
+})
+
+it('needs a confirmed email', () => {
+  state.me = null
+  show()
+  expect(screen.getByRole('link', { name: 'Confirm the email' })).toHaveAttribute(
+    'href',
+    `/verify-email?redirect=${encodeURIComponent(`/room/${ID}`)}`,
+  )
+})
+
+it('says on a phone that a computer is needed', () => {
+  state.coarse = true
+  show()
+  expect(screen.getByText(/only on a computer/)).toBeInTheDocument()
+})
+
+it('says why a room can’t be entered', async () => {
+  state.peek.mockRejectedValueOnce(new RoomError('gone'))
+  show()
+  expect(await screen.findByText('This room is closed')).toBeInTheDocument()
+  state.peek.mockResolvedValueOnce({ ...ROOM, full: true })
+  show()
+  expect(await screen.findByText('The room is full')).toBeInTheDocument()
+  show('short')
+  expect(screen.getAllByText('This room is closed')).toHaveLength(2)
+})

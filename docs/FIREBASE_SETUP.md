@@ -111,7 +111,7 @@ npm run emulators                       # Auth :9099, Firestore :8180, project d
 VITE_USE_EMULATORS=true npm run dev     # the dev app talks to the emulators, not to Firebase
 ```
 
-Online status and search by mood need the real Worker, which `vite` doesn't run. The language model
+Online status, rooms for watching together and search by mood need the real Worker, which `vite` doesn't run. The language model
 always runs at Cloudflare, so sign in once with `npx wrangler login`; its free daily allowance is shared
 with production. In two terminals:
 
@@ -120,7 +120,8 @@ npm run dev:live              # the Worker on :8787, with secrets from .env.loca
 VITE_LIVE=true npm run dev    # the dev app connects to it
 ```
 
-Without `VITE_LIVE` the dev app works as usual and shows no status. To use it with the emulators add
+Rooms work without `VITE_LIVE`, the Worker alone is enough. Without it the dev app works as usual and
+shows no status. To use it with the emulators add
 `--var FIRESTORE_EMULATOR_HOST:127.0.0.1:8180 --var FIREBASE_AUTH_EMULATOR_HOST:127.0.0.1:9099` and a
 `FIREBASE_SERVICE_ACCOUNT` whose `project_id` is `demo-movietime`.
 
@@ -155,7 +156,8 @@ project is connected to the repository and builds `main`.
   token, server only: `api/tmdb` adds it to requests, so it never reaches the browser),
   `OMDB_API_KEY` (ratings of other sites, free at omdbapi.com), `UPSTASH_REDIS_REST_URL` and
   `UPSTASH_REDIS_REST_TOKEN` (a shared cache for them, free at upstash.com, optional), `VAPID_PRIVATE_KEY`,
-  `FIREBASE_SERVICE_ACCOUNT`.
+  `FIREBASE_SERVICE_ACCOUNT`, `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` (the voice call, optional: Cloudflare →
+  Realtime → TURN Server; without them people on some networks don't hear each other).
 - **Build variables** (Settings → Build → Variables): every `VITE_FIREBASE_*` value, because Vite
   inlines `VITE_*` variables at build time, so an old build doesn't see new values. Redeploy
   after changing them.

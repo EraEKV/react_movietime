@@ -7,7 +7,6 @@ import {
   type MoodRequest,
   type MoodResult,
   parseMoodAnswer,
-  PER_GUEST,
   PER_USER,
   readMoodRequest,
   refined,
@@ -17,8 +16,9 @@ import { cacheGet, cacheSet, countUp } from './_lib/redis.js'
 import { tmdbToken } from './_lib/tmdb.js'
 
 // POST /api/mood { query, language, without?, exclude? }: titles for a wish in free words.
-// One answer costs about 25 of the 10,000 neurons Cloudflare gives a day for free, so the same
-// request is answered from Redis for a week, and new ones are counted per person and in total.
+// Only for people with an account. One answer costs about 25 of the 10,000 neurons Cloudflare gives
+// a day for free, so the same request is answered from Redis for a week, and new ones are counted
+// per person and in total.
 
 /** The Worker's AI binding (wrangler.jsonc). `vite` alone has none: see `npm run dev:live`. */
 export interface MoodEnv {
@@ -42,24 +42,13 @@ async function hash(text: string): Promise<string> {
 const today = () => new Date().toISOString().slice(0, 10)
 const nextMidnight = () => new Date(Date.parse(today()) + 24 * 60 * 60 * 1000).toISOString()
 
-/** Who is asking, for the daily count: the account, or a hash of the address for a guest. */
-async function asker(request: Request): Promise<{ id: string; limit: number }> {
-  const env = readEnv()
-  const token = bearer(request)
-  const caller = env && token ? await verifyToken(env, token).catch(() => null) : null
-  if (caller) return { id: caller.uid, limit: PER_USER }
-  const address = request.headers.get('cf-connecting-ip') ?? 'unknown'
-  return { id: `guest:${await hash(`${today()}|${address}`)}`, limit: PER_GUEST }
-}
-
 /** Counts this request; false when the person or everybody together is over the limit. */
-async function allowed(request: Request): Promise<boolean> {
+async function allowed(uid: string): Promise<boolean> {
   // Only wrangler.dev.jsonc sets this: trying things out shouldn't use up the day.
   if (process.env.MOOD_NO_LIMITS === 'true') return true
-  const { id, limit } = await asker(request)
-  const mine = await countUp(`mood:count:${today()}:${id}`, TWO_DAYS_S)
+  const mine = await countUp(`mood:count:${today()}:${uid}`, TWO_DAYS_S)
   // Refused before the total is touched, so one person can't use up everyone's day.
-  if (mine !== null && mine > limit) return false
+  if (mine !== null && mine > PER_USER) return false
   const all = await countUp(`mood:count:${today()}`, TWO_DAYS_S)
   // Without Redis nothing is counted: Cloudflare's own daily limit still stops the spending.
   return all === null || all <= IN_TOTAL
@@ -82,7 +71,11 @@ const isResult = (value: unknown): value is MoodResult =>
 
 export async function POST(request: Request, env?: MoodEnv): Promise<Response> {
   const token = tmdbToken()
-  if (!env?.AI || !token) return json({ error: 'not-configured' }, 503)
+  const firebase = readEnv()
+  if (!env?.AI || !token || !firebase) return json({ error: 'not-configured' }, 503)
+  const idToken = bearer(request)
+  const caller = idToken ? await verifyToken(firebase, idToken) : null
+  if (!caller) return json({ error: 'unauthenticated' }, 401)
   const wish = readMoodRequest(await readJson(request))
   if (!wish) return json({ error: 'bad-request' }, 400)
 
@@ -90,7 +83,7 @@ export async function POST(request: Request, env?: MoodEnv): Promise<Response> {
   const cached = await cacheGet(key, CACHE_TIMEOUT_MS)
   if (isResult(cached)) return json(cached)
 
-  if (!(await allowed(request))) {
+  if (!(await allowed(caller.uid))) {
     return json({ error: 'daily-limit', resetsAt: nextMidnight() }, 429)
   }
 

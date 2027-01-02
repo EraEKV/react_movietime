@@ -365,6 +365,13 @@ A third kind, `type: "friend"`, written in the same batch as the change it is ab
 Other fields: `fromUid`, `fromName`, `createdAt`, `readAt`, as above. Ending a friendship or a
 close friendship sends nothing. Rules: `validFriendNotice`.
 
+### `notifications/{notificationId}`: invitation to a room
+
+`type: "room"`, written only by the server (`worker/rooms.ts`) after it has checked that the two are
+friends and the sender is in the room. Clients can't create it. Fields: `toUid`, `roomId`,
+`targetTitle` (in the sender's language), `fromUid`, `fromName`, `createdAt`, `readAt`. The room itself
+is not in Firestore: see "Watching together" in [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ### `friendships/{uidA}_{uidB}`: friendship
 
 The smaller uid comes first, so a pair has one document. It exists = the two are friends.
@@ -708,7 +715,7 @@ Sessions are queried inside one plan by `date` (single-field index, created auto
 | `movietime.home.v1`        | `storage/homeShapeStorage.ts`     | Home's last layout: signed in or not, sizes and counts, no titles     |
 | `movietime.player.v1`      | `storage/playerStorage.ts`        | The player and the translation picked last                            |
 | `movietime.watch.v1`       | `storage/watchSettingsStorage.ts` | Spoilers hidden, scores after episodes, the tip about Player 3 closed |
-| `movietime.experiments.v1` | `storage/experimentsStorage.ts`   | Experiments turned on, e.g. `mood`                                    |
+| `movietime.experiments.v1` | `storage/experimentsStorage.ts`   | Experiments turned on: `mood`, `together`                             |
 | `movietime.watchlist.v1`   | (legacy)                          | Migrated to the library once, then removed                            |
 
 ### Sessions that overlap

@@ -94,10 +94,8 @@ export function createWatchTracker({
   }
 }
 
-/** What Player 3 posts to the page around it; null for everything else it sends. */
-export function readPlayerMessage(
-  data: unknown,
-): { type: 'play' | 'pause' | 'time'; seconds: number } | null {
+/** One message of Player 3 to the page around it; null for everything else it sends. */
+export function readPlayerEvent(data: unknown): { event: string; seconds: number } | null {
   let message = data
   if (typeof data === 'string') {
     try {
@@ -109,8 +107,18 @@ export function readPlayerMessage(
   if (typeof message !== 'object' || message === null) return null
   const { event, time } = message as { event?: unknown; time?: unknown }
   if (typeof time !== 'number' || !Number.isFinite(time) || time < 0) return null
-  if (event === 'play' || event === 'pause') return { type: event, seconds: time }
-  return event === 'timeupdate' ? { type: 'time', seconds: time } : null
+  return typeof event === 'string' ? { event, seconds: time } : null
+}
+
+/** Only what tells where the video is. */
+export function readPlayerMessage(
+  data: unknown,
+): { type: 'play' | 'pause' | 'time'; seconds: number } | null {
+  const message = readPlayerEvent(data)
+  if (!message) return null
+  const { event, seconds } = message
+  if (event === 'play' || event === 'pause') return { type: event, seconds }
+  return event === 'timeupdate' ? { type: 'time', seconds } : null
 }
 
 /** iPhones open any video in the system's own player, which the page can't see closing. */

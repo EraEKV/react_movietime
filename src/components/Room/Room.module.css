@@ -1,0 +1,502 @@
+/* The video never changes its place in the page: a moved iframe would load again. Cinema mode
+   and the folded panel only change the sizes around it. */
+.room {
+  --panel-width: 380px;
+  /* What is above and below the video: it must fit the window together with its line. */
+  --around: 240px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel-width);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.folded {
+  --panel-width: 64px;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(100%, calc((100dvh - var(--around)) * 16 / 9));
+  min-width: 0;
+  margin: 0 auto;
+}
+
+.video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: #000;
+}
+
+.iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.videoNote {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  background: var(--surface-sunken);
+}
+
+/* ---------- The line under the video: always as high ---------- */
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 52px;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.lineIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--text-muted);
+}
+
+.lineText {
+  display: -webkit-box;
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.time {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lineAside {
+  flex: none;
+  padding-right: var(--space-2);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* ---------- Under it ---------- */
+.under {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Right under the line, over the title. */
+.under > [role='dialog'] {
+  top: 0;
+}
+
+.about {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  composes: titleL from '../../shared/styles/typography.module.css';
+  margin: 0;
+}
+
+.note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* ---------- The panel ---------- */
+.panel,
+.rail {
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-4));
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--header-height) - var(--space-16));
+  min-height: 480px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.panelTitle {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.people {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--space-2) 0;
+  list-style: none;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: 2px var(--space-3) 2px var(--space-4);
+}
+
+.who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plus {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 50%;
+  color: var(--text-muted);
+}
+
+.tabs {
+  flex: none;
+  padding: 0 var(--space-1);
+}
+
+.tabPanel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* ---------- The call: as high in every state ---------- */
+.voice {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 68px;
+  margin: 0 var(--space-3) var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.voiceIcon {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.face {
+  display: inline-flex;
+  flex: none;
+  border-radius: 50%;
+}
+
+/* The row says "Talking" in words as well. */
+.talking {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--success);
+}
+
+/* ---------- Chat ---------- */
+.chat {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  margin: 0;
+  padding: var(--space-4);
+  overflow: hidden auto;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+
+/* Few lines stand at the bottom, by the field. */
+.log > :first-child {
+  margin-top: auto;
+}
+
+.log:focus-visible {
+  outline-offset: -2px;
+}
+
+.message {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.bubble {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.author {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+
+.words {
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.event {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  color: var(--text-subtle);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.below {
+  position: absolute;
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.write {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 var(--space-3) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.write:focus-within {
+  border-color: var(--accent);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.input::placeholder {
+  color: var(--text-subtle);
+}
+
+/* ---------- Episodes and the voice-over ---------- */
+.choose {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  padding: var(--space-4);
+}
+
+.episodes {
+  flex: 1;
+  min-height: 0;
+}
+
+.chooseFoot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ---------- Folded ---------- */
+.rail {
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+
+.railRoom {
+  flex: 1;
+}
+
+.unread {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.unread:hover {
+  background: var(--surface-hover);
+}
+
+.count {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent-solid);
+  font-size: 11px;
+  line-height: 18px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ---------- Cinema mode: the whole window of the browser ---------- */
+.kino {
+  --around: 148px;
+
+  position: fixed;
+  z-index: var(--z-overlay);
+  inset: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0 var(--space-4);
+  padding: 0 var(--space-4) var(--space-4);
+  background: var(--bg);
+}
+
+.kinoHead {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--space-3);
+  height: 60px;
+}
+
+.kinoTitle {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.space {
+  flex: 1;
+}
+
+.key {
+  color: var(--text-subtle);
+  font: inherit;
+  font-size: 12px;
+}
+
+.kino .panel,
+.kino .rail {
+  position: static;
+  height: 100%;
+  min-height: 0;
+}
+
+/* Only the window after watching is needed from here. */
+.kino .under > :not([role='dialog']) {
+  display: none;
+}
+
+.kino .under > [role='dialog'] {
+  top: auto;
+  bottom: 64px;
+}
+
+@media (max-width: 1023px) {
+  .room:not(.kino) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .room:not(.kino) .panel {
+    position: static;
+    height: 560px;
+  }
+
+  .room:not(.kino) .rail {
+    position: static;
+    flex-direction: row;
+    height: 64px;
+    min-height: 0;
+    padding: 0 var(--space-3);
+  }
+
+  .kino {
+    --panel-width: 320px;
+  }
+
+  .kino.folded {
+    --panel-width: 64px;
+  }
+}

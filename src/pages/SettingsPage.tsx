@@ -49,9 +49,10 @@ export default function SettingsPage() {
 
   // Links from elsewhere land on their card: #calendar (the planner), #experiments (/mood).
   useEffect(() => {
-    if (hash === '#calendar' || hash === '#experiments') {
-      document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'center' })
-    }
+    if (hash === '#calendar')
+      document.getElementById('calendar')?.scrollIntoView({ block: 'center' })
+    // Higher than a phone's screen: its heading has to be in view.
+    if (hash === '#experiments') document.getElementById('experiments')?.scrollIntoView()
   }, [hash, user])
 
   if (!user) return null // ProtectedRoute guarantees a user here.
@@ -107,6 +108,8 @@ export default function SettingsPage() {
           </div>
         </div>
       </Card>
+
+      <ExperimentSettings />
 
       <Card as="section" aria-labelledby="appearance-title">
         <div className={styles.section}>
@@ -173,17 +176,6 @@ export default function SettingsPage() {
               {t('settings.calendar.title')}
             </h2>
             <CalendarFeed key={user.uid} uid={user.uid} />
-          </div>
-        </Card>
-      </div>
-
-      <div id="experiments">
-        <Card as="section" aria-labelledby="experiments-title">
-          <div className={styles.section}>
-            <h2 id="experiments-title" className={styles.sectionTitle}>
-              {t('settings.experiments.title')}
-            </h2>
-            <ExperimentSettings />
           </div>
         </Card>
       </div>

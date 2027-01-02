@@ -161,9 +161,8 @@ How it works in detail: [DATA_MODEL.md → Sharing](DATA_MODEL.md#sharing-and-ro
   plans. Both have to agree; either one ends it for both at once.
 - Removing a friend removes all of this. Lists and plans shared by email stay shared.
 
-**Idea, not built: watching together.** A shared room where pause, play and seek by one person happen
-for everybody. Checked on 2027-01-02: Player 3 takes commands from the page (see the table below), so
-this is possible with it. The room itself can use the WebSocket connection that online status has.
+**Watching together** (an experiment, see [ARCHITECTURE.md](ARCHITECTURE.md)): a room for up to five
+people where pause, play and seek by one person happen for everybody, with a chat and a voice call.
 
 **The player** embeds `iframe.cloud/see/<id>`, the page that lists all the players of a title
 (1, 2, 3, 8…). The other page, `/iframe/<id>`, has one plain player and a link to `/see`, so it only
@@ -362,6 +361,7 @@ Vitest + React Testing Library + jsdom, `npm test`:
 | `/users/:uid`           | `UserPage`         | protected | ✓    |
 | `/friends/:uid`         | `FriendPage`       | protected | ✓    |
 | `/friends/invite/:code` | `FriendInvitePage` | protected | ✓    |
+| `/room/:id`             | `RoomPage`         | protected | ✓    |
 | `/offline`              | `OfflinePage`      | public    | ✓    |
 | `*`                     | `NotFoundPage`     | public    |      |
 
@@ -447,8 +447,9 @@ Ideas in the order they make sense; what is done is crossed out.
 1. ~~**Episode picker** before the player starts~~: done (end of section 3.6.1).
 2. ~~A WebSocket connection~~: done, for online status (`worker/person.ts`). Next uses: text chat,
    reactions and the signals that set up a voice call.
-3. **A room for watching together**: text and voice chat and a shared countdown work with any
-   player. Shared play, pause and seek work with Player 3, which takes commands (section 3.6.1).
+3. ~~**Watching together**~~: a first version is done, for the beta test only. Later: a phone (an iPhone
+   needs a check first: does the player take commands there, and can the room be seen beside the
+   video), reactions, a history of rooms.
 4. **Search by mood in free words**: a first version is done: `/mood` and `POST /api/mood`. The look is not final.
    - Workers AI (`@cf/google/gemma-4-26b-a4b-it`) turns the words into limits, labels and ten titles,
      each with a reason. It was the best of six models on 18 requests in three languages: it follows
@@ -457,10 +458,16 @@ Ideas in the order they make sense; what is done is crossed out.
      running time, years, type and country there. When fewer than six are left, the catalogue adds
      titles by the same limits; those have no reason (`why: null`).
    - A new wish takes 4-12 seconds, sometimes longer; a repeated one comes from Redis at once.
-5. **Another database**: Neon (Postgres) with Prisma behind our own server code, instead of
+5. **What needs an account.** The costly and the social parts do, looking around doesn't.
+   - Needs one: watching together, search by mood and everything else with a language model, friends,
+     lists and plans, sending to the TV, going on from another device.
+   - Open to everybody: the catalogue, pages of titles and people, search, the player, a library on
+     this device. This is what makes people stay, and what search engines see.
+   - `POST /api/mood` answers 401 without an account, and `/mood` says why and leads to sign-in.
+6. **Another database**: Neon (Postgres) with Prisma behind our own server code, instead of
    Firestore. About 4000 lines of services, the rules and the data would have to move, so it waits
    until there is a real need. A cache such as Redis would be a separate service.
-6. **A page with all UI components, `/ui`**, only in development (not in the production build), right
+7. **A page with all UI components, `/ui`**, only in development (not in the production build), right
    before the redesign. Buttons, fields, cards, chips, toasts, empty and error states next to each
    other, in every state, with switches for the theme and the language, so a change of colours or
    spacing is seen everywhere at once. Storybook was considered and is too much for one person and

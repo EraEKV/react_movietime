@@ -89,6 +89,8 @@ role, and a shared movie marathon lets friends like and suggest films.
 - ✅ **Friends**: invite someone with a personal link or by email, see who is online, and open each
   other's public lists and plans. **Close friends** share everything (library, all lists, the whole
   planner), only when both agree; either one ends it for both at once. Enforced by Firestore rules.
+- ✅ **Watching together** (beta): a room where pause, play and seek work for everybody, with a chat
+  and a voice call. Up to five people, on a computer.
 - ✅ **Users**: find people by name, open their public lists and add them as friends. You appear there
   only after you choose to.
 - ✅ **Watch on TV**: open `/tv` in the TV’s browser, scan the QR code once, then press _Watch on
@@ -181,20 +183,20 @@ cp .env.example .env.local   # fill in the values, see below
 npm run dev
 ```
 
-| Script                  | Description                                                    |
-| ----------------------- | -------------------------------------------------------------- |
-| `npm run dev`           | Start the dev server                                           |
-| `npm run build`         | Type-check, then production build to `dist/`                   |
-| `npm run typecheck`     | Type-check with `tsc -b`                                       |
-| `npm run preview`       | Serve the production build                                     |
-| `npm run lint`          | Lint with ESLint                                               |
-| `npm run format`        | Format with Prettier                                           |
-| `npm run format:check`  | Check formatting                                               |
-| `npm test`              | Run all tests once (Vitest)                                    |
-| `npm run test:watch`    | Run tests in watch mode                                        |
-| `npm run check:locales` | Check that en / ru / kk dictionaries match                     |
-| `npm run dev:live`      | The Worker locally, for online status (docs/FIREBASE_SETUP.md) |
-| `npm run emulators`     | Local Firebase emulators (needs Java 21)                       |
+| Script                  | Description                                                              |
+| ----------------------- | ------------------------------------------------------------------------ |
+| `npm run dev`           | Start the dev server                                                     |
+| `npm run build`         | Type-check, then production build to `dist/`                             |
+| `npm run typecheck`     | Type-check with `tsc -b`                                                 |
+| `npm run preview`       | Serve the production build                                               |
+| `npm run lint`          | Lint with ESLint                                                         |
+| `npm run format`        | Format with Prettier                                                     |
+| `npm run format:check`  | Check formatting                                                         |
+| `npm test`              | Run all tests once (Vitest)                                              |
+| `npm run test:watch`    | Run tests in watch mode                                                  |
+| `npm run check:locales` | Check that en / ru / kk dictionaries match                               |
+| `npm run dev:live`      | The Worker locally, for online status and rooms (docs/FIREBASE_SETUP.md) |
+| `npm run emulators`     | Local Firebase emulators (needs Java 21)                                 |
 
 ### Tests
 
@@ -253,6 +255,7 @@ project, which is handy for trying security rules without touching production da
 | `VITE_EMAILS_ENABLED`, `RESEND_API_KEY`, `RESEND_FROM`        |    no    | Emails; off, they need a domain of your own                |
 | `VITE_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` |    no    | Web Push keys (the private key is a secret)                |
 | `FIREBASE_SERVICE_ACCOUNT`                                    |    no    | Firebase Admin JSON for the push endpoints (secret)        |
+| `TURN_KEY_ID`, `TURN_KEY_API_TOKEN`                           |    no    | Cloudflare's relay for voice calls in a room (secrets)     |
 | `FIREBASE_AUTH_HOST`                                          |   prod   | Host that `/__/*` is proxied to (set in `wrangler.jsonc`)  |
 
 `.env.local` is git-ignored. All of these values end up in the client bundle, which is
@@ -391,7 +394,7 @@ Deployed on **Cloudflare Workers** from `main`: https://react-movietime.kokenaoe
   (`not_found_handling`), so deep links work on refresh. Only `/api/*` and `/__/*` run code
   (`run_worker_first`, `worker/index.ts`); everything else is served by Cloudflare itself.
 - Plain settings are `vars` in `wrangler.jsonc`; secrets (`TMDB_TOKEN`, `OMDB_API_KEY`,
-  `VAPID_PRIVATE_KEY`, `FIREBASE_SERVICE_ACCOUNT`) are set in the Cloudflare dashboard, because a
+  `VAPID_PRIVATE_KEY`, `FIREBASE_SERVICE_ACCOUNT`, `TURN_KEY_ID`, `TURN_KEY_API_TOKEN`) are set in the Cloudflare dashboard, because a
   deploy replaces any variable set there.
 - `public/_headers` sets the cache lifetimes of the static files.
 - Firebase (Auth + Firestore) is a hosted backend. `/__/*` is proxied to it so that Google
