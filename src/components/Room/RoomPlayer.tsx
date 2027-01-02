@@ -67,6 +67,7 @@ export default function RoomPlayer(props: RoomPlayerProps) {
     })
 
     let known: RoomView | null = null
+    let start: ReturnType<typeof setTimeout> | undefined
     let open = false
     function listen() {
       const snapshot = client.getSnapshot()
@@ -79,6 +80,10 @@ export default function RoomPlayer(props: RoomPlayerProps) {
       const mine = latest?.take === take ? latest : null
       sync.update(mine && { take, play: mine.play, control: canControl(mine, me) })
       if (open && !before) sync.greet()
+      // Exactly on time: waiting for the next tick would leave everybody a little apart.
+      clearTimeout(start)
+      const wait = mine ? mine.play.since - client.now() : 0
+      if (wait > 0) start = setTimeout(() => sync.tick(), wait)
     }
     listen()
     const stopListening = client.subscribe(listen)
@@ -116,6 +121,7 @@ export default function RoomPlayer(props: RoomPlayerProps) {
     return () => {
       stopListening()
       clearInterval(timer)
+      clearTimeout(start)
       window.removeEventListener('message', handleMessage)
       document.removeEventListener('visibilitychange', handleHide)
       tellPlace(1)

@@ -382,9 +382,9 @@ export class Room {
 
   // ---------- the video ----------
 
-  private set(room: RoomState, phase: RoomPhase, at: number) {
-    const starts = phase === 'playing' && room.play.phase !== 'playing'
-    const since = this.now() + (starts ? LEAD_MS : 0)
+  /** `lead`: everybody stands and is to start at the same moment. */
+  private set(room: RoomState, phase: RoomPhase, at: number, lead = false) {
+    const since = this.now() + (lead ? LEAD_MS : 0)
     room.play = { phase, at: Math.max(0, at), since, seq: room.play.seq + 1 }
     room.waitSince = phase === 'holding' ? this.now() : null
   }
@@ -413,13 +413,13 @@ export class Room {
         await this.begin(room)
       } else room.waitSince ??= this.now()
     } else if (phase === 'holding' && this.stalled(room).length === 0) {
-      this.set(room, members.length > 0 ? 'playing' : 'paused', at)
+      this.set(room, members.length > 0 ? 'playing' : 'paused', at, true)
     }
   }
 
   /** The film really goes: everybody is ready, or those who are don't wait any longer. */
   private async begin(room: RoomState) {
-    this.set(room, 'playing', room.play.at)
+    this.set(room, 'playing', room.play.at, true)
     room.started = true
     await this.write(room, { kind: 'started' })
   }
@@ -450,7 +450,10 @@ export class Room {
     return true
   }
 
-  /** Goes on, or waits first for somebody whose video is standing. */
+  /**
+   * Goes on, or waits first for somebody whose video is standing. At once: the one who pressed
+   * play is playing already, and every moment the others lose here stays between them.
+   */
   private resume(room: RoomState, at: number) {
     this.set(room, this.stalled(room).length > 0 ? 'holding' : 'playing', at)
   }
@@ -463,7 +466,7 @@ export class Room {
       if (member.status !== 'ready') member.patientUntil = this.now() + PATIENCE_MS
     }
     if (phase === 'waiting') await this.begin(room)
-    else this.set(room, 'playing', at)
+    else this.set(room, 'playing', at, true)
     return true
   }
 
