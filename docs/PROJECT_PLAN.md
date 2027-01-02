@@ -161,9 +161,8 @@ How it works in detail: [DATA_MODEL.md → Sharing](DATA_MODEL.md#sharing-and-ro
   plans. Both have to agree; either one ends it for both at once.
 - Removing a friend removes all of this. Lists and plans shared by email stay shared.
 
-**Idea, not built: watching together.** A shared room where pause, play and seek by one person happen
-for everybody. Checked on 2027-01-02: Player 3 takes commands from the page (see the table below), so
-this is possible with it. The room itself can use the WebSocket connection that online status has.
+**Watching together** (an experiment, see [ARCHITECTURE.md](ARCHITECTURE.md)): a room for up to five
+people where pause, play and seek by one person happen for everybody, with a chat and a voice call.
 
 **The player** embeds `iframe.cloud/see/<id>`, the page that lists all the players of a title
 (1, 2, 3, 8…). The other page, `/iframe/<id>`, has one plain player and a link to `/see`, so it only
@@ -362,6 +361,7 @@ Vitest + React Testing Library + jsdom, `npm test`:
 | `/users/:uid`           | `UserPage`         | protected | ✓    |
 | `/friends/:uid`         | `FriendPage`       | protected | ✓    |
 | `/friends/invite/:code` | `FriendInvitePage` | protected | ✓    |
+| `/room/:id`             | `RoomPage`         | protected | ✓    |
 | `/offline`              | `OfflinePage`      | public    | ✓    |
 | `*`                     | `NotFoundPage`     | public    |      |
 
@@ -447,21 +447,9 @@ Ideas in the order they make sense; what is done is crossed out.
 1. ~~**Episode picker** before the player starts~~: done (end of section 3.6.1).
 2. ~~A WebSocket connection~~: done, for online status (`worker/person.ts`). Next uses: text chat,
    reactions and the signals that set up a voice call.
-3. **Watching together** (next, `feat/watch-together`). A room for a film or an episode: pause, play
-   and seek by one person happen for everybody.
-   - Only with Player 3: the only one that takes commands and tells the time (section 3.6.1). A title
-     without it can't be opened in a room.
-   - Only with an account, the invited person as well. The link brings them back after signing in.
-   - It starts when the video is ready for everybody: whoever is first waits. Ads differ from person
-     to person, so "ready" means the time in the player has begun to move.
-   - When somebody's video stops to load (its time stands still without a pause), the others are paused
-     until it goes on. To decide: after how many seconds, and how long to wait for somebody who is gone.
-   - Everybody is kept within about a second of each other by seeking.
-   - Up to three people: all of them control the video. More: only the one who opened the room.
-   - Live data goes through a Durable Object, as online status does.
-   - Later: reactions, a chat (noisy with many people, so maybe only reactions then), the phone as a
-     remote for the TV.
-   - To check first: an iPhone (the first tap on "play" is probably needed there) and the TV.
+3. ~~**Watching together**~~: a first version is done, for the beta test only. Later: a phone (an iPhone
+   needs a check first: does the player take commands there, and can the room be seen beside the
+   video), reactions, a history of rooms.
 4. **Search by mood in free words**: a first version is done: `/mood` and `POST /api/mood`. The look is not final.
    - Workers AI (`@cf/google/gemma-4-26b-a4b-it`) turns the words into limits, labels and ten titles,
      each with a reason. It was the best of six models on 18 requests in three languages: it follows
