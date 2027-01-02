@@ -1,5 +1,5 @@
 // What Google Analytics is told about an address. Ours carry things that are nobody else's
-// business: a friend's email (/signup?email=), a TV code (/tv/link?code=), a friend's invite code, and the ids of
+// business: a friend's email (/signup?email=), a TV code (/tv/link?code=), a friend's invite code, the id of a room, and the ids of
 // lists and plans, which are all it takes to open a shared one. So only known routes get through, ids
 // that work as keys are cut, and of the query only the campaign tags (utm_*) stay.
 
@@ -36,6 +36,7 @@ export function analyticsPath(pathname: string): string {
   if (/^\/library\/[^/]+\/edit$/.test(path)) return '/library/id/edit'
   if (/^\/friends\/[^/]+$/.test(path)) return '/friends/id'
   if (/^\/users\/[^/]+$/.test(path)) return '/users/id'
+  if (/^\/room\/[^/]+$/.test(path)) return '/room/id'
   if (/^\/friends\/invite\/[^/]+$/.test(path)) return '/friends/invite/code'
   return '/not-found'
 }

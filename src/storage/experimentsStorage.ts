@@ -1,7 +1,7 @@
 // Features a person has agreed to try, saved on this device only: no account data, no rules.
 export const EXPERIMENTS_KEY = 'movietime.experiments.v1'
 
-const EXPERIMENTS = ['mood'] as const
+const EXPERIMENTS = ['mood', 'together'] as const
 export type Experiment = (typeof EXPERIMENTS)[number]
 
 const listeners = new Set<() => void>()

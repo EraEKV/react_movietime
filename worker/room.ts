@@ -383,7 +383,8 @@ export class Room {
   // ---------- the video ----------
 
   private set(room: RoomState, phase: RoomPhase, at: number) {
-    const since = this.now() + (phase === 'playing' ? LEAD_MS : 0)
+    const starts = phase === 'playing' && room.play.phase !== 'playing'
+    const since = this.now() + (starts ? LEAD_MS : 0)
     room.play = { phase, at: Math.max(0, at), since, seq: room.play.seq + 1 }
     room.waitSince = phase === 'holding' ? this.now() : null
   }

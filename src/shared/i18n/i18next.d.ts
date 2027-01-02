@@ -13,6 +13,7 @@ import type notifications from '../../../public/locales/en/notifications.json'
 import type person from '../../../public/locales/en/person.json'
 import type planner from '../../../public/locales/en/planner.json'
 import type profile from '../../../public/locales/en/profile.json'
+import type room from '../../../public/locales/en/room.json'
 import type sharing from '../../../public/locales/en/sharing.json'
 import type tv from '../../../public/locales/en/tv.json'
 
@@ -35,6 +36,7 @@ declare module 'i18next' {
       person: typeof person
       planner: typeof planner
       profile: typeof profile
+      room: typeof room
       sharing: typeof sharing
       tv: typeof tv
     }

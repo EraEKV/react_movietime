@@ -28,6 +28,8 @@ interface Events {
   next_episode: Title
   watch_on_tv: Title
   tv_linked: undefined
+  open_room: Title
+  join_room: undefined
   add_to_library: { content_type: MediaType }
   rate: { content_type: MediaType }
   search: undefined

@@ -43,6 +43,7 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const ProfileLayout = lazy(() => import('./components/Layout/ProfileLayout'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
+const RoomPage = lazy(() => import('./pages/RoomPage'))
 const TvPage = lazy(() => import('./pages/TvPage'))
 const TvLinkPage = lazy(() => import('./pages/TvLinkPage'))
 const OfflinePage = lazy(() => import('./pages/OfflinePage'))
@@ -142,6 +143,7 @@ export default function App() {
               </Route>
               <Route path=":uid" element={<UserPage />} />
             </Route>
+            <Route path="room/:id" element={<RoomPage />} />
             <Route path="tv/link" element={<TvLinkPage />} />
             <Route path="profile" element={<ProfileLayout />}>
               <Route index element={<ProfilePage />} />

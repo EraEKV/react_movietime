@@ -74,6 +74,7 @@ const NAMESPACES = [
   'person',
   'planner',
   'profile',
+  'room',
   'sharing',
 ] as const satisfies readonly (keyof CustomTypeOptions['resources'])[]
 
