@@ -623,7 +623,7 @@ the results for the current query.
 | JS/CSS/HTML, icons, locales | Workbox precache (`src/sw.ts`) | Revisioned by the build; `cleanupOutdatedCaches()` drops old entries on activate     |
 | Navigations                 | `NavigationRoute`              | Answered with the cached `/assets/shell.html`; falls back to `/offline`              |
 | `/api/tmdb/*` (same origin) | `tmdb-api`, NetworkFirst       | 5 s network timeout, 200 entries, max age 1 day                                      |
-| `image.tmdb.org`            | `tmdb-images`, CacheFirst      | 300 entries, 30 days, opaque responses accepted                                      |
+| `image.tmdb.org`            | `tmdb-posters`, CacheFirst     | 300 entries, 30 days; asked with CORS, or Chrome counts ~7 MB for each               |
 | `/assets/*` (chunks, fonts) | `app-files`, CacheFirst        | Hashed file names; fonts are self-hosted (`@fontsource-variable`), no Google Fonts   |
 | Firestore                   | Persistent local cache         | Multi-tab; snapshots come from IndexedDB first, offline writes are queued and synced |
 | Guest library, preferences  | `localStorage`                 | Written on change; `storage` events keep tabs in sync                                |
