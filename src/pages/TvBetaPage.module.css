@@ -1,0 +1,27 @@
+/* The pointer only follows the remote here: the focus shows where we are. */
+.beta:not(:has(iframe)),
+.beta:not(:has(iframe)) * {
+  cursor: none;
+}
+
+.report {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: 18px;
+  line-height: 28px;
+  pointer-events: none;
+}
+
+.beta:has(iframe) .report {
+  display: none;
+}

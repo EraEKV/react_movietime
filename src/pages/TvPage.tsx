@@ -15,7 +15,7 @@ import styles from './TvPage.module.css'
  * /tv, opened once in the TV's browser. No header and no sign-in: a code to link the TV, then
  * a waiting screen, then whatever the phone sends: what to watch, and the player after OK.
  */
-export default function TvPage() {
+export default function TvPage({ base = '/tv' }: { base?: '/tv' | '/tvbeta' }) {
   // `catalog` has the words of the picker: asked for here, so opening it doesn't wait for them.
   const { t } = useTranslation(['tv', 'catalog'])
   const { code, linked, now, failed } = useTvReceiver()
@@ -25,7 +25,7 @@ export default function TvPage() {
   useWakeLock()
 
   const open = (next: TvView, replace = false) =>
-    void navigate('/tv', { state: { view: next }, replace })
+    void navigate(base, { state: { view: next }, replace })
 
   // In an app on the TV (Media Station X) nobody else turns Back into going back. From the first
   // screen it returns to the app's own menu.
