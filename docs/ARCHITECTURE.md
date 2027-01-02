@@ -236,7 +236,7 @@ people, on a computer, with Player 3 only: it is the one that takes commands and
   with everybody; the room only passes on how to connect. In every pair the smaller uid calls. Opus at
   32 kbit/s, next to nothing in silence and nothing with the microphone off. People in a call learn
   each other's IP address, as in any direct call.
-- In development it needs `npm run dev:live`, `VITE_LIVE=true` and `http://movietime.localhost:5173`
+- In development it needs `npm run dev:live` in a second terminal and `http://movietime.localhost:5173`
   (Player 3 refuses plain `localhost`). Two people need two browsers: the player doesn't start in two
   windows of one.
 
