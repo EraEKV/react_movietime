@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router'
@@ -7,6 +7,7 @@ import { useTvReceiver } from '../hooks/useTvReceiver'
 import { useWakeLock } from '../hooks/useWakeLock'
 import Icon from '../shared/ui/Icon/Icon'
 import { LogoMark } from '../shared/ui/Logo/Logo'
+import { isBackKey } from '../utils/remoteKeys'
 import { formatTvCode, tvLinkUrl } from '../utils/tv'
 import styles from './TvPage.module.css'
 
@@ -25,6 +26,18 @@ export default function TvPage() {
 
   const open = (next: TvView, replace = false) =>
     void navigate('/tv', { state: { view: next }, replace })
+
+  // In an app on the TV (Media Station X) nobody else turns Back into going back. From the first
+  // screen it returns to the app's own menu.
+  useEffect(() => {
+    const handle = (event: KeyboardEvent) => {
+      if (!isBackKey(event)) return
+      event.preventDefault()
+      window.history.back()
+    }
+    window.addEventListener('keydown', handle)
+    return () => window.removeEventListener('keydown', handle)
+  }, [])
 
   // Something new from the phone: the picker, never the player at once. Browsers skip history
   // entries added without a press, so Back from a player opened by itself would miss the picker.

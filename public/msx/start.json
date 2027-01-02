@@ -1,0 +1,6 @@
+{
+  "name": "Movietime",
+  "version": "1.0.0",
+  "parameter": "content:https://react-movietime.kokenaoerasyl.workers.dev/msx/home.json",
+  "action": "link:https://react-movietime.kokenaoerasyl.workers.dev/tv"
+}

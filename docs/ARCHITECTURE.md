@@ -278,6 +278,14 @@ people, on a computer, with Player 3 only: it is the one that takes commands and
   (Player 3 refuses plain `localhost`). Two people need two browsers: the player doesn't start in two
   windows of one.
 
+### Movietime in an app on the TV
+
+A page can't switch off the pointer of a Samsung browser, which keeps the arrow keys. Media Station X
+from the TV's store opens an address in its own web view, where the keys reach the page: it reads
+`public/msx/start.json`, and the `link:` in it leads to `/tv`. Its `parameter` is required, so
+`home.json` is a screen with one button, for coming back. Back is an ordinary key there
+(`isBackKey`).
+
 ### Friends
 
 - **Two ways in:** a personal link (`/friends/invite/<code>`, survives sign-up and sign-in through
