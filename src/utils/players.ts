@@ -94,7 +94,7 @@ export function playerUrl(
     url.searchParams.set('episode', String(episode.episode))
   }
   const start = START_PARAM[player.number]
-  if (start && minute > 0) url.searchParams.set(start, String(minute * 60))
+  if (start && minute > 0) url.searchParams.set(start, String(Math.round(minute * 60)))
   return url.href
 }
 

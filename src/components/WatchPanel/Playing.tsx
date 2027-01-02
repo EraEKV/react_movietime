@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Season } from '../../hooks/useEpisodeRatings'
-import { useLibrary, useLibraryEntry } from '../../hooks/useLibrary'
+import { useWatchedMark } from '../../hooks/useWatchedMark'
 import { useWatchSettings } from '../../hooks/useWatchSettings'
 import { aboutTitle, track } from '../../services/analytics'
 import { loadWatchTarget } from '../../services/playbackService'
@@ -11,16 +11,10 @@ import Button from '../../shared/ui/Button/Button'
 import Icon from '../../shared/ui/Icon/Icon'
 import SelectField from '../../shared/ui/SelectField/SelectField'
 import { useAppDispatch } from '../../store/hooks'
-import {
-  markEpisodeWatched,
-  markMovieWatched,
-  savePlace,
-  type UndoWatched,
-} from '../../store/watchedThunks'
+import { savePlace } from '../../store/watchedThunks'
 import type { LibraryMedia } from '../../types/library'
 import type { EpisodeRef, Player, PlayerChoice } from '../../types/player'
-import { episodeAfter, firstNumber, progressAt } from '../../utils/episodes'
-import { episodeKey } from '../../utils/library'
+import { episodeAfter, firstNumber } from '../../utils/episodes'
 import { mediaKey } from '../../utils/media'
 import { playerUrl, reportsTime, toPlayerEpisode } from '../../utils/players'
 import type { WatchSignal } from '../../utils/watchEnd'
@@ -77,10 +71,8 @@ export default function Playing({
 }: PlayingProps) {
   const { t } = useTranslation(['catalog', 'common'])
   const dispatch = useAppDispatch()
-  const { update } = useLibrary()
   const { rateEpisodes } = useWatchSettings()
   const key = mediaKey(media.mediaType, media.tmdbId)
-  const entry = useLibraryEntry(key)
 
   // Player 3 goes on to the next episode by itself: the address stays, this moves.
   const [current, setCurrent] = useState(opened)
@@ -88,7 +80,6 @@ export default function Playing({
   const [after, setAfter] = useState<'finished' | 'maybe' | null>(null)
   /** The last minute the player has told, to open another one there. */
   const lastMinute = useRef(minute)
-  const [undo, setUndo] = useState<{ run: UndoWatched } | null>(null)
 
   const film = media.mediaType === 'movie'
   const episode =
@@ -103,21 +94,11 @@ export default function Playing({
     loadWatchTarget(key, episode, signal),
   )
   const watched = current !== null && marks.isWatched(current)
+  const watchedMark = useWatchedMark({ media, series, seasons, current })
+  const undo = watchedMark.takeBack
 
   async function mark() {
-    if (!known) return
-    let done: UndoWatched | null
-    if (film) {
-      done = await dispatch(markMovieWatched(media))
-    } else {
-      if (!current || !series) return
-      const progress = progressAt(series.sizes, current, firstNumber(seasons, current.season))
-      done = await dispatch(
-        markEpisodeWatched(media, progress, series.over && isLast(seasons, current)),
-      )
-    }
-    // Null: marked before. The way back from the first mark stays.
-    if (done) setUndo({ run: done })
+    if (known) await watchedMark.mark()
   }
 
   function handlePlace(at: number) {
@@ -145,7 +126,7 @@ export default function Playing({
       case 'next':
         lastMinute.current = 0
         setAfter(null)
-        setUndo(null)
+        watchedMark.forget()
         // Past the last known episode nobody can say what is playing.
         setCurrent(following && toRef(following))
         if (following) setSeason(following.season)
@@ -153,8 +134,7 @@ export default function Playing({
   }
 
   function takeBack() {
-    void undo?.run()
-    setUndo(null)
+    undo?.()
     setAfter(null)
   }
 
@@ -165,23 +145,6 @@ export default function Playing({
     onOpen(toRef(following))
   }
 
-  function rate(value: number | null) {
-    if (film) return void update(key, { score: value })
-    if (!current || !entry) return
-    const { [episodeKey(current.season, current.episode)]: _old, ...others } = entry.episodeScores
-    void update(key, {
-      episodeScores:
-        value === null
-          ? others
-          : { ...others, [episodeKey(current.season, current.episode)]: value },
-    })
-  }
-
-  const score = film
-    ? (entry?.score ?? null)
-    : current
-      ? (entry?.episodeScores[episodeKey(current.season, current.episode)] ?? null)
-      : null
   const shown = seasons.find((item) => item.number === season)
 
   return (
@@ -248,7 +211,11 @@ export default function Playing({
               current ? t('pick.watchedEpisode', { code: codeOf(current) }) : t('pick.afterFilm')
             }
             note={film ? media.title : following ? episode?.name : t('pick.afterLast')}
-            score={film || rateEpisodes ? { value: score, onChange: rate } : undefined}
+            score={
+              film || rateEpisodes
+                ? { value: watchedMark.score, onChange: watchedMark.rate }
+                : undefined
+            }
             next={
               following
                 ? {
@@ -297,14 +264,6 @@ export default function Playing({
         </div>
       )}
     </div>
-  )
-}
-
-/** The very last episode of all the regular seasons, aired or not. */
-function isLast(seasons: Season[], ref: EpisodeRef): boolean {
-  const last = seasons[seasons.length - 1]
-  return (
-    last?.number === ref.season && last.episodes[last.episodes.length - 1]?.number === ref.episode
   )
 }
 
