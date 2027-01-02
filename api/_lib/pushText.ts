@@ -128,3 +128,19 @@ export function friendMessage(locale: Locale, kind: FriendPushKind, from: string
     tag: `friend:${kind}:${from.slice(0, 80)}`,
   }
 }
+
+const ROOM_TITLE = {
+  en: (name: string) => `${name} invites you to watch together`,
+  ru: (name: string) => `${name} зовёт смотреть вместе`,
+  kk: (name: string) => `${name} бірге көруге шақырады`,
+} satisfies Record<Locale, (name: string) => string>
+
+/** An invitation to a room for watching together. */
+export function roomMessage(locale: Locale, p: { from: string; title: string; id: string }) {
+  return {
+    title: ROOM_TITLE[locale](p.from.slice(0, 80) || 'Movietime'),
+    body: p.title.slice(0, 120),
+    url: `/room/${p.id}`,
+    tag: `room:${p.id}`,
+  }
+}

@@ -3,16 +3,20 @@
 // reach this code:
 //   /api/*   the same handlers as in api/ (they take a Request and return a Response)
 //   /api/live the WebSocket of a signed-in person (worker/live.ts), held by a Durable Object.
+//   /api/room a room for watching together (worker/rooms.ts), a Durable Object as well.
 //   /__/*    Firebase's auth helper pages, proxied so that sign-in works on our own domain.
 // Handlers are imported on demand, so one that cannot start here only fails its own route.
 
 import type { MoodEnv } from '../api/mood.js'
 import { LIVE_PATH } from '../api/_lib/live.js'
+import { ROOM_PATH } from '../api/_lib/room.js'
 import { cachedTmdb } from './cache.js'
 import { connect, type LiveEnv } from './live.js'
+import { handleRoom, type RoomEnv } from './rooms.js'
 
-// Cloudflare finds the Durable Object's class among the exports of this file.
+// Cloudflare finds the classes of Durable Objects among the exports of this file.
 export { PersonObject } from './live.js'
+export { RoomObject } from './rooms.js'
 
 /** `env` is for the few handlers that use a binding of the Worker (api/mood.ts). */
 type Handler = (request: Request, env: Env) => Response | Promise<Response>
@@ -22,7 +26,7 @@ interface ExecutionContext {
   waitUntil(promise: Promise<unknown>): void
 }
 
-interface Env extends LiveEnv, MoodEnv {
+interface Env extends LiveEnv, RoomEnv, MoodEnv {
   ASSETS: { fetch: (request: Request) => Promise<Response> }
   FIREBASE_AUTH_HOST: string
 }
@@ -64,11 +68,12 @@ export default {
       return fetch(new Request(upstream, request))
     }
 
-    if (url.pathname === LIVE_PATH) {
+    const live = url.pathname === LIVE_PATH
+    if (live || url.pathname === ROOM_PATH || url.pathname.startsWith(`${ROOM_PATH}/`)) {
       try {
-        return await connect(request, env)
+        return await (live ? connect(request, env) : handleRoom(request, url, env))
       } catch (error) {
-        console.error(`${LIVE_PATH} failed`, error)
+        console.error(`${live ? LIVE_PATH : ROOM_PATH} failed`, error)
         return Response.json({ error: 'server-error' }, { status: 500 })
       }
     }

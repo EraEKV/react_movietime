@@ -17,9 +17,18 @@
     "run_worker_first": ["/api/*", "/__/*"],
   },
   // One object per signed-in person: it holds the WebSockets of their open pages (worker/live.ts).
+  // And one per room for watching together (worker/rooms.ts).
   // SQLite-backed, the only kind the free plan has. Never edit an old migration, add a new one.
-  "durable_objects": { "bindings": [{ "name": "PEOPLE", "class_name": "PersonObject" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PersonObject"] }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "PEOPLE", "class_name": "PersonObject" },
+      { "name": "ROOMS", "class_name": "RoomObject" },
+    ],
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["PersonObject"] },
+    { "tag": "v2", "new_sqlite_classes": ["RoomObject"] },
+  ],
   // The language model behind "Find by mood" (api/mood.ts): 10,000 neurons a day are free.
   "ai": { "binding": "AI" },
   // Plain settings live here: a deploy replaces any variable set in the dashboard, so the

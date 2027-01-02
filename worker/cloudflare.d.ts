@@ -24,6 +24,7 @@ declare module 'cloudflare:workers' {
       get<T>(key: string): Promise<T | undefined>
       put(key: string, value: unknown): Promise<void>
       delete(key: string): Promise<boolean>
+      deleteAll(): Promise<void>
       setAlarm(time: number): Promise<void>
     }
     waitUntil(promise: Promise<unknown>): void

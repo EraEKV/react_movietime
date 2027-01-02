@@ -10,7 +10,15 @@
   "compatibility_flags": ["nodejs_compat"],
   "dev": { "port": 8787 },
   "vars": { "MOOD_NO_LIMITS": "true" },
-  "durable_objects": { "bindings": [{ "name": "PEOPLE", "class_name": "PersonObject" }] },
+  "durable_objects": {
+    "bindings": [
+      { "name": "PEOPLE", "class_name": "PersonObject" },
+      { "name": "ROOMS", "class_name": "RoomObject" },
+    ],
+  },
   "ai": { "binding": "AI", "remote": true },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PersonObject"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["PersonObject"] },
+    { "tag": "v2", "new_sqlite_classes": ["RoomObject"] },
+  ],
 }
