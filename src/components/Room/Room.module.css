@@ -582,6 +582,23 @@
   background: var(--surface-hover);
 }
 
+/* Shown a moment later, so that an ordinary message doesn't blink. */
+.sending {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.unsent {
+  animation: unsent 1ms 600ms both;
+}
+
+@keyframes unsent {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Somebody has come in: a small ticket with its stub torn off. */
 .event[data-event='joined'] {
   flex-wrap: nowrap;

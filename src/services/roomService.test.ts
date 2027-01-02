@@ -108,4 +108,44 @@ describe('RoomClient', () => {
     expect(socket.sent.at(-1)).toBe('{"type":"leave"}')
     expect(socket.readyState).toBe(WebSocket.CLOSED)
   })
+
+  const texts = (socket: FakeSocket) => socket.sent.filter((text) => text.includes('"text"'))
+
+  it('keeps a message until the room has it', () => {
+    client.say('u', ' hi ')
+    expect(texts(latest())).toEqual(['{"type":"text","text":"hi"}'])
+    expect(client.getSnapshot().unsent).toEqual(['hi'])
+    // The same words of somebody else are not mine.
+    latest().say({ type: 'log', entries: [{ ...line(2, 'hi'), uid: 'other' }] })
+    expect(client.getSnapshot().unsent).toEqual(['hi'])
+    latest().say({ type: 'log', entries: [line(3, 'hi')] })
+    expect(client.getSnapshot().unsent).toEqual([])
+  })
+
+  it('sends a message again when the connection was dead', async () => {
+    client.say('u', 'a')
+    await vi.advanceTimersByTimeAsync(3000 + 1000)
+    expect(FakeSocket.all).toHaveLength(2)
+    latest().open()
+    // The old line with the same words is not this message.
+    latest().say({ type: 'hello', now: 0, room, log: [line(1, 'a')] })
+    expect(texts(latest())).toHaveLength(1)
+  })
+
+  it('does not send twice what arrived before the connection broke', async () => {
+    client.say('u', 'b')
+    await vi.advanceTimersByTimeAsync(3000 + 1000)
+    latest().open()
+    latest().say({ type: 'hello', now: 0, room, log: [line(1, 'a'), line(2, 'b')] })
+    expect(texts(latest())).toHaveLength(0)
+    expect(client.getSnapshot().unsent).toEqual([])
+  })
+
+  it('looks at once whether the connection is alive when the page is shown again', async () => {
+    latest().say('pong')
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(latest().sent.at(-1)).toBe('ping')
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(client.getSnapshot().status).toBe('lost')
+  })
 })

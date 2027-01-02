@@ -245,6 +245,13 @@ people, on a phone too (being tried), with Player 3 only: it is the one that tak
 - **Adverts** differ from person to person, so "ready" means that the film itself has moved. After a
   pause right behind the adverts the player shows one more; breaking off within a second of a start is
   therefore taken for an advert ("loading"), not for a pause.
+- **A deaf player** (`utils/playerEar.ts`): Player 3 sometimes loads without its messages, so it plays
+  but the room sees "loading". It is asked for the length right after it has loaded; after three
+  seconds of silence it is opened again, three times at most. A film that stops on the way without a
+  word gets a pause and a play after eight seconds (`NUDGE_MS`): "play" alone does nothing then.
+- **Messages of the chat** stay on the page as "Sending…" until they come back in the log, and go out
+  again after a reconnect: a phone cuts connections without telling the page. Writing one, or coming
+  back to the page, checks the connection at once.
 - **Waiting.** The film starts when everybody is ready; after 30 s without them. A video that stands
   for two seconds holds everybody, for 20 s at most. Whoever comes later or reloads catches up.
 - **Who controls:** everybody while there are up to three, otherwise whoever runs the room. Commands
