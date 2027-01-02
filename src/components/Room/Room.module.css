@@ -217,6 +217,37 @@
   min-height: 0;
 }
 
+/* ---------- The call: as high in every state ---------- */
+.voice {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 68px;
+  margin: 0 var(--space-3) var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.voiceIcon {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.face {
+  display: inline-flex;
+  flex: none;
+  border-radius: 50%;
+}
+
+/* The row says "Talking" in words as well. */
+.talking {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--success);
+}
+
 /* ---------- Chat ---------- */
 .chat {
   position: relative;
@@ -350,13 +381,16 @@
   padding: var(--space-3) 0;
 }
 
+.railRoom {
+  flex: 1;
+}
+
 .unread {
   position: relative;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-top: auto;
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
@@ -456,10 +490,6 @@
     height: 64px;
     min-height: 0;
     padding: 0 var(--space-3);
-  }
-
-  .room:not(.kino) .unread {
-    margin: 0 0 0 auto;
   }
 
   .kino {

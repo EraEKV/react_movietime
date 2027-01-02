@@ -10,6 +10,7 @@ import { episodeCode, formatRuntime } from '../../shared/lib/format'
 import Banner from '../../shared/ui/Banner/Banner'
 import Button from '../../shared/ui/Button/Button'
 import Dialog from '../../shared/ui/Dialog/Dialog'
+import Switch from '../../shared/ui/Switch/Switch'
 import { rememberRoom } from '../../storage/roomStorage'
 import type { LibraryMedia } from '../../types/library'
 import type { EpisodeRef, Player } from '../../types/player'
@@ -77,6 +78,7 @@ function CreateRoom({
   const { t } = useTranslation('room')
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
+  const [voice, setVoice] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const key = mediaKey(media.mediaType, media.tmdbId)
   const voiceOver = pickTranslation(player, translation)?.name ?? null
@@ -88,7 +90,7 @@ function CreateRoom({
     try {
       const id = await createRoom(
         { mediaKey: key, title: media.title, kpId, episode, translation: voiceOver },
-        { voice: false, at: minute * 60 },
+        { voice, at: minute * 60 },
       )
       // Whoever opens the room doesn't have to knock at its door.
       rememberRoom(id)
@@ -115,6 +117,12 @@ function CreateRoom({
           {from && ` · ${t('create.from', { time: from })}`}
         </dd>
       </dl>
+      <Switch
+        label={t('create.call')}
+        description={t('create.callNote')}
+        checked={voice}
+        onChange={setVoice}
+      />
       {error && (
         <div role="alert">
           <Banner tone="warning">{error}</Banner>

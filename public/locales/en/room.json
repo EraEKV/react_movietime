@@ -71,7 +71,8 @@
     "places": "{{count}} of {{max}}",
     "chat": "Chat",
     "episodes": "Episodes",
-    "video": "Voice-over"
+    "video": "Voice-over",
+    "ownerYou": "You run the room"
   },
   "status": {
     "loading": "Loading",
@@ -156,5 +157,24 @@
     "errorBody": "The list of players sometimes goes silent for a few seconds. We’ll ask again by ourselves.",
     "noBest": "There is no Player 3 here any more",
     "retry": "Try again"
+  },
+  "call": {
+    "title": "Voice chat",
+    "note": "Better with headphones: the film’s sound can echo.",
+    "join": "Join",
+    "connecting": "Connecting…",
+    "on_one": "In the call: {{count}}",
+    "on_other": "In the call: {{count}}",
+    "onNote": "The microphone is on",
+    "mutedYou": "The microphone is off",
+    "mute": "Turn the microphone off",
+    "unmute": "Turn the microphone on",
+    "leave": "Leave",
+    "denied": "No access to the microphone. Allow it in the browser and try again.",
+    "no-mic": "No microphone was found.",
+    "failed": "The call didn’t connect. Check the connection.",
+    "talking": "Talking",
+    "muted": "Microphone off",
+    "unreachable": "No sound: the connection failed"
   }
 }

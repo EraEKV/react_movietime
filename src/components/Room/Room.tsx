@@ -6,6 +6,7 @@ import { useEpisodeRatings } from '../../hooks/useEpisodeRatings'
 import { useNow } from '../../hooks/useFriends'
 import { useKinopoiskSearch } from '../../hooks/useKinopoiskSearch'
 import { useLibraryEntry } from '../../hooks/useLibrary'
+import { useRoomCall } from '../../hooks/useRoomCall'
 import { useWatchedMark } from '../../hooks/useWatchedMark'
 import { useWatchSettings } from '../../hooks/useWatchSettings'
 import { aboutTitle, track } from '../../services/analytics'
@@ -66,6 +67,7 @@ export default function Room({ id, me, mediaKey, kpId, onComeBack }: RoomProps) 
   }, [client])
   const { status, reason, room, log } = useSyncExternalStore(client.subscribe, client.getSnapshot)
   useNow(1000)
+  const call = useRoomCall(client, me)
 
   // ---------- the title ----------
   const { mediaType, id: tmdbId } = parseMediaKey(mediaKey) ?? { mediaType: 'movie', id: 0 }
@@ -345,6 +347,8 @@ export default function Room({ id, me, mediaKey, kpId, onComeBack }: RoomProps) 
           folded={folded}
           onFold={(value) => look({ folded: value })}
           unread={seen === null ? 0 : texts(seen)}
+          call={call}
+          onAllowCall={(on) => client.send({ type: 'voice-allowed', on })}
           onRemove={(uid) => client.send({ type: 'remove', uid })}
           onLeave={leave}
           onClose={() => client.send({ type: 'close' })}

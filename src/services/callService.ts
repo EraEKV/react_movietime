@@ -1,0 +1,307 @@
+import type { RoomClientMessage, RoomView } from '../../api/_lib/room'
+
+// The voice call of a room. The browsers talk to each other directly (WebRTC), everybody with
+// everybody; the room only passes on how to connect, and Cloudflare's relay (TURN) helps when two
+// networks don't let each other in. Loaded when somebody presses "Join": the browser encodes the
+// voice itself, outside of our JavaScript.
+
+/** Clear speech; much less starts to be heard, more is wasted. */
+const VOICE_BITS = 32_000
+/** Louder than this is talking (0..1). */
+const TALKING = 0.02
+const LEVELS_MS = 250
+/** One syllable keeps the mark for a moment, so it doesn't blink. */
+const TALKING_MS = 700
+
+export type CallState = 'off' | 'connecting' | 'on' | 'denied' | 'no-mic' | 'failed'
+
+export interface CallSnapshot {
+  state: CallState
+  muted: boolean
+  /** Who is talking now, me included. */
+  talking: readonly string[]
+  /** In the call, but their browser and this one can't reach each other. */
+  unreachable: readonly string[]
+}
+
+export const NO_CALL: CallSnapshot = { state: 'off', muted: false, talking: [], unreachable: [] }
+
+type Signal =
+  | { description: RTCSessionDescriptionInit }
+  | { candidate: RTCIceCandidateInit }
+  /** Only one side of a pair offers; the other one asks it to do so again. */
+  | { again: true }
+
+interface Peer {
+  connection: RTCPeerConnection
+  /** Null until the two have agreed on a line for the sound. */
+  sender: RTCRtpSender | null
+  audio: HTMLAudioElement
+  /** Candidates that came before the description they belong to. */
+  early: RTCIceCandidateInit[]
+  talkedAt: number
+}
+
+export interface CallDeps {
+  me: string
+  send: (message: RoomClientMessage) => void
+  iceServers: () => Promise<RTCIceServer[]>
+  onChange: (snapshot: CallSnapshot) => void
+}
+
+/**
+ * Opus for speech: one channel, a repair for lost packets, and next to nothing sent in silence.
+ * The browsers read these wishes from the session's description.
+ */
+export function speechOnly(sdp: string): string {
+  const opus = /a=rtpmap:(\d+) opus\/48000/i.exec(sdp)?.[1]
+  if (!opus) return sdp
+  const wishes = `stereo=0;useinbandfec=1;usedtx=1;maxaveragebitrate=${VOICE_BITS}`
+  const line = new RegExp(`(a=fmtp:${opus} )([^\\r\\n]*)`)
+  if (!line.test(sdp)) {
+    return sdp.replace(
+      new RegExp(`(a=rtpmap:${opus} [^\\r\\n]*)`),
+      `$1\r\na=fmtp:${opus} ${wishes}`,
+    )
+  }
+  return sdp.replace(line, (_all, start: string, old: string) => {
+    const kept = old
+      .split(';')
+      .filter((part) => !/^(stereo|useinbandfec|usedtx|maxaveragebitrate)=/.test(part.trim()))
+    return start + [...kept, wishes].join(';')
+  })
+}
+
+const isSignal = (data: unknown): data is Signal => typeof data === 'object' && data !== null
+
+export class RoomCall {
+  private readonly deps: CallDeps
+  private snapshot = NO_CALL
+  private mic: MediaStream | null = null
+  private servers: RTCIceServer[] = []
+  private readonly peers = new Map<string, Peer>()
+  private others: string[] = []
+  private levels: ReturnType<typeof setInterval> | undefined
+  private context: AudioContext | null = null
+  private meter: AnalyserNode | null = null
+  private talkedAt = 0
+
+  constructor(deps: CallDeps) {
+    this.deps = deps
+  }
+
+  private show(changes: Partial<CallSnapshot>) {
+    this.snapshot = { ...this.snapshot, ...changes }
+    this.deps.onChange(this.snapshot)
+  }
+
+  async join(): Promise<void> {
+    if (this.snapshot.state === 'connecting' || this.snapshot.state === 'on') return
+    this.show({ ...NO_CALL, state: 'connecting' })
+    try {
+      const [mic, servers] = await Promise.all([
+        navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        }),
+        this.deps.iceServers(),
+      ])
+      // Left while the browser was asking for the microphone.
+      if (!this.isConnecting()) return mic.getTracks().forEach((t) => t.stop())
+      this.mic = mic
+      this.servers = servers
+    } catch (error) {
+      const name = error instanceof DOMException ? error.name : ''
+      const state =
+        name === 'NotAllowedError' ? 'denied' : name === 'NotFoundError' ? 'no-mic' : 'failed'
+      return this.show({ state })
+    }
+    this.measure()
+    this.show({ state: 'on' })
+    this.announce()
+    this.meet()
+  }
+
+  leave() {
+    if (this.snapshot.state === 'on') this.deps.send({ type: 'voice', state: null })
+    this.hangUp()
+    this.show(NO_CALL)
+  }
+
+  private hangUp() {
+    clearInterval(this.levels)
+    for (const uid of [...this.peers.keys()]) this.part(uid)
+    this.mic?.getTracks().forEach((track) => track.stop())
+    this.mic = null
+    this.meter = null
+    void this.context?.close()
+    this.context = null
+  }
+
+  setMuted(muted: boolean) {
+    const track = this.track()
+    if (!track) return
+    track.enabled = !muted
+    // Without a track nothing at all is sent, not even silence.
+    for (const { sender } of this.peers.values()) void sender?.replaceTrack(muted ? null : track)
+    this.show({ muted })
+    this.announce()
+  }
+
+  private isConnecting = () => this.snapshot.state === 'connecting'
+  private voice = () => (this.snapshot.muted ? null : (this.track() ?? null))
+  private track = () => this.mic?.getAudioTracks()[0]
+  private announce() {
+    this.deps.send({ type: 'voice', state: { muted: this.snapshot.muted } })
+  }
+
+  /** The room has changed: somebody has joined the call or left it. */
+  update(room: RoomView) {
+    this.others = room.people
+      .filter((person) => person.uid !== this.deps.me && person.voice)
+      .map((person) => person.uid)
+    if (this.snapshot.state !== 'on') return
+    // The one who runs the room has turned the call off.
+    if (!room.voice) return this.leave()
+    for (const uid of [...this.peers.keys()]) if (!this.others.includes(uid)) this.part(uid)
+    this.meet()
+  }
+
+  /** After a lost connection the room has forgotten that we are in the call. */
+  returned() {
+    if (this.snapshot.state !== 'on') return
+    for (const uid of [...this.peers.keys()]) this.part(uid)
+    this.announce()
+  }
+
+  /** In every pair the one whose id is smaller calls, so that both never call at once. */
+  private meet() {
+    for (const uid of this.others) {
+      if (!this.peers.has(uid) && this.deps.me < uid) void this.offer(uid)
+    }
+  }
+
+  private signal(to: string, data: Signal) {
+    this.deps.send({ type: 'signal', to, data })
+  }
+
+  private peer(uid: string): Peer {
+    const known = this.peers.get(uid)
+    if (known) return known
+    const connection = new RTCPeerConnection({ iceServers: this.servers })
+    const peer: Peer = { connection, sender: null, audio: new Audio(), early: [], talkedAt: 0 }
+    this.peers.set(uid, peer)
+
+    connection.onicecandidate = ({ candidate }) => {
+      if (candidate) this.signal(uid, { candidate: candidate.toJSON() })
+    }
+    connection.ontrack = ({ track }) => {
+      peer.audio.srcObject = new MediaStream([track])
+      // Allowed: joining the call was a tap.
+      void peer.audio.play().catch(() => undefined)
+    }
+    connection.onconnectionstatechange = () => {
+      const { connectionState } = connection
+      const { unreachable } = this.snapshot
+      if (connectionState === 'connected') {
+        this.show({ unreachable: unreachable.filter((other) => other !== uid) })
+      } else if (connectionState === 'failed') {
+        this.show({ unreachable: [...new Set([...unreachable, uid])] })
+        if (this.deps.me < uid) void this.offer(uid, true)
+        else this.signal(uid, { again: true })
+      }
+    }
+    return peer
+  }
+
+  private part(uid: string) {
+    const peer = this.peers.get(uid)
+    if (!peer) return
+    this.peers.delete(uid)
+    peer.connection.onconnectionstatechange = null
+    peer.connection.close()
+    peer.audio.srcObject = null
+    this.show({ unreachable: this.snapshot.unreachable.filter((other) => other !== uid) })
+  }
+
+  private async describe(uid: string, peer: Peer, description: RTCSessionDescriptionInit) {
+    const wanted = { type: description.type, sdp: speechOnly(description.sdp ?? '') }
+    await peer.connection.setLocalDescription(wanted)
+    this.signal(uid, { description: wanted })
+  }
+
+  private async offer(uid: string, restart = false) {
+    const peer = this.peer(uid)
+    try {
+      if (!peer.sender) {
+        peer.sender = peer.connection.addTransceiver('audio', { direction: 'sendrecv' }).sender
+        await peer.sender.replaceTrack(this.voice())
+      }
+      await this.describe(uid, peer, await peer.connection.createOffer({ iceRestart: restart }))
+    } catch (error) {
+      console.warn('Could not call', error)
+    }
+  }
+
+  async receive(from: string, data: unknown): Promise<void> {
+    if (this.snapshot.state !== 'on' || !isSignal(data)) return
+    try {
+      if ('again' in data) return await this.offer(from, true)
+      if ('candidate' in data) {
+        const peer = this.peer(from)
+        if (!peer.connection.remoteDescription) return void peer.early.push(data.candidate)
+        return await peer.connection.addIceCandidate(data.candidate)
+      }
+      if (!('description' in data)) return
+      // A new call of somebody who has come back: the old connection leads nowhere.
+      const old = this.peers.get(from)
+      const fresh = data.description.type === 'offer'
+      if (fresh && old?.connection.connectionState === 'closed') this.part(from)
+      const peer = this.peer(from)
+      const { connection } = peer
+      await connection.setRemoteDescription(data.description)
+      for (const candidate of peer.early.splice(0)) await connection.addIceCandidate(candidate)
+      if (!fresh) return
+      // The offer's own line for the sound is used: both directions in one.
+      const [transceiver] = connection.getTransceivers()
+      if (transceiver) {
+        transceiver.direction = 'sendrecv'
+        peer.sender = transceiver.sender
+        await peer.sender.replaceTrack(this.voice())
+      }
+      await this.describe(from, peer, await connection.createAnswer())
+    } catch (error) {
+      console.warn('Could not connect the call', error)
+    }
+  }
+
+  /** Who is talking: my own level from the microphone, the others' from what arrives. */
+  private measure() {
+    if (!this.mic) return
+    this.context = new AudioContext()
+    this.meter = this.context.createAnalyser()
+    this.meter.fftSize = 512
+    this.context.createMediaStreamSource(this.mic).connect(this.meter)
+    const samples = new Float32Array(this.meter.fftSize)
+    this.levels = setInterval(() => {
+      const now = Date.now()
+      this.meter?.getFloatTimeDomainData(samples)
+      const level = Math.sqrt(samples.reduce((sum, value) => sum + value * value, 0) / 512)
+      if (level > TALKING && !this.snapshot.muted) this.talkedAt = now
+      const talking = now - this.talkedAt < TALKING_MS ? [this.deps.me] : []
+      for (const [uid, peer] of this.peers) {
+        const heard = peer.connection
+          .getReceivers()
+          .some((receiver) =>
+            receiver
+              .getSynchronizationSources()
+              .some(
+                (source) => now - source.timestamp < 1000 && (source.audioLevel ?? 0) > TALKING,
+              ),
+          )
+        if (heard) peer.talkedAt = now
+        if (now - peer.talkedAt < TALKING_MS) talking.push(uid)
+      }
+      if (talking.join() !== this.snapshot.talking.join()) this.show({ talking })
+    }, LEVELS_MS)
+  }
+}

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MAX_PEOPLE, type RoomPerson, type RoomView } from '../../../api/_lib/room'
+import { cx } from '../../shared/lib/cx'
 import Badge from '../../shared/ui/Badge/Badge'
 import Button from '../../shared/ui/Button/Button'
 import { buttonClass } from '../../shared/ui/Button/variants'
@@ -10,6 +11,7 @@ import IconButton from '../../shared/ui/IconButton/IconButton'
 import Menu, { type MenuItem } from '../../shared/ui/Menu/Menu'
 import Tabs from '../../shared/ui/Tabs/Tabs'
 import InviteFriends from './InviteFriends'
+import VoiceBar, { MicButton, type Call } from './VoiceBar'
 import PersonAvatar from './PersonAvatar'
 import styles from './Room.module.css'
 
@@ -29,13 +31,15 @@ interface RoomPanelProps {
   onRemove: (uid: string) => void
   onLeave: () => void
   onClose: () => void
+  call: Call
+  onAllowCall: (on: boolean) => void
   chat: ReactNode
   video: ReactNode
 }
 
 /** Beside the video: who is here, the way in for others, the chat and the episodes. */
 export default function RoomPanel(props: RoomPanelProps) {
-  const { room, me, film, tab, onTab, kino, onKino, folded, onFold, unread } = props
+  const { room, me, call, film, tab, onTab, kino, onKino, folded, onFold, unread } = props
   const { t } = useTranslation('room')
   const [dialog, setDialog] = useState<'invite' | 'close' | RoomPerson | null>(null)
   const mine = room.owner === me
@@ -45,6 +49,11 @@ export default function RoomPanel(props: RoomPanelProps) {
   const menu: MenuItem[] = [
     ...(mine
       ? ([
+          {
+            label: t(room.voice ? 'panel.callOff' : 'panel.callOn'),
+            icon: 'headphones',
+            onSelect: () => props.onAllowCall(!room.voice),
+          },
           {
             label: t('panel.close'),
             icon: 'trash',
@@ -100,8 +109,16 @@ export default function RoomPanel(props: RoomPanelProps) {
       <aside className={styles.rail} aria-label={t('panel.label')}>
         <IconButton icon="chevron-left" label={t('panel.expand')} onClick={() => onFold(false)} />
         {room.people.map((person) => (
-          <PersonAvatar key={person.uid} person={person} />
+          <span
+            key={person.uid}
+            className={cx(styles.face, call.talking.includes(person.uid) && styles.talking)}
+            title={person.name}
+          >
+            <PersonAvatar person={person} />
+          </span>
         ))}
+        <span className={styles.railRoom} />
+        {call.state === 'on' && <MicButton call={call} />}
         <button
           type="button"
           className={styles.unread}
@@ -139,16 +156,31 @@ export default function RoomPanel(props: RoomPanelProps) {
       <ul className={styles.people}>
         {room.people.map((person) => (
           <li key={person.uid} className={styles.person}>
-            <PersonAvatar person={person} />
+            <span className={cx(styles.face, call.talking.includes(person.uid) && styles.talking)}>
+              <PersonAvatar person={person} />
+            </span>
             <span className={styles.who}>
               <span className={styles.nameRow}>
                 <strong className={styles.name}>
                   {person.uid === me ? t('panel.you') : person.name}
                 </strong>
-                {person.uid === room.owner && <Badge>{t('panel.owner')}</Badge>}
+                {person.uid === room.owner && (
+                  <Badge>{t(person.uid === me ? 'panel.ownerYou' : 'panel.owner')}</Badge>
+                )}
               </span>
-              <span className={styles.note}>{statusOf(person, room, me, t)}</span>
+              <span className={styles.note}>
+                {[voiceOf(person, call, t), statusOf(person, room, me, t)]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </span>
             </span>
+            {person.voice && (
+              <Icon
+                name={person.voice.muted ? 'mic-off' : 'mic'}
+                size={18}
+                className={styles.voiceIcon}
+              />
+            )}
             {mine && person.uid !== me && (
               <IconButton
                 icon="x"
@@ -177,6 +209,10 @@ export default function RoomPanel(props: RoomPanelProps) {
         )}
       </ul>
 
+      {room.voice && (
+        <VoiceBar call={call} count={room.people.filter((person) => person.voice).length} />
+      )}
+
       <div className={styles.tabs}>
         <Tabs
           label={t('panel.label')}
@@ -195,6 +231,17 @@ export default function RoomPanel(props: RoomPanelProps) {
       {dialogs}
     </aside>
   )
+}
+
+function voiceOf(
+  person: RoomPerson,
+  call: Call,
+  t: ReturnType<typeof useTranslation<'room'>>['t'],
+): string | null {
+  if (!person.voice) return null
+  if (call.unreachable.includes(person.uid)) return t('call.unreachable')
+  if (person.voice.muted) return t('call.muted')
+  return call.talking.includes(person.uid) ? t('call.talking') : null
 }
 
 function statusOf(

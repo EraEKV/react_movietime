@@ -55,6 +55,9 @@ export const peekRoom = (id: string) => ask<RoomPeek>(`/${id}`)
 export const inviteToRoom = (id: string, uid: string) =>
   ask<{ ok: boolean }>(`/${id}/invite`, { uid })
 
+/** Ways for two browsers to find each other; short-lived, so they are asked for at every call. */
+export const iceServers = async () => (await ask<{ iceServers: RTCIceServer[] }>('/ice')).iceServers
+
 export interface RoomSnapshot {
   /** `lost`: was inside, the connection is coming back by itself. */
   status: 'connecting' | 'open' | 'lost' | 'refused' | 'closed'
@@ -100,8 +103,7 @@ export class RoomClient {
   private ping: Timer
   private pong: Timer
   private compare: Timer
-  /** What the call listens to: messages for this person only. */
-  onSignal: ((from: string, data: unknown) => void) | null = null
+  private signals: ((from: string, data: unknown) => void) | null = null
 
   constructor(deps: RoomDeps) {
     this.deps = deps
@@ -113,6 +115,12 @@ export class RoomClient {
     return () => void this.listeners.delete(listener)
   }
   getSnapshot = () => this.snapshot
+
+  /** What the call listens to: messages for this person only. */
+  onSignal(listener: (from: string, data: unknown) => void) {
+    this.signals = listener
+    return () => void (this.signals = null)
+  }
 
   /** The server's clock. */
   now = () => Date.now() + this.offset
@@ -277,7 +285,7 @@ export class RoomClient {
       case 'closed':
         return this.finish('closed', message.reason)
       case 'signal':
-        return this.onSignal?.(message.from, message.data)
+        return this.signals?.(message.from, message.data)
     }
   }
 }
