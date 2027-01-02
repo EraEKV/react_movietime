@@ -8,6 +8,7 @@ import { normalizeEmail, readerRole } from '../utils/sharing'
 import { useAuth } from './useAuth'
 import { useStillReadable } from './useFriendships'
 import { useListAuthor } from './useLists'
+import { emptyIfRefused, isPermissionDenied } from '../utils/refused'
 import { useSubscription } from '../shared/hooks/useSubscription'
 import { offlineMessage } from '../utils/listErrors'
 
@@ -21,9 +22,6 @@ export const loadPlannerService = (): Promise<typeof PlannerService> =>
 const NO_PLANS: Plan[] = []
 
 const uniquePlans = (plans: Plan[]) => [...new Map(plans.map((p) => [p.id, p])).values()]
-
-const isPermissionDenied = (error: Error) =>
-  'code' in error && (error as { code: unknown }).code === 'permission-denied'
 
 export type PlansState =
   | { status: 'idle' | 'loading'; plans: null; error: null; retry: () => void }
@@ -52,7 +50,11 @@ export function usePlans(): PlansState & { sharedIds: Set<string> } {
   const byUid = useSubscription<Plan[]>(
     email && uid && `shared-plans:${uid}`,
     async (onData, onError) =>
-      (await loadPlannerService()).watchSharedPlans(uid ?? '', onData, onError),
+      (await loadPlannerService()).watchSharedPlans(
+        uid ?? '',
+        onData,
+        emptyIfRefused(onData, onError),
+      ),
   )
 
   const retry = () => {

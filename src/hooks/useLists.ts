@@ -4,6 +4,7 @@ import type { ListAuthor, ListItem, ListRole, TitleList } from '../types/list'
 import { normalizeEmail, readerRole } from '../utils/sharing'
 import { useAuth } from './useAuth'
 import { useStillReadable } from './useFriendships'
+import { emptyIfRefused, isPermissionDenied } from '../utils/refused'
 import { useSubscription } from '../shared/hooks/useSubscription'
 
 // Lists are loaded per page (not kept in Redux): only the page that shows them needs them,
@@ -55,7 +56,8 @@ export function useSharedLists() {
   const uid = user?.uid ?? ''
   const byUid = useSubscription<TitleList[]>(
     email && `shared-lists:${uid}`,
-    async (onData, onError) => (await loadListsService()).watchSharedLists(uid, onData, onError),
+    async (onData, onError) =>
+      (await loadListsService()).watchSharedLists(uid, onData, emptyIfRefused(onData, onError)),
   )
   const first = byEmail.status === 'success' ? byUid : byEmail
   const data = useMemo(() => {
@@ -88,9 +90,6 @@ export type ListState =
       role: ListRole
       retry: () => void
     }
-
-const isPermissionDenied = (error: Error) =>
-  'code' in error && (error as { code: unknown }).code === 'permission-denied'
 
 /**
  * One list and its items, both live, plus the current user's role. Two listeners: the
