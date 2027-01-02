@@ -63,6 +63,9 @@ React.**
   component adds its rules to its own module under `:where(:global([data-design='2']))`, which adds
   no weight, and asks `useNewDesign()` only when the markup or the text differs. `--link` is the
   accent as text or a line, `--accent` is for fills.
+  Home is another page there (`pages/TonightPage.tsx`, loaded only with the new design): a wish, a
+  deck, tickets. `hooks/usePosterTint.ts` colours the page from the poster in front: it sets
+  `--tint` and `data-tint` on `<html>`, and every neutral is mixed from it in `tokens.css`.
 - **`/ui`** (development only, not in a build) shows the base components in every state, with
   switches for the design, theme and language.
 - `shared/styles/global.css`: motion (`--dur-fast/base/slow`, `--ease-out`, zeroed under
