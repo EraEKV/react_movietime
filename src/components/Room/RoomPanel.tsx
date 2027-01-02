@@ -33,6 +33,8 @@ interface RoomPanelProps {
   onClose: () => void
   call: Call
   onAllowCall: (on: boolean) => void
+  onMute: (uid: string) => void
+  onVoiceAccess: (uid: string, on: boolean) => void
   chat: ReactNode
   video: ReactNode
 }
@@ -64,6 +66,35 @@ export default function RoomPanel(props: RoomPanelProps) {
         ] satisfies MenuItem[])
       : []),
     { label: t('panel.leave'), icon: 'logout', onSelect: props.onLeave },
+  ]
+
+  /** What whoever runs the room can do with somebody: never turn their microphone on. */
+  const actionsFor = (person: RoomPerson): MenuItem[] => [
+    ...(person.voice && !person.voice.muted
+      ? ([
+          {
+            label: t('panel.mute'),
+            icon: 'mic-off',
+            onSelect: () => props.onMute(person.uid),
+          },
+        ] satisfies MenuItem[])
+      : []),
+    ...(room.voice
+      ? ([
+          {
+            label: t(person.noVoice ? 'panel.voiceOpen' : 'panel.voiceClose'),
+            icon: 'headphones',
+            onSelect: () => props.onVoiceAccess(person.uid, person.noVoice),
+          },
+          { kind: 'divider' },
+        ] satisfies MenuItem[])
+      : []),
+    {
+      label: t('panel.remove'),
+      icon: 'logout',
+      danger: true,
+      onSelect: () => setDialog(person),
+    },
   ]
 
   const dialogs = (
@@ -182,11 +213,12 @@ export default function RoomPanel(props: RoomPanelProps) {
               />
             )}
             {mine && person.uid !== me && (
-              <IconButton
-                icon="x"
-                size="sm"
-                label={t('panel.remove', { name: person.name })}
-                onClick={() => setDialog(person)}
+              <Menu
+                label={t('panel.manage', { name: person.name })}
+                align="right"
+                triggerClassName={buttonClass('ghost', 'sm', { iconOnly: true })}
+                trigger={<Icon name="more" size={18} />}
+                items={actionsFor(person)}
               />
             )}
           </li>
@@ -210,7 +242,14 @@ export default function RoomPanel(props: RoomPanelProps) {
       </ul>
 
       {room.voice && (
-        <VoiceBar call={call} count={room.people.filter((person) => person.voice).length} />
+        <VoiceBar
+          call={call}
+          count={room.people.filter((person) => person.voice).length}
+          names={room.people
+            .filter((person) => person.uid !== me && person.voice)
+            .map((person) => person.name)}
+          closed={room.people.some((person) => person.uid === me && person.noVoice)}
+        />
       )}
 
       <div className={styles.tabs}>
@@ -238,6 +277,7 @@ function voiceOf(
   call: Call,
   t: ReturnType<typeof useTranslation<'room'>>['t'],
 ): string | null {
+  if (person.noVoice) return t('call.closedFor')
   if (!person.voice) return null
   if (call.unreachable.includes(person.uid)) return t('call.unreachable')
   if (person.voice.muted) return t('call.muted')

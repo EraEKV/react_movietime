@@ -80,6 +80,8 @@ interface RoomState {
   ownerAwaySince: number | null
   members: Record<string, Member>
   removed: string[]
+  /** For whom the call is closed; kept when they leave, so coming back doesn't open it. */
+  noVoice: string[]
   play: RoomPlay
   /** Since when somebody ready waits for the others, or everybody for a stalled one. */
   waitSince: number | null
@@ -128,6 +130,8 @@ export class Room {
     if (this.room === undefined) {
       const { storage } = this.state
       this.room = (await storage.get<RoomState>('room')) ?? null
+      // A room opened before this was possible.
+      if (this.room) this.room.noVoice ??= []
       this.log = (await storage.get<RoomEntry[]>('log')) ?? []
     }
     return this.room
@@ -155,6 +159,7 @@ export class Room {
       .toSorted(([, a], [, b]) => a.joinedAt - b.joinedAt)
       .map(([uid, { name, photoURL, avatar, status, length, voice }]) => ({
         ...{ uid, name, photoURL, avatar, status, length, voice },
+        noVoice: room.noVoice.includes(uid),
       }))
     const { id, video, take, owner, play, voice } = room
     return { id, video, take, owner, people, play, skipAt: this.skipAt(room), voice }
@@ -211,6 +216,7 @@ export class Room {
       ownerAwaySince: null,
       members: {},
       removed: [],
+      noVoice: [],
       play: { phase: 'waiting', at, since: now, seq: 1 },
       waitSince: null,
       started: false,
@@ -303,6 +309,7 @@ export class Room {
   private async passTo(room: RoomState, uid: string) {
     room.owner = uid
     room.ownerAwaySince = null
+    room.noVoice = room.noVoice.filter((other) => other !== uid)
     await this.write(room, { kind: 'owner', uid })
   }
 
@@ -614,10 +621,32 @@ export class Room {
         room.voice = message.on
         if (!message.on) for (const member of Object.values(room.members)) member.voice = null
         return true
+      case 'mute': {
+        const other = String(message.uid)
+        const voice = room.members[other]?.voice
+        if (!owner || other === uid || !voice || voice.muted) return false
+        voice.muted = true
+        for (const socket of this.sockets()) {
+          if (this.uidOf(socket) === other) this.send(socket, { type: 'muted' })
+        }
+        return true
+      }
+      case 'voice-access': {
+        const other = String(message.uid)
+        const member = room.members[other]
+        const closed = room.noVoice.includes(other)
+        if (!owner || other === uid || !member || message.on !== closed) return false
+        room.noVoice = room.noVoice.filter((known) => known !== other)
+        if (!closed) {
+          room.noVoice.push(other)
+          member.voice = null
+        }
+        return true
+      }
       case 'voice': {
         const member = room.members[uid]
         const state = message.state as Partial<VoiceState> | null | undefined
-        if (!member || (state && !room.voice)) return false
+        if (!member || (state && (!room.voice || room.noVoice.includes(uid)))) return false
         member.voice = state ? { muted: state.muted === true } : null
         return true
       }
@@ -638,6 +667,7 @@ export class Room {
 
   private signal(room: RoomState, from: string, { to, data }: Record<string, unknown>) {
     if (!room.voice || typeof to !== 'string' || !room.members[to]) return
+    if (room.noVoice.includes(from) || room.noVoice.includes(to)) return
     for (const socket of this.sockets()) {
       if (this.uidOf(socket) === to) this.send(socket, { type: 'signal', from, data })
     }

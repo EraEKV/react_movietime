@@ -104,6 +104,7 @@ export class RoomClient {
   private pong: Timer
   private compare: Timer
   private signals: ((from: string, data: unknown) => void) | null = null
+  private mutes: (() => void) | null = null
 
   constructor(deps: RoomDeps) {
     this.deps = deps
@@ -120,6 +121,12 @@ export class RoomClient {
   onSignal(listener: (from: string, data: unknown) => void) {
     this.signals = listener
     return () => void (this.signals = null)
+  }
+
+  /** Whoever runs the room has turned this person's microphone off. */
+  onMuted(listener: () => void) {
+    this.mutes = listener
+    return () => void (this.mutes = null)
   }
 
   /** The server's clock. */
@@ -286,6 +293,8 @@ export class RoomClient {
         return this.finish('closed', message.reason)
       case 'signal':
         return this.signals?.(message.from, message.data)
+      case 'muted':
+        return this.mutes?.()
     }
   }
 }

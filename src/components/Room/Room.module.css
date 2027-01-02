@@ -219,15 +219,47 @@
 
 /* ---------- The call: as high in every state ---------- */
 .voice {
-  display: flex;
   flex: none;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 68px;
   margin: 0 var(--space-3) var(--space-1);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   background: var(--surface-sunken);
+}
+
+.voiceRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+}
+
+.clean {
+  flex-direction: row-reverse;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+
+/* Never more than two lines, so the row stays as high; names may be long. */
+.callNote {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Somebody is talking there already; the words beside it say who. */
+.live::before {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--space-2);
+  border-radius: 50%;
+  background: var(--success);
+  content: '';
 }
 
 .voiceIcon {

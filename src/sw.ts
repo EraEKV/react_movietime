@@ -114,15 +114,21 @@ registerRoute(
   }),
 )
 
-// Posters and backdrops never change under the same URL: cache first. <img> requests are
-// no-cors, so the responses are opaque (status 0) and are accepted as such.
+// Posters and backdrops never change under the same URL: cache first. An <img> asks without CORS,
+// and a browser can't tell the size of such an answer: Chrome counts about 7 MB for each, so 300
+// small posters looked like 2 GB. TMDB allows CORS, so the worker asks with it. `reload`: TMDB
+// names the permission only when asked for it, and the browser's own cache may hold an answer
+// from before.
 registerRoute(
   ({ url }) => url.hostname === 'image.tmdb.org',
   new CacheFirst({
-    cacheName: 'tmdb-images',
+    cacheName: 'tmdb-posters',
+    fetchOptions: { mode: 'cors', credentials: 'omit', cache: 'reload' },
     plugins: [
-      new CacheableResponsePlugin({ statuses: [0, 200] }),
+      new CacheableResponsePlugin({ statuses: [200] }),
       new ExpirationPlugin({ maxEntries: 300, maxAgeSeconds: 30 * DAY, purgeOnQuotaError: true }),
+      // A network that drops the permission: the picture is shown anyway, only not stored.
+      { handlerDidError: ({ request }) => fetch(request) },
     ],
   }),
 )
@@ -132,8 +138,8 @@ registerRoute(
 // page is not reloaded; if it then needs a file that is gone, src/shared/lib/staleApp.ts does it.
 self.addEventListener('install', () => void self.skipWaiting())
 self.addEventListener('activate', (event) => {
-  // Caches of the versions that could store a page as a script.
-  const old = ['app-chunks', 'dictionaries'].map((name) => caches.delete(name))
+  // Caches of the versions that could store a page as a script, and of posters without a size.
+  const old = ['app-chunks', 'dictionaries', 'tmdb-images'].map((name) => caches.delete(name))
   event.waitUntil(Promise.all([self.clients.claim(), ...old]))
 })
 

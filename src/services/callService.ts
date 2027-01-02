@@ -1,4 +1,5 @@
 import type { RoomClientMessage, RoomView } from '../../api/_lib/room'
+import { type CleanVoice, cleanVoice } from './cleanVoice'
 
 // The voice call of a room. The browsers talk to each other directly (WebRTC), everybody with
 // everybody; the room only passes on how to connect, and Cloudflare's relay (TURN) helps when two
@@ -18,13 +19,17 @@ export type CallState = 'off' | 'connecting' | 'on' | 'denied' | 'no-mic' | 'fai
 export interface CallSnapshot {
   state: CallState
   muted: boolean
+  /** Taking the noise out doesn't work here; the call goes on with the plain microphone. */
+  noisy: boolean
   /** Who is talking now, me included. */
   talking: readonly string[]
   /** In the call, but their browser and this one can't reach each other. */
   unreachable: readonly string[]
 }
 
-export const NO_CALL: CallSnapshot = { state: 'off', muted: false, talking: [], unreachable: [] }
+export const NO_CALL: CallSnapshot = {
+  ...{ state: 'off', muted: false, noisy: false, talking: [], unreachable: [] },
+}
 
 type Signal =
   | { description: RTCSessionDescriptionInit }
@@ -46,6 +51,8 @@ export interface CallDeps {
   me: string
   send: (message: RoomClientMessage) => void
   iceServers: () => Promise<RTCIceServer[]>
+  /** Whether to take the noise out of the microphone, as chosen before the call. */
+  clean: boolean
   onChange: (snapshot: CallSnapshot) => void
 }
 
@@ -78,16 +85,25 @@ export class RoomCall {
   private readonly deps: CallDeps
   private snapshot = NO_CALL
   private mic: MediaStream | null = null
+  private wantsClean: boolean
+  private clean: CleanVoice | null = null
+  /** Grows with every change, so a filter that starts too late is not used. */
+  private cleanTurn = 0
   private servers: RTCIceServer[] = []
   private readonly peers = new Map<string, Peer>()
   private others: string[] = []
+  /** Whose microphone is off: not played even if their browser goes on sending. */
+  private silent: string[] = []
   private levels: ReturnType<typeof setInterval> | undefined
   private context: AudioContext | null = null
   private meter: AnalyserNode | null = null
+  /** What the meter listens to: the voice the others get, so noise doesn't count as talking. */
+  private heard: MediaStreamAudioSourceNode | null = null
   private talkedAt = 0
 
   constructor(deps: CallDeps) {
     this.deps = deps
+    this.wantsClean = deps.clean
   }
 
   private show(changes: Partial<CallSnapshot>) {
@@ -115,6 +131,8 @@ export class RoomCall {
         name === 'NotAllowedError' ? 'denied' : name === 'NotFoundError' ? 'no-mic' : 'failed'
       return this.show({ state })
     }
+    if (this.wantsClean) await this.startCleaning()
+    if (!this.isConnecting()) return
     this.measure()
     this.show({ state: 'on' })
     this.announce()
@@ -130,26 +148,71 @@ export class RoomCall {
   private hangUp() {
     clearInterval(this.levels)
     for (const uid of [...this.peers.keys()]) this.part(uid)
+    this.cleanTurn++
+    this.clean?.stop()
+    this.clean = null
     this.mic?.getTracks().forEach((track) => track.stop())
     this.mic = null
     this.meter = null
+    this.heard = null
     void this.context?.close()
     this.context = null
   }
 
   setMuted(muted: boolean) {
-    const track = this.track()
+    const track = this.mic?.getAudioTracks()[0]
     if (!track) return
     track.enabled = !muted
-    // Without a track nothing at all is sent, not even silence.
-    for (const { sender } of this.peers.values()) void sender?.replaceTrack(muted ? null : track)
     this.show({ muted })
+    void this.sendVoice()
     this.announce()
+  }
+
+  /** Takes the noise out of the microphone or leaves it as it is, also in the middle of a call. */
+  async setClean(on: boolean): Promise<void> {
+    this.wantsClean = on
+    const old = this.clean
+    if (on) await this.startCleaning()
+    else {
+      this.cleanTurn++
+      this.clean = null
+      this.show({ noisy: false })
+    }
+    await this.sendVoice()
+    // Only now: nobody hears a gap.
+    if (!on) old?.stop()
+  }
+
+  private async startCleaning() {
+    const mic = this.mic?.getAudioTracks()[0]
+    if (!mic || this.clean) return
+    const turn = ++this.cleanTurn
+    try {
+      const clean = await cleanVoice(mic, () => {
+        if (this.clean !== clean) return
+        this.clean = null
+        this.show({ noisy: true })
+        void this.sendVoice()
+      })
+      if (turn !== this.cleanTurn) return clean.stop()
+      this.clean = clean
+      this.show({ noisy: false })
+    } catch (error) {
+      console.warn('Could not take the noise out', error)
+      if (turn === this.cleanTurn) this.show({ noisy: true })
+    }
+  }
+
+  /** Gives everybody the voice as it is now. Without a track not even silence is sent. */
+  private async sendVoice() {
+    this.listen()
+    const voice = this.voice()
+    await Promise.all([...this.peers.values()].map(({ sender }) => sender?.replaceTrack(voice)))
   }
 
   private isConnecting = () => this.snapshot.state === 'connecting'
   private voice = () => (this.snapshot.muted ? null : (this.track() ?? null))
-  private track = () => this.mic?.getAudioTracks()[0]
+  private track = () => this.clean?.track ?? this.mic?.getAudioTracks()[0]
   private announce() {
     this.deps.send({ type: 'voice', state: { muted: this.snapshot.muted } })
   }
@@ -159,9 +222,14 @@ export class RoomCall {
     this.others = room.people
       .filter((person) => person.uid !== this.deps.me && person.voice)
       .map((person) => person.uid)
-    if (this.snapshot.state !== 'on') return
-    // The one who runs the room has turned the call off.
-    if (!room.voice) return this.leave()
+    this.silent = room.people.filter(({ voice }) => voice?.muted).map(({ uid }) => uid)
+    for (const [uid, { audio }] of this.peers) audio.muted = this.silent.includes(uid)
+    const { state } = this.snapshot
+    if (state !== 'on' && state !== 'connecting') return
+    // The one who runs the room has turned the call off, or closed it for this person.
+    const me = room.people.find((person) => person.uid === this.deps.me)
+    if (!room.voice || me?.noVoice) return this.leave()
+    if (state !== 'on') return
     for (const uid of [...this.peers.keys()]) if (!this.others.includes(uid)) this.part(uid)
     this.meet()
   }
@@ -189,6 +257,7 @@ export class RoomCall {
     if (known) return known
     const connection = new RTCPeerConnection({ iceServers: this.servers })
     const peer: Peer = { connection, sender: null, audio: new Audio(), early: [], talkedAt: 0 }
+    peer.audio.muted = this.silent.includes(uid)
     this.peers.set(uid, peer)
 
     connection.onicecandidate = ({ candidate }) => {
@@ -274,13 +343,21 @@ export class RoomCall {
     }
   }
 
+  private listen() {
+    const track = this.track()
+    if (!this.context || !this.meter || !track) return
+    this.heard?.disconnect()
+    this.heard = this.context.createMediaStreamSource(new MediaStream([track]))
+    this.heard.connect(this.meter)
+  }
+
   /** Who is talking: my own level from the microphone, the others' from what arrives. */
   private measure() {
     if (!this.mic) return
     this.context = new AudioContext()
     this.meter = this.context.createAnalyser()
     this.meter.fftSize = 512
-    this.context.createMediaStreamSource(this.mic).connect(this.meter)
+    this.listen()
     const samples = new Float32Array(this.meter.fftSize)
     this.levels = setInterval(() => {
       const now = Date.now()

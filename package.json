@@ -27,6 +27,7 @@
     "@fontsource-variable/unbounded": "^5.3.0",
     "@number-flow/react": "^0.6.2",
     "@reduxjs/toolkit": "^2.14.0",
+    "@sapphi-red/web-noise-suppressor": "^0.4.2",
     "firebase": "^13.2.0",
     "i18next": "^26.7.2",
     "qrcode.react": "^4.2.0",
