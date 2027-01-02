@@ -283,13 +283,6 @@
     "seen": "Көрілді",
     "unseen": "Көрілмеді",
     "stillHidden": "Кадр жасырын",
-    "nameHidden": "Атауы жасырын",
-    "frames": "Кадрлар",
-    "frame": "{{number}}-кадр: {{title}}",
-    "previous": "Алдыңғы кадр",
-    "nextOne": "Келесі кадр",
-    "moreFrom": "Режиссёрдің басқа фильмдері: {{name}}",
-    "allWorks": "Барлық жұмысы",
-    "collection": "Жинақ"
+    "nameHidden": "Атауы жасырын"
   }
 }

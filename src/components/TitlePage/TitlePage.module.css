@@ -66,14 +66,6 @@
   min-width: 0;
 }
 
-.tagline {
-  margin-bottom: -10px;
-  color: var(--text-muted);
-  font-size: 17px;
-  line-height: 24px;
-  font-style: italic;
-}
-
 .overview {
   display: -webkit-box;
   overflow: hidden;
@@ -168,17 +160,6 @@
   margin-top: 36px;
 }
 
-.wide {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  margin-top: var(--space-12);
-}
-
-.wide:empty {
-  display: none;
-}
-
 .main {
   display: flex;
   flex-direction: column;
@@ -193,6 +174,13 @@
 
 .part > section:first-child {
   margin-top: 0;
+}
+
+/* Beside the boxes there is room for four; phones keep the three of the catalogue. */
+@media (min-width: 768px) {
+  .similar > ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .aside {
@@ -257,15 +245,19 @@
 }
 
 .friends {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 }
 
 .friends li {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }
 
 .friend {

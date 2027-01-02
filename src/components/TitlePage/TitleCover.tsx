@@ -30,7 +30,6 @@ interface TitleCoverProps {
   line: string
   ratings: ReactNode
   /** The line from the poster, when there is one. */
-  tagline?: string
   overview: string
   /** The big buttons that open the player. */
   watch: ReactNode
@@ -38,8 +37,7 @@ interface TitleCoverProps {
 
 /** The top of a title page: what it is and everything that can be done with it. */
 export default function TitleCover(props: TitleCoverProps) {
-  const { media, kp, backdropPath, genres, genreTo, line, ratings, tagline, overview, watch } =
-    props
+  const { media, kp, backdropPath, genres, genreTo, line, ratings, overview, watch } = props
   const { t } = useTranslation(['catalog', 'common'])
   const { user } = useAuth()
   const poster = imageUrl(media.posterPath, 'w500')
@@ -77,7 +75,6 @@ export default function TitleCover(props: TitleCoverProps) {
         </div>
         <div className={styles.about}>
           {ratings}
-          {tagline && <p className={styles.tagline}>{tagline}</p>}
           <p className={styles.overview}>{overview || t('common:title.noOverview')}</p>
           <div className={styles.actions}>
             {watch}

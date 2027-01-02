@@ -15,20 +15,17 @@ import { fromMovie, mediaKey, overviewOf, pickTrailer, tmdbStatusLabel } from '.
 import { keyCrew } from '../../utils/person'
 import CastList from '../CastList/CastList'
 import CollectionBlock from '../CollectionDetails/CollectionBlock'
-import CrewList from '../CrewList/CrewList'
-import FullCrew from '../FullCrew/FullCrew'
 import MediaGrid from '../MediaGrid/MediaGrid'
 import TitleRatings from '../TitleRatings/TitleRatings'
 import Trailer from '../Trailer/Trailer'
-import { Box, Facts } from './Facts'
-import Frames from './Frames'
-import MoreFrom from './MoreFrom'
+import { Box, Crew, Facts } from './Facts'
 import Progress from './Progress'
 import TitlePage from './TitlePage'
-import { pickFrames } from './pickFrames'
+import styles from './TitlePage.module.css'
 import { countryNames, factLine } from './words'
 
-const SIMILAR_SHOWN = 10
+/** Two rows beside the boxes. */
+const SIMILAR_SHOWN = 8
 const NO_GENRES = new Map<number, string>()
 
 export default function MoviePage({ movie, kp }: { movie: MovieDetails; kp: KinopoiskSearch }) {
@@ -43,7 +40,7 @@ export default function MoviePage({ movie, kp }: { movie: MovieDetails; kp: Kino
   const people = keyCrew(crew)
   const trailer = pickTrailer(movie.videos.results)
   // The same request as in CollectionBlock, answered from the cache: what stands in its row isn't
-  // repeated in the next ones.
+  // repeated in the next one.
   const collection = useFetch<CollectionDetails>(
     movie.belongs_to_collection ? endpoints.collection(movie.belongs_to_collection.id) : null,
   )
@@ -53,9 +50,6 @@ export default function MoviePage({ movie, kp }: { movie: MovieDetails; kp: Kino
     .slice(0, SIMILAR_SHOWN)
     .map(fromMovie)
   const directors = directorsOf(crew)
-  const director = crew.find((member) => member.job === 'Director')
-
-  const frames = pickFrames(movie.images, movie.backdrop_path)
 
   const parts = [
     trailer && {
@@ -67,61 +61,35 @@ export default function MoviePage({ movie, kp }: { movie: MovieDetails; kp: Kino
         </Section>
       ),
     },
-    frames.length > 0 && {
-      id: 'frames',
-      label: t('page.frames'),
-      content: (
-        <Section title={t('page.frames')}>
-          <Frames images={frames} title={movie.title} />
-        </Section>
-      ),
-    },
     cast.length > 0 && {
       id: 'cast',
       label: t('page.cast'),
-      wide: true,
       content: (
         <Section title={t('details.cast')}>
           <CastList cast={cast} />
         </Section>
       ),
     },
-    people.length > 0 && {
-      id: 'crew',
-      label: t('person:crewLabel'),
-      wide: true,
-      content: (
-        <Section title={t('person:crewLabel')}>
-          <CrewList crew={people} />
-          <FullCrew crew={crew} />
-        </Section>
-      ),
-    },
-    movie.belongs_to_collection && {
-      id: 'collection',
-      label: t('page.collection'),
-      wide: true,
-      content: <CollectionBlock collection={movie.belongs_to_collection} currentId={movie.id} />,
-    },
-    director && {
-      id: 'director',
-      label: t('details.director'),
-      wide: true,
-      content: <MoreFrom director={director} skip={shown} />,
-    },
-    similar.length > 0 && {
+    (similar.length > 0 || movie.belongs_to_collection) && {
       id: 'similar',
       label: t('page.similar'),
-      wide: true,
       content: (
-        <Section title={t('page.similar')}>
-          <MediaGrid
-            items={similar}
-            genresById={NO_GENRES}
-            label={t('details.recommendations')}
-            layout="row"
-          />
-        </Section>
+        <>
+          {movie.belongs_to_collection && (
+            <CollectionBlock collection={movie.belongs_to_collection} currentId={movie.id} />
+          )}
+          {similar.length > 0 && (
+            <Section title={t('page.similar')}>
+              <div className={styles.similar}>
+                <MediaGrid
+                  items={similar}
+                  genresById={NO_GENRES}
+                  label={t('details.recommendations')}
+                />
+              </div>
+            </Section>
+          )}
+        </>
       ),
     },
   ].filter((part) => !!part)
@@ -152,7 +120,6 @@ export default function MoviePage({ movie, kp }: { movie: MovieDetails; kp: Kino
           tmdbVotes={movie.vote_count}
         />
       }
-      tagline={movie.tagline}
       overview={overviewOf(movie)}
       watch={{
         title: t(minute > 0 ? 'page.continue' : 'details.watchAction'),
@@ -193,6 +160,11 @@ export default function MoviePage({ movie, kp }: { movie: MovieDetails; kp: Kino
               ]}
             />
           </Box>
+          {people.length > 0 && (
+            <Box title={t('person:crewLabel')}>
+              <Crew people={people} everyone={crew} />
+            </Box>
+          )}
         </>
       }
     />

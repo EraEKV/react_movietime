@@ -135,9 +135,6 @@ export interface SearchParams {
   year?: string
 }
 
-/** Frames without a title or any other words on them. */
-const NO_WORDS = 'null'
-
 export const endpoints = {
   genres: (mediaType: MediaType) => buildPath(`/genre/${mediaType}/list`),
 
@@ -193,9 +190,8 @@ export const endpoints = {
   seriesDetails: (id: Id, language: string) =>
     buildPath(`/tv/${id}`, {
       append_to_response:
-        'credits,aggregate_credits,videos,recommendations,translations,watch/providers,external_ids,images',
+        'credits,aggregate_credits,videos,recommendations,translations,watch/providers,external_ids',
       include_video_language: videoLanguages(language),
-      include_image_language: NO_WORDS,
     }),
 
   /** Where one title can be watched, without the rest of its details (the plan page). */
@@ -207,9 +203,8 @@ export const endpoints = {
 
   movieDetails: (id: Id, language: string) =>
     buildPath(`/movie/${id}`, {
-      append_to_response: 'credits,videos,recommendations,translations,watch/providers,images',
+      append_to_response: 'credits,videos,recommendations,translations,watch/providers',
       include_video_language: videoLanguages(language),
-      include_image_language: NO_WORDS,
     }),
 
   // Biography, birth data and the whole filmography in one request. `translations` gives the

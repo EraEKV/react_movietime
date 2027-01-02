@@ -32,7 +32,6 @@ interface TitlePageProps {
   genreTo: (genreId: number) => string
   line: string
   ratings: ReactNode
-  tagline?: string
   overview: string
   /** What the play button says: to start or to go on, and what comes of it. */
   watch: { title: string; note: string }
@@ -44,7 +43,7 @@ interface TitlePageProps {
   /** Where the person stopped; none for a title that wasn't begun. */
   progress: ReactNode
   /** The left column, one part under another, in the order of the bar above them. */
-  parts: { id: string; label: string; content: ReactNode; wide?: boolean }[]
+  parts: { id: string; label: string; content: ReactNode }[]
   providers: WatchProviders | undefined
   /** More boxes beside the page. */
   boxes: ReactNode
@@ -99,7 +98,6 @@ export default function TitlePage(props: TitlePageProps) {
         genreTo={props.genreTo}
         line={props.line}
         ratings={props.ratings}
-        tagline={props.tagline}
         overview={props.overview}
         watch={
           canTogether ? (
@@ -122,7 +120,15 @@ export default function TitlePage(props: TitlePageProps) {
       </div>
 
       <div className={styles.columns}>
-        <div className={styles.main}>{shown.filter((part) => !part.wide).map(toPart)}</div>
+        <div className={styles.main}>
+          {shown.filter(({ id }) => id !== 'similar').map(toPart)}
+          {user && (
+            <Suspense fallback={null}>
+              <TitleFriends titleKey={key} id="friends" />
+            </Suspense>
+          )}
+          {shown.filter(({ id }) => id === 'similar').map(toPart)}
+        </div>
         <aside className={styles.aside}>
           {progress}
           <div className={styles.ticket}>
@@ -134,20 +140,12 @@ export default function TitlePage(props: TitlePageProps) {
               <NewTicket to={planTo} />
             )}
           </div>
-          {user && (
-            <Suspense fallback={null}>
-              <TitleFriends titleKey={key} id="friends" />
-            </Suspense>
-          )}
           <Box title={t('watch.title')} id="where">
             <WhereToWatch providers={providers} />
           </Box>
           {boxes}
         </aside>
       </div>
-
-      {/* Rows of posters take the whole width: beside them there is nothing more to say. */}
-      <div className={styles.wide}>{shown.filter((part) => part.wide).map(toPart)}</div>
 
       {/* Phones: always at hand, in the place of the tab bar, until the player is open. */}
       {!opened && (

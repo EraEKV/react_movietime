@@ -5,10 +5,10 @@ import { useRequest } from '../../shared/hooks/useRequest'
 import Avatar from '../../shared/ui/Avatar/Avatar'
 import Icon from '../../shared/ui/Icon/Icon'
 import RatingBadge from '../../shared/ui/RatingBadge/RatingBadge'
+import Section from '../../shared/ui/Section/Section'
 import type { LibraryEntry } from '../../types/library'
 import type { MediaKey } from '../../types/media'
 import { statusLabel } from '../../utils/library'
-import { Box } from './Facts'
 import styles from './TitlePage.module.css'
 
 /** What close friends think of this title, those who recommend it first. Hidden without any. */
@@ -30,33 +30,35 @@ export default function TitleFriends({ titleKey, id }: { titleKey: MediaKey; id:
   if (people.length === 0) return null
 
   return (
-    <Box title={t('page.friends')} id={id}>
-      <ul className={styles.friends}>
-        {people.map(({ uid, card, entry }) => (
-          <li key={uid}>
-            <Avatar name={card.name} photoUrl={card.photoURL} avatar={card.avatar} size={40} />
-            <span className={styles.friend}>
-              <Link to={`/friends/${uid}`}>{card.name}</Link>
-              {entry.recommendedAt && (
-                <span className={styles.recommended}>
-                  <Icon name="heart" size={16} />
-                  {t('page.recommends')}
+    <div id={id} className={styles.part}>
+      <Section title={t('page.friends')}>
+        <ul className={styles.friends}>
+          {people.map(({ uid, card, entry }) => (
+            <li key={uid}>
+              <Avatar name={card.name} photoUrl={card.photoURL} avatar={card.avatar} size={40} />
+              <span className={styles.friend}>
+                <Link to={`/friends/${uid}`}>{card.name}</Link>
+                {entry.recommendedAt && (
+                  <span className={styles.recommended}>
+                    <Icon name="heart" size={16} />
+                    {t('page.recommends')}
+                  </span>
+                )}
+                <span>
+                  {statusLabel(entry.status)}
+                  {entry.status !== 'completed' &&
+                    entry.progress &&
+                    `: ${t('page.place', {
+                      season: entry.progress.season,
+                      episode: entry.progress.episode,
+                    })}`}
                 </span>
-              )}
-              <span>
-                {statusLabel(entry.status)}
-                {entry.status !== 'completed' &&
-                  entry.progress &&
-                  `: ${t('page.place', {
-                    season: entry.progress.season,
-                    episode: entry.progress.episode,
-                  })}`}
               </span>
-            </span>
-            {entry.score !== null && <RatingBadge value={entry.score} />}
-          </li>
-        ))}
-      </ul>
-    </Box>
+              {entry.score !== null && <RatingBadge value={entry.score} />}
+            </li>
+          ))}
+        </ul>
+      </Section>
+    </div>
   )
 }

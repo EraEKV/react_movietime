@@ -26,7 +26,7 @@ const DISCOVER = [
   'with_runtime.gte',
   'with_runtime.lte',
 ]
-const TITLE = ['append_to_response', 'include_video_language', 'include_image_language']
+const TITLE = ['append_to_response', 'include_video_language']
 
 /**
  * The only paths the app uses (see `endpoints` in src/shared/api/tmdb.ts), the query
@@ -96,7 +96,6 @@ const APPENDABLE = new Set([
   'watch/providers',
   'combined_credits',
   'external_ids',
-  'images',
 ])
 
 const SIMPLE = /^[A-Za-z0-9_.,|:-]{1,100}$/
@@ -123,7 +122,6 @@ const PARAMS: Record<string, (value: string) => boolean> = {
   'with_runtime.gte': (v) => NUMBER.test(v),
   'with_runtime.lte': (v) => NUMBER.test(v),
   include_video_language: (v) => SIMPLE.test(v),
-  include_image_language: (v) => SIMPLE.test(v),
   append_to_response: (v) => {
     const parts = v.split(',')
     return (

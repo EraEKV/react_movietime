@@ -289,13 +289,6 @@
     "seen": "Просмотрено",
     "unseen": "Не просмотрено",
     "stillHidden": "Кадр скрыт",
-    "nameHidden": "Название скрыто",
-    "frames": "Кадры",
-    "frame": "Кадр {{number}}: {{title}}",
-    "previous": "Предыдущий кадр",
-    "nextOne": "Следующий кадр",
-    "moreFrom": "Ещё от режиссёра: {{name}}",
-    "allWorks": "Все работы",
-    "collection": "Коллекция"
+    "nameHidden": "Название скрыто"
   }
 }

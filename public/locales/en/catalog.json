@@ -283,13 +283,6 @@
     "seen": "Watched",
     "unseen": "Not watched",
     "stillHidden": "Picture hidden",
-    "nameHidden": "Title hidden",
-    "frames": "Frames",
-    "frame": "Frame {{number}}: {{title}}",
-    "previous": "Previous frame",
-    "nextOne": "Next frame",
-    "moreFrom": "More from {{name}}",
-    "allWorks": "All works",
-    "collection": "Collection"
+    "nameHidden": "Title hidden"
   }
 }

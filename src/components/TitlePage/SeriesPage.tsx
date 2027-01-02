@@ -17,20 +17,18 @@ import { fromSeries, mediaKey, overviewOf, pickTrailer, tmdbStatusLabel } from '
 import { keyCrew } from '../../utils/person'
 import CastList from '../CastList/CastList'
 import EpisodeHeatmap from '../EpisodeHeatmap/EpisodeHeatmap'
-import CrewList from '../CrewList/CrewList'
-import FullCrew from '../FullCrew/FullCrew'
 import MediaGrid from '../MediaGrid/MediaGrid'
 import TitleRatings from '../TitleRatings/TitleRatings'
 import Trailer from '../Trailer/Trailer'
 import Episodes from './Episodes'
-import { Box, Facts } from './Facts'
-import Frames from './Frames'
+import { Box, Crew, Facts } from './Facts'
 import Progress from './Progress'
 import TitlePage from './TitlePage'
-import { pickFrames } from './pickFrames'
+import styles from './TitlePage.module.css'
 import { countryNames, factLine } from './words'
 
-const SIMILAR_SHOWN = 10
+/** Two rows beside the boxes. */
+const SIMILAR_SHOWN = 8
 const NO_GENRES = new Map<number, string>()
 
 export default function SeriesPage({ series, kp }: { series: SeriesDetails; kp: KinopoiskSearch }) {
@@ -74,8 +72,6 @@ export default function SeriesPage({ series, kp }: { series: SeriesDetails; kp: 
     series.number_of_episodes > 0 &&
     t('common:count.episodes', { count: series.number_of_episodes })
 
-  const frames = pickFrames(series.images, series.backdrop_path)
-
   const parts = [
     numbers.length > 0 && {
       id: 'episodes',
@@ -115,48 +111,27 @@ export default function SeriesPage({ series, kp }: { series: SeriesDetails; kp: 
         </Section>
       ),
     },
-    frames.length > 0 && {
-      id: 'frames',
-      label: t('page.frames'),
-      content: (
-        <Section title={t('page.frames')}>
-          <Frames images={frames} title={series.name} />
-        </Section>
-      ),
-    },
     credits.cast.length > 0 && {
       id: 'cast',
       label: t('page.cast'),
-      wide: true,
       content: (
         <Section title={t('details.cast')}>
           <CastList cast={credits.cast} />
         </Section>
       ),
     },
-    people.length > 0 && {
-      id: 'crew',
-      label: t('person:crewLabel'),
-      wide: true,
-      content: (
-        <Section title={t('person:crewLabel')}>
-          <CrewList crew={people} />
-          <FullCrew crew={credits.crew} />
-        </Section>
-      ),
-    },
     similar.length > 0 && {
       id: 'similar',
       label: t('page.similar'),
-      wide: true,
       content: (
         <Section title={t('page.similar')}>
-          <MediaGrid
-            items={similar}
-            genresById={NO_GENRES}
-            label={t('details.recommendations')}
-            layout="row"
-          />
+          <div className={styles.similar}>
+            <MediaGrid
+              items={similar}
+              genresById={NO_GENRES}
+              label={t('details.recommendations')}
+            />
+          </div>
         </Section>
       ),
     },
@@ -187,7 +162,6 @@ export default function SeriesPage({ series, kp }: { series: SeriesDetails; kp: 
           tmdbVotes={series.vote_count}
         />
       }
-      tagline={series.tagline}
       overview={overviewOf(series)}
       watch={{
         title: t(begun ? 'page.continue' : 'details.watchAction'),
@@ -237,6 +211,11 @@ export default function SeriesPage({ series, kp }: { series: SeriesDetails; kp: 
               ]}
             />
           </Box>
+          {people.length > 0 && (
+            <Box title={t('person:crewLabel')}>
+              <Crew people={people} everyone={credits.crew} />
+            </Box>
+          )}
         </>
       }
     />
