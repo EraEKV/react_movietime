@@ -23,7 +23,7 @@ interface UndoToast {
  * with Edit and Remove. Every change offers Undo in a toast.
  */
 export default function LibraryButton({ media }: { media: LibraryMedia }) {
-  const { t } = useTranslation('library')
+  const { t } = useTranslation(['library', 'common'])
   const key = mediaKey(media.mediaType, media.tmdbId)
   const entry = useLibraryEntry(key)
   const { status, add, update, remove, restore } = useLibrary()
@@ -107,7 +107,12 @@ export default function LibraryButton({ media }: { media: LibraryMedia }) {
     <>
       {control}
       {toast && (
-        <Toast icon="check" actionLabel="Undo" actionIcon="undo" onAction={handleUndo}>
+        <Toast
+          icon="check"
+          actionLabel={t('common:actions.undo')}
+          actionIcon="undo"
+          onAction={handleUndo}
+        >
           {toast.text}
         </Toast>
       )}
