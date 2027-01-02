@@ -57,28 +57,18 @@ React.**
 - **Theme switch = one attribute.** `<html data-theme>` swaps every colour at once; components
   only ever write `var(--token)`, never a hex value. An inline script in `index.html` applies the
   saved theme before the first paint, so there is no flash of the wrong theme.
-- **The new design** is being moved in step by step behind `<html data-design="2">`; without the
-  attribute none of it applies. `?design=2` turns it on for this browser, `?design=1` turns it off
-  (the script in `index.html`, `shared/lib/design.ts`). It gives the same tokens new values; a
-  component adds its rules to its own module under `:where(:global([data-design='2']))`, which adds
-  no weight, and asks `useNewDesign()` only when the markup or the text differs. `--link` is the
-  accent as text or a line, `--accent` is for fills.
-  Home is another page there (`pages/TonightPage.tsx`, loaded only with the new design): a wish, a
-  deck, tickets. `hooks/usePosterTint.ts` colours the page from the poster in front: it sets
-  `--tint` and `data-tint` on `<html>`, and every neutral is mixed from it in `tokens.css`.
-  Where the markup is another one, the page asks `useNewDesign()` once, at the top, and renders
-  its own component: `TitlePage` (film and series), `NewPlanner`, `NewPlan`, `NewLibrary`,
-  `NewPeople`, `NewProfile`, `NewStats`, `Room/JoinTicket`. The data stays in the same hooks
-  (`usePlanDraft`, `useLibraryMenu`, `useDashboardStats`), so the two designs can't disagree.
-  Only there: `/catalog` (both kinds on one page, `utils/catalog.ts` takes half of every page from
-  each) and `/notifications`. `/lists` and `/users` lead to `/library` and `/friends`.
-  `components/Cover` marks a picture from edge to edge with `data-cover` and `data-on-cover`: the
+- `--link` is the accent as text or a line, `--accent` is for fills.
+- **The colour of a poster**: `hooks/usePosterTint.ts` sets `--tint` and `data-tint` on `<html>`, and
+  every neutral is mixed from it in `tokens.css` (Home, the deck).
+- `/catalog` has both kinds on one page: `utils/catalog.ts` takes half of every page from each.
+  `/lists` and `/users` lead to `/library` and `/friends`.
+- `components/Cover` marks a picture from edge to edge with `data-cover` and `data-on-cover`: the
   header lies on it, and everything inside uses light-on-dark colours in both themes.
   Once the picture is scrolled away (`Layout/useOffCover.ts`), the header takes the theme's colours.
   Settings → Look (`shared/lib/look.ts`) turns off glass, the poster's colour or grain on this
   device: a list of words in `data-plain` on `<html>`, set before the first paint too.
 - **`/ui`** (development only, not in a build) shows the base components in every state, with
-  switches for the design, theme and language.
+  switches for the theme and language.
 - `shared/styles/global.css`: motion (`--dur-fast/base/slow`, `--ease-out`, zeroed under
   `prefers-reduced-motion`), `prefers-contrast: more`, base element styles, the focus ring.
 - `shared/styles/typography.module.css`: the type scale (Unbounded for display text, Onest for UI);
@@ -235,7 +225,7 @@ people, on a computer, with Player 3 only: it is the one that takes commands and
 
 - **An experiment** (`together`), like the search by mood: without it there is no button, and an
   invited person is asked for the consent at the door of the room.
-- **The way in** (new design, `JoinTicket`): a ticket, its stub tears off, then the hall with the
+- **The way in** (`JoinTicket`): a ticket, its stub tears off, then the hall with the
   seats. The second tap lets the browser play the video with sound and may open the call at once.
 - **Time together** (`togetherSince` in `RoomView`) is kept by the room, so a reload doesn't start it
   over; it does once somebody was alone. Whoever runs the room has a bar under the video: pause for
@@ -281,7 +271,7 @@ people, on a computer, with Player 3 only: it is the one that takes commands and
 
 ### The introduction
 
-`/welcome` shows in five scenes what Movietime is for (new design only). Home sends there whoever
+`/welcome` shows in five scenes what Movietime is for. Home sends there whoever
 opens it for the first time; a link to a film, a plan or a room opens what it leads to. The mark is
 `movietime.intro.v1` in `localStorage` (`storage/introStorage.ts`): `prepareIntro()` in `main.tsx`
 sets it to `new` or, when an earlier visit has left something behind, to `seen`, and it becomes
@@ -403,9 +393,6 @@ exists, or put into a `mailto:` with a subject and body from the `sharing` dicti
 - Types: `src/shared/i18n/i18next.d.ts` imports the English JSON from `public/locales`, so `t('nav.hme')` fails the build.
   `npm run check:locales` checks that ru and kk have exactly the keys of en (no fallback language is
   loaded, to keep the first load small).
-- The new design calls a list a shelf. `shelves.json` holds only the texts that say so, by namespace;
-  the backend lays them over a dictionary while the new design is on. `check:locales` makes sure that
-  each has a text to replace. Once the old design is gone they move into the dictionaries.
 - Plurals use i18next's `_one/_few/_many/_other` keys; Russian has all four, English two, Kazakh
   nouns stay singular after numbers.
 - Dates, numbers, relative time and language names go through `Intl` with the current locale
