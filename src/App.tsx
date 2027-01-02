@@ -19,6 +19,7 @@ const AuthLayout = lazy(() => import('./components/auth/AuthLayout'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
 const SignupPage = lazy(() => import('./pages/SignupPage'))
 const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'))
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage'))
 const MoodPage = lazy(() => import('./pages/MoodPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const CatalogPage = lazy(() => import('./pages/CatalogPage'))
@@ -157,6 +158,7 @@ export default function App() {
               <Route path=":uid" element={<UserPage />} />
             </Route>
             <Route path="room/:id" element={<RoomPage />} />
+            <Route path="notifications" element={<NotificationsPage />} />
             <Route path="tv/link" element={<TvLinkPage />} />
             <Route path="profile" element={<ProfileLayout />}>
               <Route index element={<ProfilePage />} />

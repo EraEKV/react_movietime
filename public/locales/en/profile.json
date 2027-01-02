@@ -167,5 +167,16 @@
       "tooBig": "This photo is too big. Choose one under 15 MB.",
       "tooLarge": "The photo is too detailed to save. Zoom in on a simpler part or choose another one."
     }
+  },
+  "overview": {
+    "edit": "Edit",
+    "stats": "Your statistics",
+    "shelves_one": "shelf",
+    "shelves_other": "shelves",
+    "recommend": "I recommend",
+    "noAdvice": "Press “Recommend” on the page of a film, and close friends will see it here.",
+    "pinned": "Pinned shelves",
+    "noPinned": "Pin a shelf and it will stand here.",
+    "recent": "Recent"
   }
 }

@@ -579,3 +579,9 @@
 .legendScale span {
   margin-inline: 2px;
 }
+
+/* ---------- The new design ---------- */
+
+:where(:global([data-design='2'])) .tile {
+  background: color-mix(in srgb, var(--chart-2) var(--level), var(--surface-hover));
+}

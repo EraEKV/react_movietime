@@ -1,18 +1,23 @@
 import { describe, expect, it } from 'vitest'
 import type { LibraryEntry } from '../types/library'
+import type { PlannedSession } from '../types/plan'
 import {
   activityLevel,
   activityWeeks,
   byStatus,
+  companions,
   countSessionsByDay,
   entriesInPeriod,
+  favouriteTime,
   hoursValue,
   libraryStats,
+  longestEvening,
   monthLabels,
   minutesWatched,
   parsePeriod,
   periodStart,
   planStats,
+  scoreCounts,
   sessionsByDay,
   sessionsByWeek,
   sessionsByWeekday,
@@ -206,5 +211,52 @@ describe('plan stats', () => {
       '2026-11-08',
       '2026-11-09',
     ])
+  })
+})
+
+describe('records of the new design', () => {
+  const evening = (date: string, time: string, minutes: number, title: string, status = 'done') =>
+    ({
+      plan: { id: title, title, media: null, ownerName: title },
+      session: { date, time, minutes, status, units: [{ title }] },
+    }) as unknown as PlannedSession
+  const sessions = [
+    evening('2026-03-01', '21:00', 120, 'A'),
+    evening('2026-03-01', '23:00', 90, 'B'),
+    evening('2026-03-04', '21:00', 150, 'A'),
+    evening('2026-03-05', '19:00', 400, 'C', 'skipped'),
+    evening('2026-04-09', '19:00', 400, 'C'),
+  ]
+  const today = '2026-03-31'
+
+  it('adds up an evening and leaves out what was skipped or is still to come', () => {
+    expect(longestEvening(sessions, null, today)).toEqual({
+      day: '2026-03-01',
+      minutes: 210,
+      titles: ['A', 'B'],
+    })
+    expect(longestEvening(sessions, '2026-03-02', today)?.minutes).toBe(150)
+    expect(longestEvening([], null, today)).toBeNull()
+  })
+  it('finds the usual time', () => {
+    expect(favouriteTime(sessions, null, today)).toEqual({ time: '21:00', count: 2, total: 3 })
+    expect(favouriteTime([], null, today)).toBeNull()
+  })
+  it('counts scores from the lowest one, at least five columns', () => {
+    const counts = scoreCounts([entry({ score: 8.5 }), entry({ score: 9 }), entry({})])
+    expect(counts.map((item) => item.score)).toEqual([6, 7, 8, 9, 10])
+    expect(counts.find((item) => item.score === 9)?.count).toBe(2)
+    expect(scoreCounts([entry({ score: 3 })])[0]).toEqual({ score: 3, count: 1 })
+    expect(scoreCounts([])).toEqual([])
+  })
+  it('ranks people by shared evenings', () => {
+    const others = (plan: { title: string }) => (plan.title === 'A' ? ['Dana', 'Aidar'] : ['Dana'])
+    expect(companions(sessions, null, today, others)).toEqual({
+      people: [
+        { name: 'Dana', count: 3 },
+        { name: 'Aidar', count: 2 },
+      ],
+      total: 3,
+    })
   })
 })

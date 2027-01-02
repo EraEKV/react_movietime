@@ -18,6 +18,7 @@ const PLAIN = new Set([
   '/friends',
   '/users',
   '/dashboard',
+  '/notifications',
   '/profile',
   '/profile/settings',
   '/login',

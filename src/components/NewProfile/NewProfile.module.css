@@ -1,0 +1,249 @@
+/* Only the new design uses this page, so its rules need no switch. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.page .cover {
+  height: 340px;
+  padding: 0;
+}
+
+.header {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4) var(--space-6);
+  margin-top: calc(-80px - var(--space-8));
+}
+
+.avatar {
+  display: inline-flex;
+  padding: 6px;
+  border-radius: 50%;
+  background: var(--page-bg, var(--bg));
+}
+
+.identity {
+  flex: 1 1 260px;
+  min-width: 0;
+  padding-bottom: 10px;
+}
+
+.identity h1 {
+  font-size: clamp(28px, 3.2vw, 46px);
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+.identity p,
+.note {
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 14px;
+}
+
+.page h2 {
+  margin-bottom: 14px;
+  font-size: 22px;
+  line-height: 30px;
+}
+
+.heart {
+  color: var(--save);
+  vertical-align: -3px;
+}
+
+.numbers {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1.55fr 1fr 1fr 1fr;
+}
+
+.numbers a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 108px;
+  padding: 18px 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.numbers a:hover {
+  background: var(--surface-hover);
+}
+
+.numbers b {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 38px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.numbers .hours,
+.numbers .hours b {
+  color: var(--on-accent);
+}
+
+.numbers .hours,
+.numbers .hours:hover {
+  border-color: transparent;
+  background: var(--accent);
+}
+
+.hours svg {
+  position: absolute;
+  top: calc(50% - 12px);
+  right: 22px;
+}
+
+.columns {
+  display: grid;
+  align-items: start;
+  gap: var(--space-10);
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+}
+
+.shelves {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+
+.recent {
+  padding: 6px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.recent li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+}
+
+.recent li + li {
+  border-top: 1px solid var(--border);
+}
+
+.recentPoster {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--surface-hover);
+  color: var(--text-muted);
+}
+
+.recentPoster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.recentText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.recentText > span,
+.recent time {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.recentText a,
+.recentText b {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.recentText a:hover {
+  text-decoration: underline;
+}
+
+.recent time {
+  flex: none;
+  max-width: 96px;
+  text-align: right;
+}
+
+@media (max-width: 1023px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .page {
+    gap: var(--space-6);
+  }
+
+  .page .cover {
+    height: 210px;
+  }
+
+  .header {
+    margin-top: calc(-64px - var(--space-6));
+  }
+
+  .avatar > * {
+    zoom: 0.72;
+  }
+
+  .identity {
+    flex-basis: 100%;
+    padding: 0;
+  }
+
+  .actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 3fr 2fr;
+    padding: 0;
+  }
+
+  .numbers {
+    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .numbers li:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .numbers a {
+    min-height: 88px;
+    padding: 14px 16px;
+    font-size: 15px;
+  }
+
+  .numbers b {
+    font-size: 24px;
+    line-height: 32px;
+  }
+}

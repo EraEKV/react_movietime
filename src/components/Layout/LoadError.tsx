@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { useOnlineStatus } from '../../shared/hooks/useOnlineStatus'
+import { useNewDesign } from '../../shared/hooks/useNewDesign'
 import Button from '../../shared/ui/Button/Button'
 import Icon from '../../shared/ui/Icon/Icon'
+import SystemTicket from './SystemTicket'
 import styles from '../../pages/SystemPage.module.css'
 
 /**
@@ -12,11 +14,28 @@ import styles from '../../pages/SystemPage.module.css'
 export default function LoadError({ stale }: { stale: boolean }) {
   const { t } = useTranslation()
   const online = useOnlineStatus()
+  const newDesign = useNewDesign()
   const [title, text] = !online
     ? [t('offline.title'), t('offline.text')]
     : stale
       ? [t('loadError.title'), t('loadError.text')]
       : [t('states.errorTitle'), t('states.errorBody')]
+  const reload = (
+    <Button variant="primary" icon="refresh" onClick={() => window.location.reload()}>
+      {online && stale ? t('loadError.reload') : t('offline.retry')}
+    </Button>
+  )
+  if (newDesign) {
+    return (
+      <SystemTicket
+        alert
+        kind={!online ? 'offline' : stale ? 'update' : 'error'}
+        title={title}
+        text={text}
+        actions={reload}
+      />
+    )
+  }
   return (
     <section className={styles.page} role="alert" aria-labelledby="load-error-title">
       <div className={styles.posters} aria-hidden="true">
@@ -30,11 +49,7 @@ export default function LoadError({ stale }: { stale: boolean }) {
         {title}
       </h1>
       <p className={styles.text}>{text}</p>
-      <div className={styles.actions}>
-        <Button variant="primary" icon="refresh" onClick={() => window.location.reload()}>
-          {online && stale ? t('loadError.reload') : t('offline.retry')}
-        </Button>
-      </div>
+      <div className={styles.actions}>{reload}</div>
     </section>
   )
 }

@@ -4,6 +4,7 @@ import { relativeTime } from '../../shared/lib/relativeTime'
 import Button from '../../shared/ui/Button/Button'
 import ButtonLink from '../../shared/ui/ButtonLink/ButtonLink'
 import type { AppNotification } from '../../types/notifications'
+import { notificationText } from './notificationText'
 import styles from './Notifications.module.css'
 
 interface NotificationItemProps {
@@ -25,22 +26,11 @@ export default function NotificationItem({
 }: NotificationItemProps) {
   const { t } = useTranslation('notifications')
   const shared = item.type === 'shared'
-  const text = (n: AppNotification) => {
-    if (n.type === 'friend') return t(`friend.${n.event}`, { name: n.fromName || '—' })
-    const values = { name: n.fromName || '—', title: n.targetTitle }
-    if (n.type === 'room') return t('room', values)
-    if (n.type === 'shared') return t(`shared.${n.collection}.${n.role}`, values)
-    if (n.type === 'proposal') return t('suggestion.proposal', { ...values, film: n.film })
-    return t(n.decision === 'accepted' ? 'suggestion.accepted' : 'suggestion.rejected', {
-      ...values,
-      film: n.film,
-    })
-  }
   return (
     <li className={cx(styles.item, !item.read && styles.unread)}>
       {!item.read && <span className={styles.dot} role="img" aria-label={t('unreadMark')} />}
       <div className={styles.body}>
-        <p className={styles.text}>{text(item)}</p>
+        <p className={styles.text}>{notificationText(item, t)}</p>
         <time className={styles.time} dateTime={item.createdAt}>
           {relativeTime(item.createdAt)}
         </time>

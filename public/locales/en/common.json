@@ -286,5 +286,35 @@
     "title": "The app was updated",
     "text": "This page belongs to an older version of Movietime and could not be loaded. Reload to get the latest one.",
     "reload": "Reload"
+  },
+  "stateTicket": {
+    "notFound": {
+      "top": "No such session",
+      "word": "404",
+      "bottom": "A ticket to nowhere",
+      "stub": "Row",
+      "number": "4"
+    },
+    "offline": {
+      "top": "No network",
+      "word": "Interval",
+      "bottom": "The light comes back soon",
+      "stub": "Row",
+      "number": "—"
+    },
+    "error": {
+      "top": "Technical break",
+      "word": "Oops",
+      "bottom": "The film got stuck",
+      "stub": "Frame",
+      "number": "00"
+    },
+    "update": {
+      "top": "New version",
+      "word": "Take 2",
+      "bottom": "The reel was replaced",
+      "stub": "Part",
+      "number": "2"
+    }
   }
 }

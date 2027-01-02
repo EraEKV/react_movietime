@@ -4,6 +4,8 @@ import ErrorState from '../shared/ui/EmptyState/ErrorState'
 import ActivityFeed from '../components/Profile/ActivityFeed'
 import ProfileCounters from '../components/Profile/ProfileCounters'
 import ProfileHeader from '../components/Profile/ProfileHeader'
+import ProfileOverview from '../components/NewProfile/ProfileOverview'
+import { useNewDesign } from '../shared/hooks/useNewDesign'
 import { useAuth } from '../hooks/useAuth'
 import { useProfile } from '../hooks/useProfile'
 import { errorMessage } from '../utils/firebaseErrors'
@@ -11,6 +13,10 @@ import styles from './ProfilePage.module.css'
 
 /** /profile — who you are, your numbers and what you did lately. Signed-in users only. */
 export default function ProfilePage() {
+  return useNewDesign() ? <ProfileOverview /> : <CurrentProfile />
+}
+
+function CurrentProfile() {
   const { t } = useTranslation('profile')
   // ProtectedRoute guarantees a user here.
   const { user } = useAuth()

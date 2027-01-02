@@ -19,6 +19,8 @@ import SegmentedControl from '../shared/ui/SegmentedControl/SegmentedControl'
 import SessionChip from '../components/SessionChip/SessionChip'
 import Skeleton from '../shared/ui/Skeleton/Skeleton'
 import StatTile from '../shared/ui/StatTile/StatTile'
+import StatsPage from '../components/NewStats/StatsPage'
+import { useNewDesign } from '../shared/hooks/useNewDesign'
 import { useDashboardStats } from '../hooks/useDashboardStats'
 import { relativeDay } from '../utils/calendar'
 import { sessionPoster } from '../utils/planner'
@@ -61,6 +63,10 @@ function ChartSkeleton() {
  * the library filtered the same way, upcoming sessions open their plan.
  */
 export default function DashboardPage() {
+  return useNewDesign() ? <StatsPage /> : <CurrentDashboard />
+}
+
+function CurrentDashboard() {
   const { t } = useTranslation(['dashboard', 'common', 'library'])
   const [params, setParams] = useSearchParams()
   const period = parsePeriod(params.get('period'))

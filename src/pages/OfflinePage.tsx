@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next'
+import SystemTicket from '../components/Layout/SystemTicket'
+import { useNewDesign } from '../shared/hooks/useNewDesign'
 import Button from '../shared/ui/Button/Button'
 import ButtonLink from '../shared/ui/ButtonLink/ButtonLink'
 import Icon from '../shared/ui/Icon/Icon'
@@ -10,6 +12,31 @@ import styles from './SystemPage.module.css'
  */
 export default function OfflinePage() {
   const { t } = useTranslation()
+  const newDesign = useNewDesign()
+  const actions = (
+    <>
+      {/* A full reload asks the network again, which is what "retry" means here. */}
+      <Button variant="primary" icon="refresh" onClick={() => window.location.reload()}>
+        {t('offline.retry')}
+      </Button>
+      <ButtonLink to="/library" icon="bookmark">
+        {t('notFound.library')}
+      </ButtonLink>
+    </>
+  )
+  if (newDesign) {
+    return (
+      <>
+        <title>{t('offline.pageTitle')}</title>
+        <SystemTicket
+          kind="offline"
+          title={t('offline.title')}
+          text={t('offline.text')}
+          actions={actions}
+        />
+      </>
+    )
+  }
   return (
     <section className={styles.page} aria-labelledby="offline-title">
       <title>{t('offline.pageTitle')}</title>
@@ -24,15 +51,7 @@ export default function OfflinePage() {
         {t('offline.title')}
       </h1>
       <p className={styles.text}>{t('offline.text')}</p>
-      <div className={styles.actions}>
-        {/* A full reload asks the network again, which is what "retry" means here. */}
-        <Button variant="primary" icon="refresh" onClick={() => window.location.reload()}>
-          {t('offline.retry')}
-        </Button>
-        <ButtonLink to="/library" icon="bookmark">
-          {t('notFound.library')}
-        </ButtonLink>
-      </div>
+      <div className={styles.actions}>{actions}</div>
     </section>
   )
 }

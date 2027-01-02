@@ -37,5 +37,15 @@
     "close": "{{name}} wants to be close friends",
     "closeBoth": "You and {{name}} are close friends now"
   },
-  "room": "{{name}} invites you to watch “{{title}}” together"
+  "room": "{{name}} invites you to watch “{{title}}” together",
+  "page": {
+    "pageTitle": "Notifications · Movietime",
+    "new": "New",
+    "older": "Earlier",
+    "allRead": "Mark all read",
+    "all": "All notifications",
+    "enter": "Use the ticket",
+    "no": "Can't make it",
+    "accept": "Accept"
+  }
 }
