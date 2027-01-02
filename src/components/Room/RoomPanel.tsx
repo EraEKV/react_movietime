@@ -10,7 +10,10 @@ import Icon from '../../shared/ui/Icon/Icon'
 import IconButton from '../../shared/ui/IconButton/IconButton'
 import Menu, { type MenuItem } from '../../shared/ui/Menu/Menu'
 import Tabs from '../../shared/ui/Tabs/Tabs'
+import { useNewDesign } from '../../shared/hooks/useNewDesign'
+import { clockTime } from '../../utils/roomLine'
 import InviteFriends from './InviteFriends'
+import Seats from './Seats'
 import VoiceBar, { MicButton, type Call } from './VoiceBar'
 import PersonAvatar from './PersonAvatar'
 import styles from './Room.module.css'
@@ -23,6 +26,8 @@ interface RoomPanelProps {
   film: boolean
   tab: PanelTab
   onTab: (tab: PanelTab) => void
+  /** Server time, ms: for how long they have been together. */
+  now: number
   kino: boolean
   onKino: () => void
   folded: boolean
@@ -44,7 +49,9 @@ export default function RoomPanel(props: RoomPanelProps) {
   const { room, me, call, film, tab, onTab, kino, onKino, folded, onFold, unread } = props
   const { t } = useTranslation('room')
   const [dialog, setDialog] = useState<'invite' | 'close' | RoomPerson | null>(null)
+  const newDesign = useNewDesign()
   const mine = room.owner === me
+  const since = newDesign && room.togetherSince
   const free = room.people.length < MAX_PEOPLE
   const removing = typeof dialog === 'object' ? dialog : null
 
@@ -172,6 +179,11 @@ export default function RoomPanel(props: RoomPanelProps) {
     <aside className={styles.panel} aria-label={t('panel.label')}>
       <header className={styles.panelHead}>
         <h2 className={styles.panelTitle}>{t('panel.label')}</h2>
+        {since && (
+          <p className={styles.since}>
+            {t('panel.since')} <b>{clockTime((props.now - since) / 1000)}</b>
+          </p>
+        )}
         {/* In cinema mode the way out is above, with its name on it. */}
         {!kino && <IconButton icon="expand" label={t('panel.kino')} onClick={onKino} />}
         <IconButton icon="chevron-right" label={t('panel.collapse')} onClick={() => onFold(true)} />
@@ -184,62 +196,78 @@ export default function RoomPanel(props: RoomPanelProps) {
         />
       </header>
 
-      <ul className={styles.people}>
-        {room.people.map((person) => (
-          <li key={person.uid} className={styles.person}>
-            <span className={cx(styles.face, call.talking.includes(person.uid) && styles.talking)}>
-              <PersonAvatar person={person} />
-            </span>
-            <span className={styles.who}>
-              <span className={styles.nameRow}>
-                <strong className={styles.name}>
-                  {person.uid === me ? t('panel.you') : person.name}
-                </strong>
-                {person.uid === room.owner && (
-                  <Badge>{t(person.uid === me ? 'panel.ownerYou' : 'panel.owner')}</Badge>
-                )}
+      {newDesign ? (
+        <Seats
+          people={room.people}
+          me={me}
+          owner={room.owner}
+          talking={call.talking}
+          noteOf={(person) =>
+            [voiceOf(person, call, t), statusOf(person, room, me, t)].filter(Boolean).join(', ')
+          }
+          actionsFor={mine ? actionsFor : null}
+          onInvite={() => setDialog('invite')}
+        />
+      ) : (
+        <ul className={styles.people}>
+          {room.people.map((person) => (
+            <li key={person.uid} className={styles.person}>
+              <span
+                className={cx(styles.face, call.talking.includes(person.uid) && styles.talking)}
+              >
+                <PersonAvatar person={person} />
               </span>
-              <span className={styles.note}>
-                {[voiceOf(person, call, t), statusOf(person, room, me, t)]
-                  .filter(Boolean)
-                  .join(' · ')}
+              <span className={styles.who}>
+                <span className={styles.nameRow}>
+                  <strong className={styles.name}>
+                    {person.uid === me ? t('panel.you') : person.name}
+                  </strong>
+                  {person.uid === room.owner && (
+                    <Badge>{t(person.uid === me ? 'panel.ownerYou' : 'panel.owner')}</Badge>
+                  )}
+                </span>
+                <span className={styles.note}>
+                  {[voiceOf(person, call, t), statusOf(person, room, me, t)]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
               </span>
-            </span>
-            {person.voice && (
-              <Icon
-                name={person.voice.muted ? 'mic-off' : 'mic'}
-                size={18}
-                className={styles.voiceIcon}
-              />
-            )}
-            {mine && person.uid !== me && (
-              <Menu
-                label={t('panel.manage', { name: person.name })}
-                align="right"
-                triggerClassName={buttonClass('ghost', 'sm', { iconOnly: true })}
-                trigger={<Icon name="more" size={18} />}
-                items={actionsFor(person)}
-              />
-            )}
-          </li>
-        ))}
-        {free && (
-          <li className={styles.person}>
-            <span className={styles.plus} aria-hidden="true">
-              <Icon name="plus" size={16} />
-            </span>
-            <span className={styles.who}>
-              <span>{t('panel.invite')}</span>
-              <span className={styles.note}>
-                {t('panel.places', { count: room.people.length, max: MAX_PEOPLE })}
+              {person.voice && (
+                <Icon
+                  name={person.voice.muted ? 'mic-off' : 'mic'}
+                  size={18}
+                  className={styles.voiceIcon}
+                />
+              )}
+              {mine && person.uid !== me && (
+                <Menu
+                  label={t('panel.manage', { name: person.name })}
+                  align="right"
+                  triggerClassName={buttonClass('ghost', 'sm', { iconOnly: true })}
+                  trigger={<Icon name="more" size={18} />}
+                  items={actionsFor(person)}
+                />
+              )}
+            </li>
+          ))}
+          {free && (
+            <li className={styles.person}>
+              <span className={styles.plus} aria-hidden="true">
+                <Icon name="plus" size={16} />
               </span>
-            </span>
-            <Button size="sm" icon="share" onClick={() => setDialog('invite')}>
-              {t('invite.send')}
-            </Button>
-          </li>
-        )}
-      </ul>
+              <span className={styles.who}>
+                <span>{t('panel.invite')}</span>
+                <span className={styles.note}>
+                  {t('panel.places', { count: room.people.length, max: MAX_PEOPLE })}
+                </span>
+              </span>
+              <Button size="sm" icon="share" onClick={() => setDialog('invite')}>
+                {t('invite.send')}
+              </Button>
+            </li>
+          )}
+        </ul>
+      )}
 
       {room.voice && (
         <VoiceBar

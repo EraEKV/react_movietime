@@ -2,8 +2,9 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Provider } from 'react-redux'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { setExperiment } from '../storage/experimentsStorage'
+import { setNewDesign } from '../shared/lib/design'
 import { store } from '../store/store'
 
 const state = vi.hoisted(() => ({
@@ -46,6 +47,10 @@ const show = (id = ID) =>
     </Provider>,
   )
 
+afterEach(() => {
+  setNewDesign(false)
+  vi.unstubAllGlobals()
+})
 beforeEach(() => {
   sessionStorage.clear()
   setExperiment('together', true)
@@ -61,6 +66,20 @@ it('asks for the consent to the beta test first, then shows who invites', async 
   await userEvent.click(screen.getByRole('button', { name: 'Turn on and continue' }))
   expect(await screen.findByText('Dana invites you to watch together')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Come in' }))
+  expect(screen.getByText('Inside')).toBeInTheDocument()
+})
+
+it('opens the hall by the ticket in the new design', async () => {
+  setNewDesign(true)
+  // Without animations there is nothing to wait for.
+  vi.stubGlobal('matchMedia', () => ({ matches: true }))
+  show()
+  expect(await screen.findByText('A ticket for tonight')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Use the ticket' }))
+  expect(screen.getByText('Almost everyone is here')).toBeInTheDocument()
+  const start = screen.getByRole('button', { name: 'Start together' })
+  expect(start).toHaveFocus()
+  await userEvent.click(start)
   expect(screen.getByText('Inside')).toBeInTheDocument()
 })
 

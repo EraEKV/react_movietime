@@ -76,7 +76,9 @@
     "manage": "Actions: {{name}}",
     "mute": "Turn the microphone off",
     "voiceClose": "Remove from the voice chat",
-    "voiceOpen": "Allow the voice chat"
+    "voiceOpen": "Allow the voice chat",
+    "since": "Together for",
+    "inviteSeat": "Invite"
   },
   "status": {
     "loading": "Loading",
@@ -188,5 +190,41 @@
     "closed": "Whoever runs the room has closed it for you",
     "closedFor": "Voice chat closed",
     "mutedForYou": "Your microphone was turned off. Only you can turn it on again."
+  },
+  "entry": {
+    "heading": "A ticket for tonight",
+    "calls": "{{name}} invites you to watch together. The stub tears off and you are in.",
+    "callsPlain": "You are invited to watch together. The stub tears off and you are in.",
+    "no": "Can't make it",
+    "go": "Use the ticket",
+    "today": "today",
+    "now": "now",
+    "inHall": "Inside",
+    "hallAlone": "You are the first here",
+    "hall": "Almost everyone is here",
+    "hallNote": "Pause, play and seeking work for everybody. There may be an ad before the video.",
+    "mic": "Microphone",
+    "micOn": "Microphone on",
+    "start": "Start together",
+    "free": "Free",
+    "seats": "Seats"
+  },
+  "host": {
+    "title": "You run the room",
+    "playing": "The video plays for everybody",
+    "stopped": "Paused for everybody",
+    "stop": "Pause for everybody",
+    "go": "Resume for everybody",
+    "mute": "Mute everybody",
+    "muted": "Everybody is muted"
+  },
+  "closed": {
+    "gone": "Closed",
+    "full": "Full",
+    "removed": "No entry",
+    "elsewhere": "Open",
+    "top": "Movietime · Room",
+    "bottom": "A session for two or more",
+    "stub": "Seats"
   }
 }

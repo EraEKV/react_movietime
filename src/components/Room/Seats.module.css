@@ -1,0 +1,78 @@
+/* Only the new design uses this component, so its rules need no switch. */
+.seats {
+  display: grid;
+  flex: none;
+  gap: var(--space-2);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+
+.seats li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.seats li > b,
+.seats li > span:last-child:not([class]) {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.button.free {
+  border: 2px dashed var(--border-strong);
+}
+
+.button.free:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.free + span {
+  color: var(--text-muted);
+}
+
+.face {
+  position: relative;
+  display: inline-flex;
+  border-radius: 50%;
+}
+
+.talking {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 5px var(--success);
+}
+
+.mark {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--surface-hover);
+  color: var(--text);
+}

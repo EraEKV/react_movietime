@@ -95,6 +95,8 @@ export interface RoomView {
   skipAt: number | null
   /** The call is allowed in this room. */
   voice: boolean
+  /** Since when there are at least two people, server time; null while somebody is alone. */
+  togetherSince?: number | null
 }
 
 interface EntryBase {

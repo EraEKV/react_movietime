@@ -88,6 +88,8 @@ interface RoomState {
   /** The film has begun at least once: from then on one person is enough to start. */
   started: boolean
   voice: boolean
+  /** See RoomView. */
+  togetherSince?: number | null
   emptyAt: number | null
   nextEntry: number
   /** When each person was invited last. */
@@ -162,11 +164,21 @@ export class Room {
         noVoice: room.noVoice.includes(uid),
       }))
     const { id, video, take, owner, play, voice } = room
-    return { id, video, take, owner, people, play, skipAt: this.skipAt(room), voice }
+    return {
+      ...{ id, video, take, owner, people, play, skipAt: this.skipAt(room), voice },
+      togetherSince: room.togetherSince ?? null,
+    }
+  }
+
+  /** The time together goes on through a reload and starts over once somebody was alone. */
+  private countTogether(room: RoomState) {
+    const together = Object.keys(room.members).length > 1
+    room.togetherSince = together ? (room.togetherSince ?? this.now()) : null
   }
 
   /** Saves the room, tells everybody and sets the alarm for what has to happen by itself. */
   private async commit(room: RoomState) {
+    this.countTogether(room)
     await this.state.storage.put('room', room)
     this.broadcast({ type: 'room', now: this.now(), room: this.view(room) })
     await this.schedule(room)
@@ -295,6 +307,7 @@ export class Room {
     if (uid === room.owner) room.ownerAwaySince = null
     else if (uid === room.creator) await this.passTo(room, uid)
     await this.settle(room)
+    this.countTogether(room)
     this.send(socket, { type: 'hello', now, room: this.view(room), log: this.log })
     await this.commit(room)
   }

@@ -528,3 +528,26 @@ describe('the chat and the call', () => {
     expect(await room.invite('dana', 'aliya')).toMatchObject({ name: 'Dana' })
   })
 })
+
+describe('the time together', () => {
+  it('counts from the second person, also through a reload, and starts over after being alone', async () => {
+    await create()
+    const dana = await join('dana')
+    expect(dana.view.togetherSince).toBeNull()
+    await pass(5000)
+    const aidar = await join('aidar')
+    const since = now
+    expect(aidar.view.togetherSince).toBe(since)
+
+    await pass(60_000)
+    await drop(aidar)
+    await pass(1000)
+    expect((await join('aidar')).view.togetherSince).toBe(since)
+
+    await say(sockets.at(-1) as FakeSocket, { type: 'leave' })
+    expect(dana.view.togetherSince).toBeNull()
+    await pass(5000)
+    await join('aidar')
+    expect(dana.view.togetherSince).toBe(now)
+  })
+})

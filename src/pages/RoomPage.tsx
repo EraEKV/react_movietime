@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { isRoomId, type RoomPeek } from '../../api/_lib/room'
 import LocalAddress from '../components/IframePlayer/LocalAddress'
+import JoinTicket from '../components/Room/JoinTicket'
 import Room from '../components/Room/Room'
 import RoomClosed from '../components/Room/RoomClosed'
 import styles from '../components/Room/Door.module.css'
@@ -13,6 +14,7 @@ import { peekRoom, RoomError } from '../services/roomService'
 import { endpoints, imageUrl } from '../shared/api/tmdb'
 import { useFetch } from '../shared/hooks/useFetch'
 import { useMediaQuery } from '../shared/hooks/useMediaQuery'
+import { useNewDesign } from '../shared/hooks/useNewDesign'
 import { useRequest } from '../shared/hooks/useRequest'
 import { episodeCode } from '../shared/lib/format'
 import Banner from '../shared/ui/Banner/Banner'
@@ -84,6 +86,8 @@ function Door({ id, me }: { id: string; me: string }) {
   const { t } = useTranslation('room')
   const [inside, setInside] = useState(() => wasInRoom(id))
   const [visit, setVisit] = useState(0)
+  const [mic, setMic] = useState(false)
+  const newDesign = useNewDesign()
   const peek = useRequest(id, () => peekRoom(id))
 
   function enter() {
@@ -110,11 +114,24 @@ function Door({ id, me }: { id: string; me: string }) {
         me={me}
         mediaKey={video.mediaKey as MediaKey}
         kpId={video.kpId}
+        mic={mic}
         onComeBack={enter}
       />
     )
   }
   if (peek.data.full) return <RoomClosed reason="full" onComeBack={peek.reload} />
+  if (newDesign) {
+    return (
+      <JoinTicket
+        room={peek.data}
+        onEnter={(withMic) => {
+          track('join_room')
+          setMic(withMic)
+          enter()
+        }}
+      />
+    )
+  }
   return (
     <Lobby
       room={peek.data}

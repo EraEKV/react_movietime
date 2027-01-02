@@ -532,3 +532,150 @@
     --panel-width: 64px;
   }
 }
+
+/* ---------- The new design ---------- */
+.since {
+  margin: 0 var(--space-1) 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.since b {
+  margin-left: 4px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-height: 62px;
+  padding: 8px 8px 8px 22px;
+  border: 1px solid var(--border);
+  border-radius: 31px;
+  background: var(--surface);
+}
+
+.host p {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 140px;
+  margin: 0;
+  line-height: 20px;
+}
+
+.host span {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.kino .host {
+  display: none;
+}
+
+:where(:global([data-design='2'])) .room {
+  --around: 300px;
+}
+
+:where(:global([data-design='2'])) .room:has(.host) {
+  --around: 370px;
+}
+
+:where(:global([data-design='2'])) .room.kino {
+  --around: 148px;
+}
+
+:where(:global([data-design='2'])) .video {
+  border-radius: var(--radius-hero);
+}
+
+:where(:global([data-design='2'])) .line {
+  height: 62px;
+  padding: 0 8px 0 18px;
+  border-radius: 31px;
+}
+
+:where(:global([data-design='2'])) .lineText {
+  font-size: 15px;
+}
+
+:where(:global([data-design='2'])) .panel {
+  border-radius: var(--radius-panel);
+}
+
+:where(:global([data-design='2'])) .rail {
+  border-radius: var(--radius-pill);
+}
+
+:where(:global([data-design='2'])) .panelHead {
+  padding: 10px 10px 0 18px;
+  border-bottom: 0;
+}
+
+:where(:global([data-design='2'])) .panelTitle {
+  font-size: 19px;
+}
+
+:where(:global([data-design='2'])) .voice {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-hover);
+}
+
+:where(:global([data-design='2'])) .words {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+:where(:global([data-design='2'])) .author {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+:where(:global([data-design='2'])) .event {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* What I have written is on the right, without my face. */
+:where(:global([data-design='2'])) .own {
+  justify-content: flex-end;
+}
+
+:where(:global([data-design='2'])) .own > :first-child,
+:where(:global([data-design='2'])) .own .author {
+  display: none;
+}
+
+:where(:global([data-design='2'])) .own .bubble {
+  max-width: 85%;
+  padding: var(--space-2) 14px;
+  border-radius: 20px 20px 6px 20px;
+  background: var(--surface-hover);
+}
+
+/* Somebody has come in: a small ticket with its stub torn off. */
+:where(:global([data-design='2'])) .event[data-event='joined']::before {
+  align-self: center;
+  width: 52px;
+  height: 24px;
+  border-radius: 6px;
+  background:
+    linear-gradient(var(--ticket), var(--ticket)) 0 0 / 34px 100% no-repeat,
+    linear-gradient(var(--ticket), var(--ticket)) 100% 0 / 14px 100% no-repeat;
+  content: '';
+}
+
+:where(:global([data-design='2'])) .write {
+  border-radius: var(--radius-pill);
+}
+
+:where(:global([data-design='2'])) .input {
+  padding-left: var(--space-4);
+  font-size: 15px;
+}
