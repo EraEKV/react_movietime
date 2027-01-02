@@ -475,7 +475,7 @@ Ideas in the order they make sense; what is done is crossed out.
      lists and plans, sending to the TV, going on from another device.
    - Open to everybody: the catalogue, pages of titles and people, search, the player, a library on
      this device. This is what makes people stay, and what search engines see.
-   - To do: `POST /api/mood` still answers guests (with a smaller daily limit), only the page hides it.
+   - `POST /api/mood` answers 401 without an account, and `/mood` says why and leads to sign-in.
 6. **Another database**: Neon (Postgres) with Prisma behind our own server code, instead of
    Firestore. About 4000 lines of services, the rules and the data would have to move, so it waits
    until there is a real need. A cache such as Redis would be a separate service.

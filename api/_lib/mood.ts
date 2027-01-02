@@ -9,7 +9,6 @@ export const MOOD_MODEL = '@cf/google/gemma-4-26b-a4b-it'
 
 /** New requests a day. The total leaves a part of the free allowance for other things. */
 export const PER_USER = 20
-export const PER_GUEST = 5
 export const IN_TOTAL = 330
 
 export const MOOD_LANGUAGES = {

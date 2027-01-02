@@ -24,7 +24,7 @@ export class MoodLimitError extends Error {
 /** Answers of this visit: going back from a title shows the same list at once. */
 const answers = new Map<string, MoodResult>()
 
-/** Asks the server (api/mood.ts). The token is optional: guests have a smaller daily limit. */
+/** Asks the server (api/mood.ts), which answers only people with an account. */
 export async function findByMood(wish: MoodWish, signal?: AbortSignal): Promise<MoodResult> {
   const body = JSON.stringify(wish)
   const known = answers.get(body)

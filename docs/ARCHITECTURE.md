@@ -197,6 +197,8 @@ navigating to a fresh copy starts with fresh state. `ShareDialog` only talks thr
 - "Seen it" saves the title as watched, and watched titles are never suggested. The first answer is
   the same for everybody, so it can come from the cache; when fewer than five of it are left for this
   person, `findUnseen` asks once more with the known titles left out.
+- Only with an account: the server answers 401 to anybody else. A guest sees why and the way to
+  sign in, and comes back to the same wish.
 - An experiment: nothing is sent before the person turns it on in Settings → Experiments
   (`storage/experimentsStorage.ts`, on this device only). Until then `/mood` shows what it is and the
   way to the switch, and keeps the wish. Once on, Home has a block with the field too.

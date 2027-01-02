@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { moodInput, parseMoodAnswer, PER_GUEST, readMoodRequest } from './_lib/mood'
+import { moodInput, parseMoodAnswer, PER_USER, readMoodRequest } from './_lib/mood'
 import { POST } from './mood'
 
 /** What TMDB knows in these tests. */
@@ -25,6 +25,8 @@ const body = (film: (typeof FILMS)[number]) => ({
   origin_country: [film.id === 7 ? 'KZ' : 'GB'],
 })
 
+const TOKEN = ['header', 'payload', 'signature'].map((part) => part.padEnd(12, 'x')).join('.')
+
 let store: Map<string, unknown>
 let discovered: URLSearchParams[]
 
@@ -35,6 +37,12 @@ function network(url: string, init?: RequestInit): Promise<Response> {
     if (name === 'SET') store.set(key, value)
     if (name === 'INCR') store.set(key, Number(store.get(key) ?? 0) + 1)
     return Promise.resolve(Response.json({ result: store.get(key) ?? null }))
+  }
+  if (hostname === 'identitytoolkit.googleapis.com') {
+    const known = String(init?.body).includes(TOKEN)
+    return Promise.resolve(
+      known ? Response.json({ users: [{ localId: 'aru' }] }) : new Response('{}', { status: 400 }),
+    )
   }
   if (pathname.startsWith('/3/search/movie')) {
     const query = searchParams.get('query')
@@ -76,11 +84,11 @@ const model = (output: unknown) =>
       ],
     }),
   )
-const call = (ai: ReturnType<typeof model> | undefined, changes: object = {}) =>
+const call = (ai: ReturnType<typeof model> | undefined, changes: object = {}, token = TOKEN) =>
   POST(
     new Request('https://x.test/api/mood', {
       method: 'POST',
-      headers: { 'cf-connecting-ip': '1.2.3.4' },
+      headers: token ? { authorization: `Bearer ${token}` } : {},
       body: JSON.stringify({ query: 'rainy romance', language: 'en', ...changes }),
     }),
     { AI: ai && { run: ai } },
@@ -92,6 +100,8 @@ beforeEach(() => {
   store = new Map()
   discovered = []
   vi.stubEnv('TMDB_TOKEN', 't')
+  vi.stubEnv('VITE_FIREBASE_API_KEY', 'k')
+  vi.stubEnv('VITE_FIREBASE_PROJECT_ID', 'p')
   vi.stubEnv('UPSTASH_REDIS_REST_URL', 'https://redis.test')
   vi.stubEnv('UPSTASH_REDIS_REST_TOKEN', 'r')
   vi.stubGlobal('fetch', vi.fn(network))
@@ -153,19 +163,27 @@ describe('POST /api/mood', () => {
   it('answers the same wish once, without spending the limit again', async () => {
     const ai = model(answer())
     await call(ai)
-    for (let i = 0; i < PER_GUEST + 3; i++) {
+    for (let i = 0; i < PER_USER + 3; i++) {
       expect((await call(ai, { query: ' Rainy  ROMANCE ' })).status).toBe(200)
     }
     expect(ai).toHaveBeenCalledOnce()
   })
 
-  it('stops a guest after the daily limit, before asking the model', async () => {
+  it('stops a person after the daily limit, before asking the model', async () => {
     const ai = model(answer())
-    for (let i = 0; i < PER_GUEST; i++) await call(ai, { query: `wish number ${i}` })
+    for (let i = 0; i < PER_USER; i++) await call(ai, { query: `wish number ${i}` })
     const response = await call(ai, { query: 'one more wish' })
     expect(response.status).toBe(429)
     expect(await response.json()).toMatchObject({ error: 'daily-limit' })
-    expect(ai).toHaveBeenCalledTimes(PER_GUEST)
+    expect(ai).toHaveBeenCalledTimes(PER_USER)
+  })
+
+  it('answers nobody without an account, not even from the cache', async () => {
+    const ai = model(answer())
+    await call(ai)
+    expect((await call(ai, {}, '')).status).toBe(401)
+    expect((await call(ai, {}, TOKEN.replace('header', 'forged'))).status).toBe(401)
+    expect(ai).toHaveBeenCalledOnce()
   })
 
   it('says when the text is not a wish', async () => {

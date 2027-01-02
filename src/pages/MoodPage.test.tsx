@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, expect, it, vi } from 'vitest'
 import ExperimentSettings from '../components/Settings/ExperimentSettings'
 import { setExperiment } from '../storage/experimentsStorage'
+import { rememberGuest, updateHomeShape } from '../storage/homeShapeStorage'
 import { store } from '../store/store'
 import MoodPage from './MoodPage'
 
@@ -20,7 +21,21 @@ const show = (path: string) =>
     </Provider>,
   )
 
-beforeEach(() => setExperiment('mood', false))
+beforeEach(() => {
+  setExperiment('mood', false)
+  updateHomeShape({ signedIn: true })
+})
+
+it('sends a guest to sign in and back to the same wish', () => {
+  rememberGuest()
+  setExperiment('mood', true)
+  show('/mood?q=rainy%20romance')
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+    'href',
+    `/login?redirect=${encodeURIComponent('/mood?q=rainy+romance')}`,
+  )
+})
 
 it('asks for consent first and comes back to the same wish', async () => {
   const fetch = vi.fn()
