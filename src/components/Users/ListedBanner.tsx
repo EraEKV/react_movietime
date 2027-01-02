@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { setListed } from '../../hooks/useDirectory'
-import Banner from '../../shared/ui/Banner/Banner'
 import Button from '../../shared/ui/Button/Button'
 import Dialog from '../../shared/ui/Dialog/Dialog'
 import { friendErrorMessage } from '../../utils/friends'
+import people from '../People/People.module.css'
 import friends from '../Friends/Friends.module.css'
 
 interface ListedBannerProps {
@@ -32,24 +32,22 @@ export default function ListedBanner({ uid, listed, onMessage }: ListedBannerPro
     }
   }
 
+  const button = listed ? (
+    <Button size={'md'} loading={busy} onClick={() => void change(false)}>
+      {t('users.hideMe')}
+    </Button>
+  ) : (
+    <Button size={'md'} onClick={() => setAsking(true)}>
+      {t('users.showMe')}
+    </Button>
+  )
+
   return (
     <>
-      <Banner
-        icon={listed ? 'eye' : 'eye-off'}
-        action={
-          listed ? (
-            <Button size="sm" loading={busy} onClick={() => void change(false)}>
-              {t('users.hideMe')}
-            </Button>
-          ) : (
-            <Button size="sm" onClick={() => setAsking(true)}>
-              {t('users.showMe')}
-            </Button>
-          )
-        }
-      >
-        {t(listed ? 'users.listedText' : 'users.unlistedText')}
-      </Banner>
+      <p className={people.listed}>
+        <span>{t(listed ? 'people.seenHere' : 'people.hiddenHere')}</span>
+        {button}
+      </p>
       <Dialog
         open={asking}
         onClose={() => setAsking(false)}

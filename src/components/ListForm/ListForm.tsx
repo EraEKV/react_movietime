@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { useForm } from '../../shared/hooks/useForm'
 import type { ListDraft } from '../../types/list'
 import {
@@ -24,6 +24,8 @@ interface ListFormProps {
   error: string | null
   onSubmit: (draft: ListDraft) => void
   onCancel: () => void
+  /** More fields after the usual ones; the page keeps their values. */
+  children?: ReactNode
 }
 
 /** Create and edit share this form; the page decides what "save" means. */
@@ -34,6 +36,7 @@ export default function ListForm({
   error,
   onSubmit,
   onCancel,
+  children,
 }: ListFormProps) {
   const { t } = useTranslation(['lists', 'common'])
   const form = useForm<keyof ListDraft>(initial, validateListDraft)
@@ -75,6 +78,8 @@ export default function ListForm({
         rows={3}
         placeholder={t('form.descriptionPlaceholder')}
       />
+
+      {children}
 
       {error && (
         <Banner tone="warning" icon="alert">

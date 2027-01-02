@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { MAX_TEXT, type RoomEntry, type RoomPerson } from '../../../api/_lib/room'
 import Button from '../../shared/ui/Button/Button'
 import IconButton from '../../shared/ui/IconButton/IconButton'
+import { cx } from '../../shared/lib/cx'
 import { eventText } from './eventText'
+import MiniTicket from '../Ticket/MiniTicket'
 import PersonAvatar from './PersonAvatar'
 import styles from './Room.module.css'
 
@@ -62,7 +64,7 @@ export default function RoomChat({ log, people, me, onSend }: RoomChatProps) {
           if (entry.kind === 'text') {
             const person = people.find((other) => other.uid === entry.uid)
             return (
-              <li key={entry.id} className={styles.message}>
+              <li key={entry.id} className={cx(styles.message, entry.uid === me && styles.own)}>
                 <PersonAvatar
                   person={person ?? { name: entry.name, photoURL: null, avatar: null }}
                   size={28}
@@ -78,7 +80,8 @@ export default function RoomChat({ log, people, me, onSend }: RoomChatProps) {
           }
           const event = eventText(entry, t)
           return (
-            <li key={entry.id} className={styles.event}>
+            <li key={entry.id} className={styles.event} data-event={entry.kind}>
+              {entry.kind === 'joined' && <MiniTicket torn width={64} />}
               {event.text}
               {event.time && <span className={styles.time}>{event.time}</span>}
             </li>

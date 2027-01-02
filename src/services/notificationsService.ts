@@ -35,7 +35,7 @@ const notificationsCol = collection(db, 'notifications')
 export const NOTIFICATIONS_LIMIT = 30
 
 export interface SharedNotice {
-  toEmail: string
+  to: { toEmail: string } | { toUid: string }
   collection: SharedCollection
   targetId: string
   targetTitle: string
@@ -47,7 +47,7 @@ export interface SharedNotice {
 /** Adds the "you were given access" notice to a batch that also changes the sharing. */
 export function addSharedNotice(batch: WriteBatch, notice: SharedNotice): void {
   batch.set(doc(notificationsCol), {
-    toEmail: normalizeEmail(notice.toEmail),
+    ...notice.to,
     type: 'shared',
     collection: notice.collection,
     targetId: notice.targetId,
@@ -209,20 +209,27 @@ export async function markAllRead(ids: string[]): Promise<void> {
  * is already gone (the owner removed us, or deleted the list) the leave can't be written;
  * then only the notification is removed.
  */
-export async function decline(notification: AppNotification, ownEmail: string): Promise<void> {
+export async function decline(
+  notification: AppNotification,
+  me: { uid: string; email: string },
+): Promise<void> {
   if (notification.type !== 'shared') {
     // Nothing to give up here (a friend request is answered on the Friends page): only removed.
     return deleteDoc(doc(db, 'notifications', notification.id))
   }
-  const email = normalizeEmail(ownEmail)
+  const email = normalizeEmail(me.email)
   const target = doc(db, notification.collection, notification.targetId)
   const batch = writeBatch(db)
   batch.update(
     target,
     new FieldPath('roles', email),
     deleteField(),
+    new FieldPath('roles', me.uid),
+    deleteField(),
+    new FieldPath('memberNames', me.uid),
+    deleteField(),
     'memberEmails',
-    arrayRemove(email),
+    arrayRemove(email, me.uid),
     'updatedAt',
     serverTimestamp(),
   )

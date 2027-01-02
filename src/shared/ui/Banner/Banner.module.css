@@ -2,13 +2,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
-  min-height: var(--touch-min);
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  font-size: 14px;
-  line-height: 20px;
   color: var(--text);
+  gap: var(--space-3) var(--space-4);
+  min-height: 62px;
+  padding: 14px 14px 14px 22px;
+  border: 1px solid transparent;
+  border-radius: 26px;
+  font-size: 15px;
+  line-height: 22px;
 }
 
 .info {
@@ -21,6 +22,7 @@
 
 .warning {
   background: var(--warning-soft);
+  border-color: color-mix(in srgb, var(--warning) 55%, transparent);
 }
 
 .warning > svg {

@@ -118,16 +118,16 @@ interface DiscoverParams {
   originalLanguage?: string
   /** Hides titles dated after this day (TMDB lists announced ones years ahead). */
   releasedBefore?: string
+  /** Minutes: of a film or of an episode. */
+  minRuntime?: string
+  maxRuntime?: string
 }
 
 export interface DiscoverSeriesParams extends DiscoverParams {
   status?: string
 }
 
-export interface DiscoverMoviesParams extends DiscoverParams {
-  /** Minutes. */
-  maxRuntime?: string
-}
+export type DiscoverMoviesParams = DiscoverParams
 
 export interface SearchParams {
   query: string
@@ -152,10 +152,12 @@ export const endpoints = {
       with_original_language: params.originalLanguage,
       with_status: status,
       'first_air_date.lte': params.releasedBefore,
+      'with_runtime.gte': params.minRuntime,
+      'with_runtime.lte': params.maxRuntime,
     }),
 
   // Same filters, but movies have a "primary release" date instead of a first air date.
-  discoverMovies: ({ page = 1, maxRuntime, ...params }: DiscoverMoviesParams = {}) =>
+  discoverMovies: ({ page = 1, ...params }: DiscoverMoviesParams = {}) =>
     buildPath('/discover/movie', {
       page,
       sort_by: params.sortBy,
@@ -164,7 +166,8 @@ export const endpoints = {
       'vote_average.gte': params.minRating,
       'vote_count.gte': params.minVotes,
       with_original_language: params.originalLanguage,
-      'with_runtime.lte': maxRuntime,
+      'with_runtime.gte': params.minRuntime,
+      'with_runtime.lte': params.maxRuntime,
       'primary_release_date.lte': params.releasedBefore,
     }),
 

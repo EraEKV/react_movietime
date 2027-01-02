@@ -7,16 +7,13 @@ import CounterBadge from '../../shared/ui/CounterBadge/CounterBadge'
 import EmptyState from '../../shared/ui/EmptyState/EmptyState'
 import Icon from '../../shared/ui/Icon/Icon'
 import Popover from '../../shared/ui/Popover/Popover'
-import type { AppNotification } from '../../types/notifications'
-import { sharePath } from '../../utils/sharing'
-import NotificationItem from './NotificationItem'
+import ButtonLink from '../../shared/ui/ButtonLink/ButtonLink'
+import NotificationCard from './NotificationCard'
+import cardStyles from './NotificationCard.module.css'
 import styles from './Notifications.module.css'
 
-function pathOf(item: AppNotification): string {
-  if (item.type === 'friend') return '/friends'
-  if (item.type === 'room') return `/room/${item.roomId}`
-  return sharePath(item.collection, item.targetId)
-}
+/** The rest is on a page of its own. */
+const PANEL_SHOWN = 5
 
 /**
  * Header bell with an unread counter and the list of notifications ("X shared a list with
@@ -29,7 +26,7 @@ export default function NotificationBell() {
   const [error, setError] = useState<string | null>(null)
 
   /** A failed write shows one sentence in the panel; the snapshot shows every success. */
-  function run(action: Promise<void>) {
+  function run(action: Promise<unknown>) {
     setError(null)
     action.catch(() => setError(navigator.onLine ? t('error') : t('offline')))
   }
@@ -45,52 +42,62 @@ export default function NotificationBell() {
         </>
       }
     >
-      {(close) => (
-        <div className={styles.panel}>
-          <div className={styles.head}>
-            <h2 className={styles.title}>{t('title')}</h2>
-            {unread > 0 && (
-              <Button size="sm" variant="ghost" onClick={() => run(markAllRead())}>
-                {t('markAll')}
-              </Button>
-            )}
-          </div>
-
-          {status === 'error' ? (
-            <div className={styles.state} role="alert">
-              <p>{t('loadError')}</p>
-              <Button size="sm" onClick={retry}>
-                {t('retry')}
-              </Button>
+      {(close) =>
+        items.length > 0 ? (
+          <div className={cardStyles.panel}>
+            <div className={cardStyles.panelHead}>
+              <h2>{t('title')}</h2>
+              {unread > 0 && (
+                <Button size="sm" variant="ghost" onClick={() => run(markAllRead())}>
+                  {t('page.allRead')}
+                </Button>
+              )}
             </div>
-          ) : items.length === 0 ? (
-            status === 'success' && (
-              <EmptyState icon="bell" title={t('empty')} body={t('emptyHint')} />
-            )
-          ) : (
-            <ul className={styles.list}>
-              {items.map((item) => (
-                <NotificationItem
+            <ul className={cardStyles.list}>
+              {items.slice(0, PANEL_SHOWN).map((item) => (
+                <NotificationCard
                   key={item.id}
                   item={item}
-                  to={pathOf(item)}
+                  run={run}
                   onOpen={() => {
                     if (!item.read) run(markRead(item.id))
                     close()
                   }}
-                  onMarkRead={() => run(markRead(item.id))}
-                  onDecline={() => run(decline(item))}
+                  onMarkRead={() => (item.read ? Promise.resolve() : markRead(item.id))}
+                  onDismiss={() => decline(item)}
                 />
               ))}
             </ul>
-          )}
-          {error && (
-            <p className={styles.error} role="alert">
-              {error}
-            </p>
-          )}
-        </div>
-      )}
+            {error && (
+              <p className={styles.error} role="alert">
+                {error}
+              </p>
+            )}
+            <ButtonLink to="/notifications" onClick={close}>
+              {t('page.all')}
+            </ButtonLink>
+          </div>
+        ) : (
+          <div className={styles.panel}>
+            <div className={styles.head}>
+              <h2 className={styles.title}>{t('title')}</h2>
+            </div>
+
+            {status === 'error' ? (
+              <div className={styles.state} role="alert">
+                <p>{t('loadError')}</p>
+                <Button size="sm" onClick={retry}>
+                  {t('retry')}
+                </Button>
+              </div>
+            ) : (
+              status === 'success' && (
+                <EmptyState icon="bell" title={t('empty')} body={t('emptyHint')} />
+              )
+            )}
+          </div>
+        )
+      }
     </Popover>
   )
 }

@@ -1,4 +1,5 @@
 import { Trans, useTranslation } from 'react-i18next'
+import ButtonLink from '../shared/ui/ButtonLink/ButtonLink'
 import Card from '../shared/ui/Card/Card'
 import type { IconName } from '../shared/ui/Icon/icons'
 import Icon from '../shared/ui/Icon/Icon'
@@ -22,6 +23,9 @@ export default function AboutPage() {
           {t('about.title')}
         </h1>
         <p className={styles.lead}>{t('about.lead')}</p>
+        <ButtonLink to="/welcome" icon="play">
+          {t('about.intro')}
+        </ButtonLink>
       </section>
 
       <section aria-labelledby="features-title">
@@ -61,6 +65,7 @@ export default function AboutPage() {
           />
         </p>
       </Card>
+      <p className={styles.muted}>{t('about.mood')}</p>
       <p className={styles.muted}>{t('about.analytics')}</p>
     </div>
   )

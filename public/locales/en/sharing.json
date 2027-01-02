@@ -4,7 +4,7 @@
     "done": "Done",
     "linkSection": "Share link",
     "linkSwitch": "Anyone with the link can view",
-    "linkHint": "Read-only. Your friends also see it on your page, and everyone in Users if you’re shown there. Visitors can copy it to their own lists after signing in.",
+    "linkHint": "Read-only. Your friends also see it on your page, and everyone in Users if you’re shown there. Visitors can copy it to their own shelves after signing in.",
     "copyManual": "Press Ctrl+C (⌘C on Mac) to copy.",
     "copy": "Copy",
     "copied": "Copied",
@@ -47,13 +47,13 @@
     "submitCount_other": "Add {{count}} titles"
   },
   "addTo": {
-    "title": "Add “{{title}}” to a list",
-    "button": "Add to list",
-    "loadError": "We couldn’t load your lists. Check your connection and try again.",
-    "empty": "You don’t have any lists yet. Create one, then add “{{title}}” from here or from the list itself.",
-    "loading": "Loading lists",
-    "yourLists": "Your lists",
-    "new": "New list"
+    "title": "Put “{{title}}” on a shelf",
+    "button": "Add to shelf",
+    "loadError": "We couldn’t load your shelves. Check your connection and try again.",
+    "empty": "You don’t have any shelves yet. Create one, then add “{{title}}” from here or from the shelf itself.",
+    "loading": "Loading shelves",
+    "yourLists": "Your shelves",
+    "new": "New shelf"
   },
   "inviteLink": {
     "send": "Send email",

@@ -21,6 +21,8 @@ export interface TitleList extends Shareable {
   itemCount: number
   /** Up to 4 poster paths of the newest items, for the card collage. */
   covers: string[]
+  /** The owner keeps it first and shows it in the profile. */
+  pinned?: boolean
   createdAt: string
   updatedAt: string
 }

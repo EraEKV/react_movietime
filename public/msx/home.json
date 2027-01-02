@@ -1,0 +1,26 @@
+{
+  "name": "Movietime",
+  "version": "1.1.0",
+  "type": "pages",
+  "headline": "Movietime",
+  "pages": [
+    {
+      "items": [
+        {
+          "type": "button",
+          "layout": "0,0,6,1",
+          "label": "Movietime",
+          "icon": "play-arrow",
+          "action": "link:https://react-movietime.kokenaoerasyl.workers.dev/tv"
+        },
+        {
+          "type": "button",
+          "layout": "0,1,6,1",
+          "label": "Movietime Beta",
+          "icon": "bug-report",
+          "action": "link:https://react-movietime.kokenaoerasyl.workers.dev/tv-beta"
+        }
+      ]
+    }
+  ]
+}

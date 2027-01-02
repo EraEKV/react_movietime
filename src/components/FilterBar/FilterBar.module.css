@@ -77,3 +77,29 @@
     min-height: var(--touch-min);
   }
 }
+
+/* Pills that say their own value ("Any year"); the names stay for screen readers. */
+@media (min-width: 768px) {
+  .inline .fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .inline .fields > * {
+    max-width: 240px;
+  }
+
+  .inline .fields > :last-child {
+    margin-left: auto;
+  }
+
+  .inline .fields label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

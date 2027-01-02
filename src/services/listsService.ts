@@ -47,6 +47,12 @@ const toIso = (value: unknown): string =>
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []
 
+function toNames(value: unknown): Record<string, string> {
+  return typeof value === 'object' && value !== null
+    ? Object.fromEntries(Object.entries(value).map(([uid, name]) => [uid, String(name)]))
+    : {}
+}
+
 function toRoles(value: unknown): Record<string, MemberRole> {
   if (typeof value !== 'object' || value === null) return {}
   const roles: Record<string, MemberRole> = {}
@@ -68,8 +74,10 @@ function toList(id: string, data: DocumentData): TitleList {
     visibility: data.visibility === 'link' ? 'link' : 'private',
     roles: toRoles(data.roles),
     memberEmails: strings(data.memberEmails),
+    memberNames: toNames(data.memberNames),
     itemCount: typeof data.itemCount === 'number' ? Math.max(0, data.itemCount) : 0,
     covers: strings(data.covers),
+    pinned: data.pinned === true,
     createdAt: toIso(data.createdAt),
     updatedAt: toIso(data.updatedAt),
   }
@@ -126,19 +134,19 @@ export function watchMyLists(
 }
 
 /**
- * Lists other people shared with this email, recently changed first. Again a query the
+ * Lists other people shared with this email (or uid), recently changed first. Again a query the
  * rules can prove: every result has the user's email in memberEmails (rules also need a
  * verified email, so the page asks only verified users).
  * Needs the composite index memberEmails ARRAY_CONTAINS + updatedAt DESC.
  */
 export function watchSharedLists(
-  email: string,
+  member: string,
   onData: (lists: TitleList[]) => void,
   onError: (error: Error) => void,
 ): Unsubscribe {
   const q = query(
     listsCol,
-    where('memberEmails', 'array-contains', email),
+    where('memberEmails', 'array-contains', member),
     orderBy('updatedAt', 'desc'),
   )
   return onSnapshot(
@@ -234,6 +242,11 @@ export async function createList(owner: ListAuthor, draft: ListDraft): Promise<s
 
 export function updateList(id: string, draft: ListDraft): Promise<void> {
   return updateDoc(listRef(id), { ...draft, updatedAt: serverTimestamp() })
+}
+
+/** Owner only: keeps a list first. `updatedAt` stays, so the order of the others does too. */
+export function setPinned(id: string, pinned: boolean): Promise<void> {
+  return updateDoc(listRef(id), { pinned })
 }
 
 /**

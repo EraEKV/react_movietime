@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { useEffect, type FormEvent } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import styles from '../components/auth/AuthLayout.module.css'
+import AuthModes from '../components/auth/AuthModes'
 import GoogleButton from '../components/auth/GoogleButton'
 import Banner from '../shared/ui/Banner/Banner'
 import Button from '../shared/ui/Button/Button'
@@ -22,7 +23,6 @@ type Field = 'displayName' | 'email' | 'password' | 'confirm'
 
 export default function SignupPage() {
   const { t } = useTranslation('auth')
-  const { search } = useLocation()
   // An invite link carries the invited address; the person can still change it.
   const invitedEmail = useSearchParams()[0].get('email')?.trim().slice(0, 254) ?? ''
   const { signUp, pending, error, clearError } = useAuth()
@@ -59,8 +59,9 @@ export default function SignupPage() {
       <title>{t('signup.pageTitle')}</title>
       <div className={styles.heading}>
         <h1 className={styles.title}>{t('signup.title')}</h1>
-        <p className={styles.subtitle}>{t('signup.subtitle')}</p>
+        <p className={styles.subtitle}>{t('seat.signupNote')}</p>
       </div>
+      <AuthModes />
 
       {error && !serverField && <Banner tone="warning">{error.message}</Banner>}
 
@@ -77,6 +78,7 @@ export default function SignupPage() {
           hint={t('signup.nameHint')}
           maxLength={DISPLAY_NAME_MAX}
           autoComplete="nickname"
+          icon={'user'}
         />
         <TextField
           label={t('email')}
@@ -87,6 +89,7 @@ export default function SignupPage() {
           error={fieldError('email')}
           autoComplete="email"
           placeholder={t('emailPlaceholder')}
+          icon={'mail'}
         />
         <div className={styles.passwordGroup}>
           <TextField
@@ -120,13 +123,6 @@ export default function SignupPage() {
           {t('signup.submit')}
         </Button>
       </form>
-
-      <p className={styles.footer}>
-        {t('signup.haveAccount')}
-        <Link to={`/login${search}`} className={styles.link}>
-          {t('signup.signIn')}
-        </Link>
-      </p>
     </>
   )
 }

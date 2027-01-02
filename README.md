@@ -89,12 +89,14 @@ role, and a shared movie marathon lets friends like and suggest films.
 - ✅ **Friends**: invite someone with a personal link or by email, see who is online, and open each
   other's public lists and plans. **Close friends** share everything (library, all lists, the whole
   planner), only when both agree; either one ends it for both at once. Enforced by Firestore rules.
-- ✅ **Watching together** (beta): a room where pause, play and seek work for everybody, with a chat
+- ✅ **Watching together**: a room where pause, play and seek work for everybody, with a chat
   and a voice call. Up to five people.
 - ✅ **Users**: find people by name, open their public lists and add them as friends. You appear there
   only after you choose to.
 - ✅ **Watch on TV**: open `/tv` in the TV’s browser, scan the QR code once, then press _Watch on
   TV_ on a movie or series: the TV opens it in the player. No typing or signing in on the TV.
+  A Samsung browser moves a pointer with the remote; in the free app **Media Station X** (Settings →
+  Start Parameter → Setup, the address of this site, the lock on) the arrows go from block to block.
 - ✅ **Calendar link**: Settings → Calendar creates one secret address with every session of all
   your plans (and plans shared with you). Paste it into Google Calendar (Other calendars → From
   URL); an endpoint in `api/` serves it, and a new link cancels the old one.

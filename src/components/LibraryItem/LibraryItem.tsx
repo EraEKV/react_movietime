@@ -7,6 +7,8 @@ import { cx } from '../../shared/lib/cx'
 import { episodeCode, formatNumber } from '../../shared/lib/format'
 import { LIBRARY_STATUSES, progressRatio } from '../../utils/library'
 import { mediaHref } from '../../utils/media'
+import ButtonLink from '../../shared/ui/ButtonLink/ButtonLink'
+import { watchLink } from '../Tonight/watchLink'
 import { buttonClass } from '../../shared/ui/Button/variants'
 import Icon from '../../shared/ui/Icon/Icon'
 import IconButton from '../../shared/ui/IconButton/IconButton'
@@ -101,6 +103,16 @@ export default function LibraryItem({
 
         {entry.notes && <p className={styles.notes}>“{entry.notes}”</p>}
       </div>
+
+      {entry.status === 'watching' && (
+        <ButtonLink
+          {...watchLink({ mediaType: entry.mediaType, id: entry.tmdbId })}
+          icon="play"
+          className={styles.resume}
+        >
+          {t('shelf.resume')}
+        </ButtonLink>
+      )}
 
       {/* Wide screens: the status select and icon buttons are visible right away. */}
       <div className={styles.actions}>

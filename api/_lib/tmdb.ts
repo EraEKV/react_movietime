@@ -23,6 +23,7 @@ const DISCOVER = [
   'primary_release_date.lte',
   'vote_average.gte',
   'vote_count.gte',
+  'with_runtime.gte',
   'with_runtime.lte',
 ]
 const TITLE = ['append_to_response', 'include_video_language']
@@ -118,6 +119,7 @@ const PARAMS: Record<string, (value: string) => boolean> = {
   'primary_release_date.lte': (v) => DATE.test(v),
   'vote_average.gte': (v) => RATING.test(v),
   'vote_count.gte': (v) => NUMBER.test(v),
+  'with_runtime.gte': (v) => NUMBER.test(v),
   'with_runtime.lte': (v) => NUMBER.test(v),
   include_video_language: (v) => SIMPLE.test(v),
   append_to_response: (v) => {

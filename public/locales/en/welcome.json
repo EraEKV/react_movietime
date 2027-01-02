@@ -1,0 +1,54 @@
+{
+  "pageTitle": "Welcome · Movietime",
+  "skip": "Skip",
+  "next": "Next",
+  "start": "Start",
+  "startGuest": "Start without an account",
+  "step": "Step {{number}} of {{total}}",
+  "together": {
+    "title": "Watch together from afar",
+    "text": "The film plays for everyone second to second. One pause for all, a call and a chat beside it."
+  },
+  "ticket": {
+    "title": "Invite friends with a ticket",
+    "text": "Send an invitation. The date, the time and the place are inside, they only have to come."
+  },
+  "mood": {
+    "title": "Describe the evening in your words",
+    "text": "Mood, time, company. We find a film and say why it fits."
+  },
+  "plans": {
+    "title": "Plan evenings ahead",
+    "text": "All plans of the week in one place. They can go into your calendar."
+  },
+  "tv": {
+    "title": "Play it on a TV",
+    "text": "Open Movietime in the TV’s browser and point your phone at the code. Then choose from the phone."
+  },
+  "film": {
+    "dune": "Dune: Part Two",
+    "blade": "Blade Runner 2049",
+    "stellar": "Interstellar",
+    "hotel": "The Grand Budapest Hotel",
+    "spider": "Spider-Man: Across the Spider-Verse"
+  },
+  "scene": {
+    "one": "Dana",
+    "two": "Aidar",
+    "oneCity": "Dana, Almaty",
+    "twoCity": "Aidar, Astana",
+    "wow": "What a shot!",
+    "tea": "Tea and go on?",
+    "call": "In a call",
+    "pause": "Paused: Dana",
+    "ticket": "A ticket for tonight",
+    "going": "Dana is coming",
+    "today": "today",
+    "wish": "Beautiful, every shot like a painting",
+    "shots": "Beautiful shots",
+    "pair": "Together",
+    "length": "up to 3 hours",
+    "calendar": "Plans in your calendar",
+    "code": "Code"
+  }
+}

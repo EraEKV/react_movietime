@@ -4,6 +4,7 @@ import type { ListAuthor, ListItem, ListRole, TitleList } from '../types/list'
 import { normalizeEmail, readerRole } from '../utils/sharing'
 import { useAuth } from './useAuth'
 import { useStillReadable } from './useFriendships'
+import { emptyIfRefused, isPermissionDenied } from '../utils/refused'
 import { useSubscription } from '../shared/hooks/useSubscription'
 
 // Lists are loaded per page (not kept in Redux): only the page that shows them needs them,
@@ -46,12 +47,34 @@ export function useMyLists() {
 export function useSharedLists() {
   const { user } = useAuth()
   const email = user?.emailVerified && user.email ? normalizeEmail(user.email) : null
-  const lists = useSubscription<TitleList[]>(
+  const byEmail = useSubscription<TitleList[]>(
     email && `shared-lists:${email}`,
     async (onData, onError) =>
       (await loadListsService()).watchSharedLists(email ?? '', onData, onError),
   )
-  return { ...lists, email, needsVerification: Boolean(user && !user.emailVerified) }
+  // Invited as a friend: written down by uid, because the owner doesn't see the email.
+  const uid = user?.uid ?? ''
+  const byUid = useSubscription<TitleList[]>(
+    email && `shared-lists:${uid}`,
+    async (onData, onError) =>
+      (await loadListsService()).watchSharedLists(uid, onData, emptyIfRefused(onData, onError)),
+  )
+  const first = byEmail.status === 'success' ? byUid : byEmail
+  const data = useMemo(() => {
+    if (!byEmail.data || !byUid.data) return null
+    return [...new Map([...byEmail.data, ...byUid.data].map((l) => [l.id, l])).values()].toSorted(
+      (a, b) => b.updatedAt.localeCompare(a.updatedAt),
+    )
+  }, [byEmail.data, byUid.data])
+  // One state for the two: success only when both have answered.
+  const lists = (
+    byEmail.status === 'success' && byUid.status === 'success' ? { ...byUid, data } : first
+  ) as typeof byEmail
+  const retry = () => {
+    byEmail.retry()
+    byUid.retry()
+  }
+  return { ...lists, retry, user, needsVerification: Boolean(user && !user.emailVerified) }
 }
 
 export type ListState =
@@ -67,9 +90,6 @@ export type ListState =
       role: ListRole
       retry: () => void
     }
-
-const isPermissionDenied = (error: Error) =>
-  'code' in error && (error as { code: unknown }).code === 'permission-denied'
 
 /**
  * One list and its items, both live, plus the current user's role. Two listeners: the

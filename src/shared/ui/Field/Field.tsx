@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import { cx } from '../../lib/cx'
 import Icon from '../Icon/Icon'
@@ -32,6 +33,7 @@ export default function Field({
   className,
   children,
 }: FieldProps) {
+  const { t } = useTranslation()
   const showHint = Boolean(error || hint || counter)
   return (
     <div
@@ -39,7 +41,7 @@ export default function Field({
     >
       <label htmlFor={id} className={hideLabel ? 'sr-only' : styles.label}>
         {label}
-        {optional && <span className={styles.optional}> · optional</span>}
+        {optional && <span className={styles.optional}> · {t('field.optional')}</span>}
       </label>
       {children}
       {showHint && (

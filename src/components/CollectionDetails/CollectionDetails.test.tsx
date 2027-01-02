@@ -135,7 +135,7 @@ describe('CollectionDetails films and progress', () => {
 
     const upcoming = screen.getByRole('list', { name: 'Not released yet' })
     expect(within(upcoming).getAllByRole('link')).toHaveLength(2)
-    expect(within(upcoming).getByText('Date to be announced')).toBeInTheDocument()
+    expect(within(upcoming).getByText(/Date to be announced/)).toBeInTheDocument()
   })
 
   it('shows the size and span of the franchise', () => {
@@ -165,7 +165,7 @@ describe('CollectionDetails films and progress', () => {
       'href',
       '/planner/new?collection=10',
     )
-    expect(screen.getByRole('link', { name: 'Add all to a list' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Put all on a shelf' })).toHaveAttribute(
       'href',
       expect.stringContaining('/login'),
     )

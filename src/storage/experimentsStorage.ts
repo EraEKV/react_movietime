@@ -1,8 +1,9 @@
 // Features a person has agreed to try, saved on this device only: no account data, no rules.
 export const EXPERIMENTS_KEY = 'movietime.experiments.v1'
 
-const EXPERIMENTS = ['mood', 'together'] as const
-export type Experiment = (typeof EXPERIMENTS)[number]
+/** Nothing is being tried now: the search by mood and watching together are for everybody. */
+const EXPERIMENTS: readonly string[] = []
+export type Experiment = string
 
 const listeners = new Set<() => void>()
 /** The choice of this page when storage is blocked (private mode). */

@@ -1,9 +1,9 @@
 import type * as SharingService from '../services/sharingService'
-import type { MemberRole, Shareable, SharedCollection, Visibility } from '../types/sharing'
+import type { Invitee, MemberRole, Shareable, SharedCollection, Visibility } from '../types/sharing'
 import i18n from '../shared/i18n'
 import { EMAILS_ENABLED } from '../utils/emailsEnabled'
 import { inviteUrl } from '../utils/invite'
-import { shareUrl } from '../utils/sharing'
+import { isAccount, shareUrl } from '../utils/sharing'
 import { useAuth } from './useAuth'
 
 /** Loaded on first use, like the lists service: keeps Firestore out of the main chunk. */
@@ -17,11 +17,12 @@ const loadSharingService = (): Promise<typeof SharingService> =>
 function notifyPush(
   collection: SharedCollection,
   id: string,
-  email: string,
+  /** An email or a friend's uid. */
+  member: string,
   kind: 'shared' | 'role',
 ) {
   void import('../services/mailService')
-    .then(({ sendPushNotice }) => sendPushNotice(collection, id, email, kind))
+    .then(({ sendPushNotice }) => sendPushNotice(collection, id, member, kind))
     .catch((error: unknown) => console.warn('Could not send the push notice', error))
 }
 
@@ -42,16 +43,16 @@ export function useSharing(collection: SharedCollection, shared: Shareable | nul
     inviteLink: (email: string) => inviteUrl(collection, id, email),
     setVisibility: async (visibility: Visibility) =>
       (await loadSharingService()).setVisibility(collection, id, visibility),
-    invite: async (email: string, role: MemberRole) => {
+    invite: async (invitee: Invitee, role: MemberRole) => {
       await (
         await loadSharingService()
-      ).addMember(collection, id, roles, email, role, {
+      ).addMember(collection, id, roles, invitee, role, {
         ownEmail,
         ownerUid: shared?.ownerUid ?? '',
         ownerName: shared?.ownerName ?? '',
         title,
       })
-      notifyPush(collection, id, email, 'shared')
+      notifyPush(collection, id, 'email' in invitee ? invitee.email : invitee.uid, 'shared')
     },
     /** Undefined while emails are off, which hides the button in the dialog. */
     sendInviteEmail: EMAILS_ENABLED
@@ -63,7 +64,8 @@ export function useSharing(collection: SharedCollection, shared: Shareable | nul
     changeRole: async (email: string, role: MemberRole) => {
       await (await loadSharingService()).changeRole(collection, id, email, role)
       notifyPush(collection, id, email, 'role')
-      if (!EMAILS_ENABLED) return
+      // A friend's address is not known here, so there is nowhere to write.
+      if (!EMAILS_ENABLED || isAccount(email)) return
       // The mail is a courtesy: the role is already saved, so a failure is not an error.
       void import('../services/mailService')
         .then(({ sendRoleChangeEmail }) =>
@@ -74,8 +76,11 @@ export function useSharing(collection: SharedCollection, shared: Shareable | nul
     remove: async (email: string) =>
       (await loadSharingService()).removeMember(collection, id, email),
     leave: async () => {
-      if (!ownEmail) throw new Error('Sign in to leave.')
-      return (await loadSharingService()).leave(collection, id, ownEmail)
+      if (!user?.email) throw new Error('Sign in to leave.')
+      return (await loadSharingService()).leave(collection, id, {
+        uid: user.uid,
+        email: user.email,
+      })
     },
   }
 }

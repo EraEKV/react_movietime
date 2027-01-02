@@ -1,10 +1,12 @@
 {
   "nav": {
+    "catalog": "Catalog",
+    "people": "People",
     "home": "Home",
     "movies": "Movies",
     "series": "Series",
     "library": "Library",
-    "lists": "Lists",
+    "lists": "Shelves",
     "planner": "Planner",
     "discover": "Discover",
     "profile": "Profile",
@@ -55,7 +57,7 @@
     "byDescription": "Find by description: “{{query}}”"
   },
   "verify": {
-    "text": "Verify <strong>{{email}}</strong> to use shared lists and plans.",
+    "text": "Verify <strong>{{email}}</strong> to use shared shelves and plans.",
     "done": "I’ve verified",
     "resend": "Resend email",
     "sent": "Sent"
@@ -98,14 +100,15 @@
   },
   "search": {
     "clear": "Clear search",
-    "seriesLabel": "Search series",
     "seriesPlaceholder": "Search series by title"
   },
   "field": {
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "optional": "optional"
   },
   "ui": {
+    "friend": "Friend",
     "steps": "Steps",
     "progress": "Progress",
     "watched": "Watched",
@@ -283,5 +286,35 @@
     "title": "The app was updated",
     "text": "This page belongs to an older version of Movietime and could not be loaded. Reload to get the latest one.",
     "reload": "Reload"
+  },
+  "stateTicket": {
+    "notFound": {
+      "top": "No such session",
+      "word": "404",
+      "bottom": "A ticket to nowhere",
+      "stub": "Row",
+      "number": "4"
+    },
+    "offline": {
+      "top": "No network",
+      "word": "Interval",
+      "bottom": "The light comes back soon",
+      "stub": "Row",
+      "number": "—"
+    },
+    "error": {
+      "top": "Technical break",
+      "word": "Oops",
+      "bottom": "The film got stuck",
+      "stub": "Frame",
+      "number": "00"
+    },
+    "update": {
+      "top": "New version",
+      "word": "Take 2",
+      "bottom": "The reel was replaced",
+      "stub": "Part",
+      "number": "2"
+    }
   }
 }

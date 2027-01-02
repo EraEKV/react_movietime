@@ -326,3 +326,82 @@ export function hoursValue(minutes: number): { value: string; unit: string } {
   }
   return { value: String(Math.round(minutes / 60)), unit: i18n.t('dashboard:units.hour') }
 }
+
+/* ---------- Records and charts ---------- */
+
+const watchedIn = (sessions: PlannedSession[], start: string | null, today: string) =>
+  sessions.filter(
+    ({ session }) =>
+      session.status === 'done' &&
+      session.date <= today &&
+      (start === null || session.date >= start),
+  )
+
+export interface LongEvening {
+  day: string
+  minutes: number
+  titles: string[]
+}
+
+/** The day with the most minutes watched by plans; null without any. */
+export function longestEvening(
+  sessions: PlannedSession[],
+  start: string | null,
+  today: string,
+): LongEvening | null {
+  const days = new Map<string, LongEvening>()
+  for (const { plan, session } of watchedIn(sessions, start, today)) {
+    const evening = days.get(session.date) ?? { day: session.date, minutes: 0, titles: [] }
+    evening.minutes += session.minutes
+    const title = plan.media?.title ?? session.units[0]?.title ?? plan.title
+    if (!evening.titles.includes(title)) evening.titles.push(title)
+    days.set(session.date, evening)
+  }
+  return [...days.values()].toSorted((a, b) => b.minutes - a.minutes)[0] ?? null
+}
+
+/** The hour sessions start at most often, and how many did; null without any. */
+export function favouriteTime(
+  sessions: PlannedSession[],
+  start: string | null,
+  today: string,
+): { time: string; count: number; total: number } | null {
+  const watched = watchedIn(sessions, start, today)
+  const counts = new Map<string, number>()
+  for (const { session } of watched) counts.set(session.time, (counts.get(session.time) ?? 0) + 1)
+  const [best] = [...counts].toSorted(([a, x], [b, y]) => y - x || a.localeCompare(b))
+  return best ? { time: best[0], count: best[1], total: watched.length } : null
+}
+
+/** How many titles got each whole score, from the lowest given one up to 10. */
+export function scoreCounts(entries: LibraryEntry[]): { score: number; count: number }[] {
+  const scores = entries.flatMap((entry) => (entry.score === null ? [] : [Math.round(entry.score)]))
+  if (scores.length === 0) return []
+  // At least five columns, so that two scores don't look like a whole chart.
+  const first = Math.max(1, Math.min(6, ...scores))
+  return Array.from({ length: 10 - first + 1 }, (_, i) => ({
+    score: first + i,
+    count: scores.filter((score) => score === first + i).length,
+  }))
+}
+
+/** With whom the watched evenings were shared, the most frequent first. */
+export function companions(
+  sessions: PlannedSession[],
+  start: string | null,
+  today: string,
+  /** Names of the others in a plan. */
+  othersOf: (plan: Plan) => string[],
+  limit = 3,
+): { people: { name: string; count: number }[]; total: number } {
+  const watched = watchedIn(sessions, start, today)
+  const counts = new Map<string, number>()
+  for (const { plan } of watched) {
+    for (const name of othersOf(plan)) counts.set(name, (counts.get(name) ?? 0) + 1)
+  }
+  const people = [...counts]
+    .map(([name, count]) => ({ name, count }))
+    .toSorted((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+    .slice(0, limit)
+  return { people, total: watched.length }
+}

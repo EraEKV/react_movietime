@@ -43,6 +43,14 @@ export function filmsByDate(parts: CollectionPart[]): CollectionFilm[] {
   })
 }
 
+/** A few films around the current one: the one before it, then what comes next. Without itself. */
+export function neighbours(films: CollectionFilm[], currentId: number, count: number) {
+  const at = films.findIndex((film) => film.id === currentId)
+  const others = films.filter((film) => film.id !== currentId)
+  const start = Math.max(0, Math.min(at - 1, others.length - count))
+  return others.slice(start, start + count)
+}
+
 /** Out already: a date that is today or earlier. */
 export const isReleased = (film: CollectionFilm, today: string) =>
   Boolean(film.date) && film.date <= today

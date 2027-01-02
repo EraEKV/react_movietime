@@ -27,18 +27,11 @@
       })()
     </script>
     <script>
-      // The new look: ?design=2 turns it on for this browser, ?design=1 turns it off.
-      // Must stay in sync with src/shared/lib/design.ts.
-      ;(function () {
-        var KEY = 'movietime.design'
-        var design = new URLSearchParams(location.search).get('design')
-        try {
-          if (design === '2') localStorage.setItem(KEY, '2')
-          else if (design === '1') localStorage.removeItem(KEY)
-          else design = localStorage.getItem(KEY)
-        } catch (e) {}
-        if (design === '2') document.documentElement.dataset.design = '2'
-      })()
+      // What is turned off in the look (Settings): must stay in sync with src/shared/lib/look.ts.
+      try {
+        var plain = localStorage.getItem('movietime.look.v1')
+        if (plain) document.documentElement.dataset.plain = plain
+      } catch (e) {}
     </script>
     <script>
       // The last net: a script or stylesheet the app starts with did not load (a deploy is still

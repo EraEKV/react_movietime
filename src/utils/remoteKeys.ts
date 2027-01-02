@@ -25,6 +25,10 @@ function entryOf(row: Element, from: HTMLElement): HTMLElement | undefined {
   return items.sort((a, b) => Math.abs(x(a) - x(from)) - Math.abs(x(b) - x(from)))[0]
 }
 
+/** Back on a Samsung remote. A browser handles it itself; in an app it is a key like any other. */
+const TIZEN_BACK = 10009
+export const isBackKey = (event: { keyCode: number }) => event.keyCode === TIZEN_BACK
+
 /**
  * A TV remote: up and down go between the rows ([data-row]), left and right along one. OK is
  * the browser's own click. For onKeyDownCapture: it comes before the components' own arrows,

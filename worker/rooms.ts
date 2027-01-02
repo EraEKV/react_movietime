@@ -24,7 +24,11 @@ interface RoomStub {
   fetch(request: Request): Promise<Response>
   create(room: NewRoom): Promise<void>
   peek(uid: string): Promise<RoomPeek | 'gone' | 'removed'>
-  invite(from: string, to: string): Promise<{ title: string; name: string } | InviteRefusal>
+  invite(
+    from: string,
+    to: string,
+    card: RoomCard,
+  ): Promise<{ title: string; name: string; again: boolean } | InviteRefusal>
 }
 
 export interface RoomEnv {
@@ -54,16 +58,16 @@ const newId = (length: number) =>
 const pairId = (a: string, b: string) => (a < b ? `${a}_${b}` : `${b}_${a}`)
 
 /** What the others see of a person: their card, as their friends know it. */
-async function cardOf(db: Db | null, caller: Caller): Promise<RoomCard> {
+async function cardOf(db: Db | null, uid: string, fallback = ''): Promise<RoomCard> {
   const card = await db
     ?.collection('people')
-    .doc(caller.uid)
+    .doc(uid)
     .get()
     .catch(() => null)
   const name = card?.get('name')
   const photoURL = card?.get('photoURL')
   return {
-    name: (typeof name === 'string' && name ? name : caller.displayName).slice(0, 80),
+    name: (typeof name === 'string' && name ? name : fallback).slice(0, 80),
     photoURL: typeof photoURL === 'string' ? photoURL : null,
     avatar: card?.get('avatar') ?? null,
   }
@@ -145,7 +149,10 @@ async function connect(request: Request, env: RoomEnv, id: string): Promise<Resp
   const headers = new Headers(request.headers)
   headers.set(UID_HEADER, caller.uid)
   // Headers carry only Latin letters.
-  headers.set(CARD_HEADER, encodeURIComponent(JSON.stringify(await cardOf(adminDb(), caller))))
+  headers.set(
+    CARD_HEADER,
+    encodeURIComponent(JSON.stringify(await cardOf(adminDb(), caller.uid, caller.displayName))),
+  )
   // The token has done its work and goes no further.
   headers.set('sec-websocket-protocol', ROOM_PROTOCOL)
   return roomOf(env, id).fetch(new Request(request, { headers }))
@@ -197,12 +204,13 @@ async function invite(request: Request, env: RoomEnv, id: string): Promise<Respo
   // Only friends: otherwise anybody could write into anybody's notifications.
   const friendship = await db.collection('friendships').doc(pairId(caller.uid, to)).get()
   if (!friendship.exists) return json({ error: 'forbidden' }, 403)
-  const invited = await roomOf(env, id).invite(caller.uid, to)
+  const invited = await roomOf(env, id).invite(caller.uid, to, await cardOf(db, to))
   if (typeof invited === 'string') {
     return json({ error: invited }, { gone: 404, forbidden: 403, 'too-many': 429 }[invited])
   }
 
-  await db.collection('notifications').doc(newId(20)).set({
+  // One notice per room and person: a reminder makes it new again instead of adding another.
+  await db.collection('notifications').doc(`${id}_${to}`).set({
     toUid: to,
     type: 'room',
     roomId: id,
@@ -215,8 +223,13 @@ async function invite(request: Request, env: RoomEnv, id: string): Promise<Respo
   const vapid = readVapid()
   if (vapid) {
     const { docs } = await db.collection(SUBSCRIPTIONS).where('uid', '==', to).limit(10).get()
-    const { name: from, title } = invited
-    await deliver(docs, vapid, (locale) => roomMessage(locale, { from, title, id }), INVITE_TTL_S)
+    const { name: from, title, again } = invited
+    await deliver(
+      docs,
+      vapid,
+      (locale) => roomMessage(locale, { from, title, id, again }),
+      INVITE_TTL_S,
+    )
   }
   return json({ ok: true })
 }
@@ -270,7 +283,7 @@ export class RoomObject extends DurableObject<RoomEnv> {
   async peek(uid: string) {
     return this.room.peek(uid)
   }
-  async invite(from: string, to: string) {
-    return this.room.invite(from, to)
+  async invite(from: string, to: string, card: RoomCard) {
+    return this.room.invite(from, to, card)
   }
 }

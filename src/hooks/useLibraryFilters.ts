@@ -53,7 +53,9 @@ export function useLibraryFilters() {
         const next = new URLSearchParams(prev)
         for (const [key, value] of Object.entries(changes)) {
           const text = String(value)
-          if (text === '' || text === DEFAULTS[key] || (key === 'page' && text === '1')) {
+          // "All" stays in the address: without it the overview opens.
+          if (key === 'status' && text === 'all') next.set(key, text)
+          else if (text === '' || text === DEFAULTS[key] || (key === 'page' && text === '1')) {
             next.delete(key)
           } else next.set(key, text)
         }

@@ -1,4 +1,4 @@
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import styles from '../components/auth/AuthLayout.module.css'
@@ -58,48 +58,44 @@ export default function VerifyEmailPage() {
   return (
     <>
       <title>{t('verify.pageTitle')}</title>
-      <span className={styles.iconTile}>
-        <Icon name="mail" size={30} />
-      </span>
-      <h1 className={styles.title}>{t('verify.title')}</h1>
-      <p className={styles.subtitle}>
-        <Trans
-          t={t}
-          i18nKey="verify.body"
-          values={{ email: user?.email }}
-          components={{ strong: <strong className={styles.strong} /> }}
-        />
-      </p>
-
+      <div className={styles.heading}>
+        <h1 className={styles.title}>{t('verify.title')}</h1>
+        <p className={styles.subtitle}>{t('seat.verifyNote')}</p>
+      </div>
+      <div className={styles.letter}>
+        <span>
+          <small>{t('seat.sentTitle')}</small>
+          <b>{user?.email}</b>
+          <span>{t('seat.sentNote')}</span>
+        </span>
+        <span aria-hidden="true">
+          <Icon name="mail" size={24} />
+        </span>
+      </div>
       {error && <Banner tone="warning">{error.message}</Banner>}
       {notice && !error && (
         <p className={styles.subtitle} role="status">
           {notice}
         </p>
       )}
-
-      <Button variant="primary" size="lg" block onClick={() => navigate(next, { replace: true })}>
-        {t('verify.continue')}
+      <Button
+        variant="primary"
+        size="lg"
+        block
+        loading={pending === 'verify'}
+        onClick={() => void handleCheck()}
+      >
+        {t('seat.done')}
       </Button>
-      <Button size="lg" block loading={pending === 'verify'} onClick={() => void handleCheck()}>
-        {t('verify.check')}
-      </Button>
-
-      <p className={styles.footer}>
-        {t('verify.noEmail')}
-        <button
-          type="button"
-          className={styles.link}
-          disabled={pending !== null}
-          onClick={() => void handleResend()}
-        >
+      <div className={styles.pair}>
+        <Button disabled={pending !== null} onClick={() => void handleResend()}>
           {t('verify.resend')}
-        </button>
-        <span aria-hidden="true">·</span>
-        <button type="button" className={styles.link} onClick={handleChangeEmail}>
-          {t('verify.change')}
-        </button>
-      </p>
+        </Button>
+        <Button onClick={handleChangeEmail}>{t('verify.change')}</Button>
+      </div>
+      <Button variant="ghost" onClick={() => navigate(next, { replace: true })}>
+        {t('seat.later')}
+      </Button>
     </>
   )
 }

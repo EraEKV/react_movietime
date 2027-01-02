@@ -50,9 +50,11 @@ export default function UserMenu() {
       }
       items={[
         { label: t('nav.profile'), icon: 'user', to: '/profile' },
-        { label: t('nav.friends'), icon: 'users', to: '/friends' },
+        // Friends is a section of the menu, and phones have no other place for About.
+        ...[],
         { label: t('nav.dashboard'), icon: 'chart', to: '/dashboard' },
         { label: t('nav.settings'), icon: 'settings', to: '/profile/settings' },
+        ...[{ label: t('nav.about'), icon: 'info', to: '/about' } as const],
         { kind: 'divider' },
         { label: t('auth.signOut'), icon: 'logout', danger: true, onSelect: handleSignOut },
       ]}

@@ -57,14 +57,18 @@ React.**
 - **Theme switch = one attribute.** `<html data-theme>` swaps every colour at once; components
   only ever write `var(--token)`, never a hex value. An inline script in `index.html` applies the
   saved theme before the first paint, so there is no flash of the wrong theme.
-- **The new design** is being moved in step by step behind `<html data-design="2">`; without the
-  attribute none of it applies. `?design=2` turns it on for this browser, `?design=1` turns it off
-  (the script in `index.html`, `shared/lib/design.ts`). It gives the same tokens new values; a
-  component adds its rules to its own module under `:where(:global([data-design='2']))`, which adds
-  no weight, and asks `useNewDesign()` only when the markup or the text differs. `--link` is the
-  accent as text or a line, `--accent` is for fills.
+- `--link` is the accent as text or a line, `--accent` is for fills.
+- **The colour of a poster**: `hooks/usePosterTint.ts` sets `--tint` and `data-tint` on `<html>`, and
+  every neutral is mixed from it in `tokens.css` (Home, the deck).
+- `/catalog` has both kinds on one page: `utils/catalog.ts` takes half of every page from each.
+  `/lists` and `/users` lead to `/library` and `/friends`.
+- `components/Cover` marks a picture from edge to edge with `data-cover` and `data-on-cover`: the
+  header lies on it, and everything inside uses light-on-dark colours in both themes.
+  Once the picture is scrolled away (`Layout/useOffCover.ts`), the header takes the theme's colours.
+  Settings → Look (`shared/lib/look.ts`) turns off glass, the poster's colour or grain on this
+  device: a list of words in `data-plain` on `<html>`, set before the first paint too.
 - **`/ui`** (development only, not in a build) shows the base components in every state, with
-  switches for the design, theme and language.
+  switches for the theme and language.
 - `shared/styles/global.css`: motion (`--dur-fast/base/slow`, `--ease-out`, zeroed under
   `prefers-reduced-motion`), `prefers-contrast: more`, base element styles, the focus ring.
 - `shared/styles/typography.module.css`: the type scale (Unbounded for display text, Onest for UI);
@@ -207,9 +211,8 @@ navigating to a fresh copy starts with fresh state. `ShareDialog` only talks thr
   person, `findUnseen` asks once more with the known titles left out.
 - Only with an account: the server answers 401 to anybody else. A guest sees why and the way to
   sign in, and comes back to the same wish.
-- An experiment: nothing is sent before the person turns it on in Settings → Experiments
-  (`storage/experimentsStorage.ts`, on this device only). Until then `/mood` shows what it is and the
-  way to the switch, and keeps the wish. Once on, Home has a block with the field too.
+- For everybody with an account since 2027-01-02. `/mood` and the About page say that the text goes to
+  Cloudflare's AI service.
 - Ways in: Home, the last row of the header search, and the phone's menu.
 - The server side is in `api/mood.ts` and `api/_lib/mood*.ts`. In development it needs
   `npm run dev:live` and `VITE_LIVE=true`; there the daily limit is off (`MOOD_NO_LIMITS`).
@@ -219,8 +222,16 @@ navigating to a fresh copy starts with fresh state. `ShareDialog` only talks thr
 A room (`/room/<id>`) where a pause, a play and a seek by one person happen for everybody. Up to five
 people, on a phone too (being tried), with Player 3 only: it is the one that takes commands and tells the time.
 
-- **An experiment** (`together`), like the search by mood: without it there is no button, and an
-  invited person is asked for the consent at the door of the room.
+- **For everybody** with a confirmed email. Both were experiments before; a next one gets its switch in
+  `ExperimentSettings`, which is hidden while there are none.
+- **The way in** (`JoinTicket`): a ticket, its stub tears off, then the hall with the
+  seats. The second tap lets the browser play the video with sound and may open the call at once.
+- **Time together** (`togetherSince` in `RoomView`) is kept by the room, so a reload doesn't start it
+  over; it does once somebody was alone. Whoever runs the room has a bar under the video: pause for
+  everybody is the usual `pause`, "mute everybody" is a `mute` for each open microphone.
+- **Who hasn't come** (`awaited` in `RoomView`): the room remembers the invited until they enter.
+  "Remind" is the same invitation once more, at most once a minute and only by the friend who sent it:
+  it renews the one notification of this room and sends a push with `renotify`, so the phone sounds.
 - **The room decides** (`worker/room.ts`, a Durable Object behind `worker/rooms.ts`; messages in
   `api/_lib/room.ts`). It holds who is in, who runs the room, what is watched and the chat, and
   deletes all of it half an hour after the last person has left. Nothing of it is in Firestore.
@@ -256,6 +267,33 @@ people, on a phone too (being tried), with Player 3 only: it is the one that tak
 - In development it needs `npm run dev:live` in a second terminal and `http://movietime.localhost:5173`
   (Player 3 refuses plain `localhost`). Two people need two browsers: the player doesn't start in two
   windows of one.
+
+### The introduction
+
+`/welcome` shows in five scenes what Movietime is for. Home sends there whoever
+opens it for the first time; a link to a film, a plan or a room opens what it leads to. The mark is
+`movietime.intro.v1` in `localStorage` (`storage/introStorage.ts`): `prepareIntro()` in `main.tsx`
+sets it to `new` or, when an earlier visit has left something behind, to `seen`, and it becomes
+`seen` at the end, by Skip, or with a signed-in account. The About page opens it again. Until
+somebody chooses a language, the app takes the browser's.
+
+### Movietime on a TV: what is being tried
+
+`/tvbeta` is `/tv` with `hooks/usePointerSteps.ts`, for browsers that keep the remote's arrows and
+move a pointer: movement becomes arrows for `handleRemoteKey`, a press anywhere is OK on what has the
+focus. After the first press it asks for a pointer lock, so that the edge of the screen doesn't stop
+the movement. A line at the bottom tells what the TV really sends. What works moves to `/tv`.
+
+### Movietime in an app on the TV
+
+A page can't switch off the pointer of a Samsung browser, which keeps the arrow keys. Media Station X
+from the TV's store opens an address in its own web view, where the keys should reach the page: it
+reads `public/msx/start.json`, whose `parameter` leads to `home.json`, a screen with two buttons:
+`/tv` and `/tv-beta`. The second is the same page with a line at the bottom that tells which keys
+come (`RemoteReport`, also on `/tvbeta`). Back is an ordinary key there (`isBackKey`).
+
+On Home the search stands over the deck when the actions under the deck still fit the screen
+(`hooks/useSearchOnTop.ts`), otherwise under it; the deck takes its size from the height that is left.
 
 ### Friends
 
@@ -299,6 +337,11 @@ email signs in. `NotificationBell` (lazy chunk in the header, shown only for a v
 reads them with `useNotifications` → `useSubscription` → `onSnapshot` on
 `where toEmail == me orderBy createdAt desc limit 30` (index in `firestore.indexes.json`).
 _Decline_ is the normal leave write plus the deletion of the notification in one batch.
+
+A friend is invited by account (`Invitee` is an email or a uid with a name): the owner never sees a
+friend's email, so the uid takes its place in `roles` and `memberEmails`, and `toUid` in the
+notification. A new plan invites people as it is created (`useInvitePeople`): friends are told in
+the app, an email gets a link that the plan's page shows, because no letters are sent.
 
 For people outside the app, `ShareDialog` shows `InviteLink` after an invite (and from the
 member menu): `/signup?invite=lists/<id>&email=<email>`. `parseInvite` accepts only

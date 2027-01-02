@@ -8,6 +8,7 @@ import { normalizeEmail, readerRole } from '../utils/sharing'
 import { useAuth } from './useAuth'
 import { useStillReadable } from './useFriendships'
 import { useListAuthor } from './useLists'
+import { emptyIfRefused, isPermissionDenied } from '../utils/refused'
 import { useSubscription } from '../shared/hooks/useSubscription'
 import { offlineMessage } from '../utils/listErrors'
 
@@ -20,8 +21,7 @@ export const loadPlannerService = (): Promise<typeof PlannerService> =>
 
 const NO_PLANS: Plan[] = []
 
-const isPermissionDenied = (error: Error) =>
-  'code' in error && (error as { code: unknown }).code === 'permission-denied'
+const uniquePlans = (plans: Plan[]) => [...new Map(plans.map((p) => [p.id, p])).values()]
 
 export type PlansState =
   | { status: 'idle' | 'loading'; plans: null; error: null; retry: () => void }
@@ -41,21 +41,36 @@ export function usePlans(): PlansState & { sharedIds: Set<string> } {
   const mine = useSubscription<Plan[]>(uid && `my-plans:${uid}`, async (onData, onError) =>
     (await loadPlannerService()).watchMyPlans(uid ?? '', onData, onError),
   )
-  const shared = useSubscription<Plan[]>(
+  const byEmail = useSubscription<Plan[]>(
     email && `shared-plans:${email}`,
     async (onData, onError) =>
       (await loadPlannerService()).watchSharedPlans(email ?? '', onData, onError),
   )
+  // Invited as a friend: written down by uid, because the owner doesn't see the email.
+  const byUid = useSubscription<Plan[]>(
+    email && uid && `shared-plans:${uid}`,
+    async (onData, onError) =>
+      (await loadPlannerService()).watchSharedPlans(
+        uid ?? '',
+        onData,
+        emptyIfRefused(onData, onError),
+      ),
+  )
 
   const retry = () => {
     mine.retry()
-    shared.retry()
+    byEmail.retry()
+    byUid.retry()
   }
-  const sharedData = shared.status === 'idle' ? NO_PLANS : shared.data
+  const emailData = byEmail.status === 'idle' ? NO_PLANS : byEmail.data
+  const uidData = byUid.status === 'idle' ? NO_PLANS : byUid.data
+  const sharedData = useMemo(
+    () => emailData && uidData && uniquePlans([...emailData, ...uidData]),
+    [emailData, uidData],
+  )
   const plans = useMemo(() => {
     if (!mine.data || !sharedData) return null
-    const own = new Set(mine.data.map((p) => p.id))
-    return [...mine.data, ...sharedData.filter((p) => !own.has(p.id))].toSorted(
+    return uniquePlans([...mine.data, ...sharedData]).toSorted(
       (a, b) =>
         (a.nextDate ?? '9999').localeCompare(b.nextDate ?? '9999') ||
         a.title.localeCompare(b.title),
@@ -64,7 +79,7 @@ export function usePlans(): PlansState & { sharedIds: Set<string> } {
   const sharedIds = useMemo(() => new Set(sharedData?.map((p) => p.id)), [sharedData])
 
   if (mine.status === 'idle') return { status: 'idle', plans: null, error: null, retry, sharedIds }
-  const error = mine.error ?? shared.error
+  const error = mine.error ?? byEmail.error ?? byUid.error
   if (error) return { status: 'error', plans: null, error, retry, sharedIds }
   if (!plans) return { status: 'loading', plans: null, error: null, retry, sharedIds }
   return { status: 'success', plans, error: null, retry, sharedIds }
@@ -127,11 +142,11 @@ export function useBookedSessions(plans: Plan[] | null, enabled = true) {
   )
 }
 
-/** Today's and tomorrow's sessions of all my plans: Home "Up next" and the header chip. */
-export function useUpcoming() {
+/** Sessions of all my plans from today on: Home and the header chip look one day ahead. */
+export function useUpcoming(days = 1) {
   const plans = usePlans()
   const today = localToday()
-  const sessions = useSessionsOf(plans.plans, { from: today, to: addDays(today, 1) })
+  const sessions = useSessionsOf(plans.plans, { from: today, to: addDays(today, days) })
   // The cached plans come first, then the server's: another set of plans opens new listeners.
   // Until those answer, the sessions already on screen stay instead of a placeholder.
   const uid = useAuth().user?.uid

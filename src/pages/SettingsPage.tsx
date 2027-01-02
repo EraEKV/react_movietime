@@ -7,6 +7,7 @@ import Card from '../shared/ui/Card/Card'
 import AvatarSetting from '../components/Settings/AvatarSetting'
 import CalendarFeed from '../components/Settings/CalendarFeed'
 import ExperimentSettings from '../components/Settings/ExperimentSettings'
+import LookSettings from '../components/Settings/LookSettings'
 import PushSettings from '../components/Settings/PushSettings'
 import ResendVerification from '../components/Settings/ResendVerification'
 import TvSettings from '../components/Settings/TvSettings'
@@ -47,12 +48,10 @@ export default function SettingsPage() {
   const { hash } = useLocation()
   const [verifyNote, setVerifyNote] = useState<string | null>(null)
 
-  // Links from elsewhere land on their card: #calendar (the planner), #experiments (/mood).
+  // Links from elsewhere land on their card: #calendar (the planner).
   useEffect(() => {
     if (hash === '#calendar')
       document.getElementById('calendar')?.scrollIntoView({ block: 'center' })
-    // Higher than a phone's screen: its heading has to be in view.
-    if (hash === '#experiments') document.getElementById('experiments')?.scrollIntoView()
   }, [hash, user])
 
   if (!user) return null // ProtectedRoute guarantees a user here.
@@ -139,6 +138,15 @@ export default function SettingsPage() {
             />
             <p className={styles.note}>{t('settings.languageNote')}</p>
           </div>
+        </div>
+      </Card>
+
+      <Card as="section" aria-labelledby="look-title">
+        <div className={styles.section}>
+          <h2 id="look-title" className={styles.sectionTitle}>
+            {t('look.title')}
+          </h2>
+          <LookSettings />
         </div>
       </Card>
 

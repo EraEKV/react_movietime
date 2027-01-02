@@ -4,12 +4,15 @@ import { useLocation, useNavigate, useParams } from 'react-router'
 import Button from '../shared/ui/Button/Button'
 import ButtonLink from '../shared/ui/ButtonLink/ButtonLink'
 import ErrorState from '../shared/ui/EmptyState/ErrorState'
+import ShelfExtras, { type ShelfStart } from '../components/ListForm/ShelfExtras'
+import { useLibrary } from '../hooks/useLibrary'
+import type { LibraryEntry } from '../types/library'
 import ListForm from '../components/ListForm/ListForm'
 import Skeleton from '../shared/ui/Skeleton/Skeleton'
 import { loadListsService, useList, useListAuthor } from '../hooks/useLists'
-import type { ListDraft } from '../types/list'
+import type { ListAuthor, ListDraft } from '../types/list'
 import { listErrorMessage, offlineMessage } from '../utils/listErrors'
-import { EMPTY_DRAFT } from '../utils/lists'
+import { coversAfterAdd, EMPTY_DRAFT, libraryToListMedia } from '../utils/lists'
 import styles from './ListFormPage.module.css'
 
 /** /lists/new and /lists/:id/edit: the route decides which one by the presence of :id. */
@@ -47,10 +50,15 @@ function NewList() {
   const { t } = useTranslation('lists')
   const navigate = useNavigate()
   const author = useListAuthor()
+  const library = useLibrary()
+  const [start, setStart] = useState<ShelfStart>({ titles: [], pinned: false, byLink: false })
   const goBack = useGoBack('/lists')
   const { saving, error, submit } = useSave(async (draft) => {
     if (!author) return
-    const id = await (await loadListsService()).createList(author, draft)
+    const service = await loadListsService()
+    const id = await service.createList(author, draft)
+    // The shelf is there: what it starts with may fail without losing it.
+    await fill(id, start, library.entries, author).catch(() => {})
     // The next page reads the notice from history state and shows a toast.
     navigate(`/lists/${id}`, { replace: true, state: { notice: t('form.created') } })
   })
@@ -64,9 +72,26 @@ function NewList() {
         error={error}
         onSubmit={(draft) => void submit(draft)}
         onCancel={goBack}
-      />
+      >
+        <ShelfExtras value={start} onChange={setStart} />
+      </ListForm>
     </FormShell>
   )
+}
+
+/** Puts the chosen titles on a new shelf, pins it and opens it by link. */
+async function fill(id: string, start: ShelfStart, entries: LibraryEntry[], author: ListAuthor) {
+  const service = await loadListsService()
+  const titles = start.titles.flatMap((key) => {
+    const entry = entries.find((one) => one.key === key)
+    return entry ? [libraryToListMedia(entry)] : []
+  })
+  if (titles.length > 0) await service.addItems(id, titles, author, coversAfterAdd([], titles))
+  if (start.pinned) await service.setPinned(id, true)
+  if (start.byLink) {
+    const { setVisibility } = await import('../services/sharingService')
+    await setVisibility('lists', id, 'link')
+  }
 }
 
 function EditList({ id }: { id: string }) {
@@ -124,7 +149,7 @@ function EditList({ id }: { id: string }) {
         // A fresh form per list; later snapshots of the same list don't reset what you typed.
         key={list.id}
         initial={{ name: list.name, description: list.description, emoji: list.emoji }}
-        submitLabel="Save"
+        submitLabel={t('form.save')}
         saving={saving}
         error={error}
         onSubmit={(draft) => void submit(draft)}

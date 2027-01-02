@@ -19,12 +19,13 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 20px;
-  height: 20px;
   border: 1.5px solid var(--border-strong);
   border-radius: var(--radius-xs);
   color: var(--on-accent);
   transition: background var(--dur-fast);
+  width: 24px;
+  height: 24px;
+  border-width: 2px;
 }
 
 .check input:checked + .box {

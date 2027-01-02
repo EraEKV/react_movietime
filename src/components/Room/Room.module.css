@@ -3,8 +3,7 @@
 .room {
   --panel-width: 380px;
   /* What is above and below the video: it must fit the window together with its line. */
-  --around: 240px;
-
+  --around: 300px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--panel-width);
   gap: var(--space-6);
@@ -28,8 +27,8 @@
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: var(--radius-lg);
   background: #000;
+  border-radius: var(--radius-hero);
 }
 
 .iframe {
@@ -52,11 +51,11 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  height: 52px;
-  padding: 0 var(--space-2) 0 var(--space-3);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
   background: var(--surface);
+  height: 62px;
+  padding: 0 8px 0 18px;
+  border-radius: 31px;
 }
 
 .lineIcon {
@@ -74,11 +73,11 @@
   overflow: hidden;
   min-width: 0;
   margin: 0;
-  font-size: 14px;
   line-height: 20px;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  font-size: 15px;
 }
 
 .time {
@@ -143,33 +142,16 @@
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border-bottom: 1px solid var(--border);
+  padding: 10px 10px 0 18px;
+  border-bottom: 0;
 }
 
 .panelTitle {
   flex: 1;
   margin: 0;
-  font-size: 16px;
   line-height: 24px;
   font-weight: 600;
-}
-
-.people {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  margin: 0;
-  padding: var(--space-2) 0;
-  list-style: none;
-}
-
-.person {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 48px;
-  padding: 2px var(--space-3) 2px var(--space-4);
+  font-size: 19px;
 }
 
 .who {
@@ -181,33 +163,19 @@
   line-height: 20px;
 }
 
-.nameRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.plus {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px dashed var(--border-strong);
-  border-radius: 50%;
-  color: var(--text-muted);
-}
-
 .tabs {
   flex: none;
-  padding: 0 var(--space-1);
+  padding: var(--space-1) var(--space-3);
+}
+
+/* Two halves of the panel, as wide as the call above them. */
+.tabs > [role='tablist'] {
+  width: 100%;
+}
+
+.tabs > [role='tablist'] > * {
+  flex: 1;
+  justify-content: center;
 }
 
 .tabPanel {
@@ -222,8 +190,9 @@
   flex: none;
   margin: 0 var(--space-3) var(--space-1);
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-hover);
 }
 
 .voiceRow {
@@ -323,17 +292,17 @@
 }
 
 .author {
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 16px;
   font-weight: 600;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 18px;
 }
 
 .words {
-  font-size: 14px;
-  line-height: 20px;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+  font-size: 15px;
+  line-height: 22px;
 }
 
 .event {
@@ -341,8 +310,8 @@
   flex-wrap: wrap;
   gap: 0 var(--space-2);
   color: var(--text-subtle);
-  font-size: 12px;
-  line-height: 18px;
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .below {
@@ -359,8 +328,8 @@
   gap: var(--space-1);
   margin: 0 var(--space-3) var(--space-3);
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
   background: var(--surface-sunken);
+  border-radius: var(--radius-pill);
 }
 
 .write:focus-within {
@@ -377,7 +346,8 @@
   background: none;
   color: var(--text);
   font: inherit;
-  font-size: 14px;
+  padding-left: var(--space-4);
+  font-size: 15px;
 }
 
 .input::placeholder {
@@ -411,6 +381,7 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) 0;
+  border-radius: var(--radius-pill);
 }
 
 .railRoom {
@@ -539,6 +510,90 @@
     --panel-width: 64px;
   }
 }
+.since {
+  margin: 0 var(--space-1) 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.since b {
+  margin-left: 4px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-height: 62px;
+  padding: 8px 8px 8px 22px;
+  border: 1px solid var(--border);
+  border-radius: 31px;
+  background: var(--surface);
+}
+
+.host p {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 140px;
+  margin: 0;
+  line-height: 20px;
+}
+
+.host span {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.kino .host {
+  display: none;
+}
+
+.room:has(.host) {
+  --around: 370px;
+}
+
+.room.kino {
+  --around: 148px;
+}
+
+.panel {
+  border-radius: var(--radius-panel);
+}
+
+/* What I have written is on the right, without my face. */
+.own {
+  justify-content: flex-end;
+}
+
+.own > :first-child,
+.own .author {
+  display: none;
+}
+
+.own .bubble {
+  max-width: 85%;
+  padding: var(--space-2) 14px;
+  border-radius: 20px 20px 6px 20px;
+  background: var(--surface-hover);
+}
+
+/* Somebody has come in: a small ticket with its stub torn off. */
+.event[data-event='joined'] {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.event[data-event='joined'] > svg {
+  flex: none;
+}
 
 /* A phone on its side is low: the video takes the whole height, the rest is under it. */
 @media (hover: none) and (pointer: coarse) {
@@ -549,5 +604,16 @@
   /* Smaller letters make a phone zoom in on the field. */
   .input {
     font-size: 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  .under {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .about {
+    flex: 1 1 200px;
   }
 }

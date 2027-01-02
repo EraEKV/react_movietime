@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { HOME_SHAPE_KEY, loadHomeShape, rememberGuest, updateHomeShape } from './homeShapeStorage'
 
-const UNKNOWN = { signedIn: null, upNext: null, watching: null }
+const UNKNOWN = { signedIn: null, upNext: null, watching: null, tickets: null }
 
 describe('homeShapeStorage', () => {
   beforeEach(() => localStorage.clear())
@@ -18,6 +18,7 @@ describe('homeShapeStorage', () => {
     updateHomeShape({ signedIn: true, watching: 3 })
     updateHomeShape({ upNext: { cards: 2, height: 200, width: 390 } })
     expect(loadHomeShape()).toEqual({
+      tickets: null,
       signedIn: true,
       watching: 3,
       upNext: { cards: 2, height: 200, width: 390 },

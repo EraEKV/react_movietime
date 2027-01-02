@@ -99,13 +99,13 @@ export default function RelationButton({
   return (
     <Button
       size={size}
-      variant="primary"
+      variant={'secondary'}
       icon="plus"
       loading={busy}
       aria-label={t('users.addName', { name })}
       onClick={() => void run(() => actions.sendToUser(person), t('add.sent', { email: name }))}
     >
-      {t('users.add')}
+      {t('people.befriend')}
     </Button>
   )
 }

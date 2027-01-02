@@ -7,6 +7,7 @@ import {
   canControl,
   type ClosedReason,
   HOLD_MS,
+  INVITE_AGAIN_MS,
   MAX_PEOPLE,
   MAX_TEXT,
   type PlayerStatus,
@@ -15,6 +16,7 @@ import {
   readTranslation,
   type RoomCard,
   type RoomEntry,
+  type RoomGuest,
   type RoomPeek,
   type RoomPhase,
   type RoomPlay,
@@ -55,7 +57,6 @@ const MAX_MESSAGE = 16_384
 const MAX_TEXTS = 10
 const TEXTS_MS = 10_000
 const MAX_INVITES = 30
-const INVITE_AGAIN_MS = 60_000
 const OPEN = 1
 
 interface Member extends RoomCard {
@@ -88,10 +89,14 @@ interface RoomState {
   /** The film has begun at least once: from then on one person is enough to start. */
   started: boolean
   voice: boolean
+  /** See RoomView. */
+  togetherSince?: number | null
   emptyAt: number | null
   nextEntry: number
   /** When each person was invited last. */
   invited: Record<string, number>
+  /** Those of them who haven't come yet. */
+  guests?: RoomGuest[]
 }
 
 export interface NewRoom {
@@ -162,11 +167,24 @@ export class Room {
         noVoice: room.noVoice.includes(uid),
       }))
     const { id, video, take, owner, play, voice } = room
-    return { id, video, take, owner, people, play, skipAt: this.skipAt(room), voice }
+    return {
+      ...{ id, video, take, owner, people, play, skipAt: this.skipAt(room), voice },
+      togetherSince: room.togetherSince ?? null,
+      awaited: (room.guests ?? []).filter(
+        ({ uid }) => !room.members[uid] && !room.removed.includes(uid),
+      ),
+    }
+  }
+
+  /** The time together goes on through a reload and starts over once somebody was alone. */
+  private countTogether(room: RoomState) {
+    const together = Object.keys(room.members).length > 1
+    room.togetherSince = together ? (room.togetherSince ?? this.now()) : null
   }
 
   /** Saves the room, tells everybody and sets the alarm for what has to happen by itself. */
   private async commit(room: RoomState) {
+    this.countTogether(room)
     await this.state.storage.put('room', room)
     this.broadcast({ type: 'room', now: this.now(), room: this.view(room) })
     await this.schedule(room)
@@ -232,29 +250,41 @@ export class Room {
     const room = await this.load()
     if (!room) return 'gone'
     if (room.removed.includes(uid)) return 'removed'
-    const people = Object.values(room.members).map((member) => member.name)
     return {
       video: room.video,
       owner: room.members[room.owner]?.name ?? '',
-      people,
-      full: people.length >= MAX_PEOPLE && !room.members[uid],
+      people: Object.entries(room.members)
+        .filter(([member]) => member !== uid)
+        .map(([, member]) => member.name),
+      full: Object.keys(room.members).length >= MAX_PEOPLE && !room.members[uid],
+      inside: Boolean(room.members[uid]),
     }
   }
 
   /** Whether `from` may invite `to` now; what to write in the invitation if so. */
-  async invite(from: string, to: string): Promise<{ title: string; name: string } | InviteRefusal> {
+  async invite(
+    from: string,
+    to: string,
+    card: RoomCard,
+  ): Promise<{ title: string; name: string; again: boolean } | InviteRefusal> {
     const room = await this.load()
     const member = room?.members[from]
     if (!room) return 'gone'
     if (!member || room.removed.includes(to)) return 'forbidden'
     const last = room.invited[to]
-    const again = last !== undefined && this.now() - last < INVITE_AGAIN_MS
-    if (again || (last === undefined && Object.keys(room.invited).length >= MAX_INVITES)) {
+    const early = last !== undefined && this.now() - last < INVITE_AGAIN_MS
+    if (early || (last === undefined && Object.keys(room.invited).length >= MAX_INVITES)) {
       return 'too-many'
     }
     room.invited[to] = this.now()
-    await this.state.storage.put('room', room)
-    return { title: room.video.title, name: member.name }
+    const guest: RoomGuest = { ...card, uid: to, by: from, at: this.now() }
+    const guests = room.guests ?? []
+    const again = guests.some(({ uid }) => uid === to)
+    room.guests = again
+      ? guests.map((other) => (other.uid === to ? guest : other))
+      : [...guests, guest]
+    await this.commit(room)
+    return { title: room.video.title, name: member.name, again }
   }
 
   /** A new connection. The socket is accepted already, so a refusal can be told. */
@@ -286,6 +316,8 @@ export class Room {
       ? { ...known, ...card, ...fresh }
       : { ...card, ...fresh, joinedAt: now, patientUntil: 0 }
     room.emptyAt = null
+    // The ticket is used: leaving later doesn't make them awaited again.
+    room.guests = room.guests?.filter((guest) => guest.uid !== uid)
     // Whoever has just come gets the whole time to load.
     if (room.play.phase === 'waiting' && room.waitSince !== null) room.waitSince = now
     if (!known) {
@@ -295,6 +327,7 @@ export class Room {
     if (uid === room.owner) room.ownerAwaySince = null
     else if (uid === room.creator) await this.passTo(room, uid)
     await this.settle(room)
+    this.countTogether(room)
     this.send(socket, { type: 'hello', now, room: this.view(room), log: this.log })
     await this.commit(room)
   }

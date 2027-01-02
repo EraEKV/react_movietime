@@ -2,34 +2,35 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 34px;
   height: 24px;
-  padding: 0 6px;
-  border-radius: var(--radius-xs);
-  font-size: 12px;
   line-height: 16px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--on-rating);
+  min-width: 36px;
+  padding: 0 7px;
+  border-radius: var(--radius-badge);
+  font-size: 14px;
 }
 
 .lg {
-  min-width: 52px;
   height: 36px;
-  border-radius: var(--radius-sm);
   font-family: var(--font-display);
-  font-size: 16px;
+  min-width: 52px;
+  font-size: 17px;
 }
 
 /* The number is always printed, so colour is never the only signal. */
 .step0 {
-  background: var(--rating-none);
   color: var(--text-muted);
+  /* Still seen as a badge on a card without a poster. */
+  background: var(--surface);
 }
 
+/* Everything below 6.5 is one colour: the number says the rest. */
 .step1 {
-  background: var(--rating-1);
-  color: var(--on-rating-1);
+  background: var(--rating-2);
+  color: var(--on-rating);
 }
 
 .step2 {
@@ -46,29 +47,4 @@
 
 .step5 {
   background: var(--rating-5);
-}
-
-/* ---------- The new design ---------- */
-
-:where(:global([data-design='2'])) .badge {
-  min-width: 36px;
-  padding: 0 7px;
-  border-radius: var(--radius-badge);
-  font-size: 14px;
-}
-
-:where(:global([data-design='2'])) .lg {
-  min-width: 52px;
-  font-size: 17px;
-}
-
-/* Everything below 6.5 is one colour: the number says the rest. */
-:where(:global([data-design='2'])) .step1 {
-  background: var(--rating-2);
-  color: var(--on-rating);
-}
-
-/* Still seen as a badge on a card without a poster. */
-:where(:global([data-design='2'])) .step0 {
-  background: var(--surface);
 }

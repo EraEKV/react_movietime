@@ -19,6 +19,7 @@ const AuthLayout = lazy(() => import('./components/auth/AuthLayout'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
 const SignupPage = lazy(() => import('./pages/SignupPage'))
 const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'))
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage'))
 const MoodPage = lazy(() => import('./pages/MoodPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const CatalogPage = lazy(() => import('./pages/CatalogPage'))
@@ -45,10 +46,16 @@ const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const RoomPage = lazy(() => import('./pages/RoomPage'))
 const TvPage = lazy(() => import('./pages/TvPage'))
+const TvBetaPage = lazy(() => import('./pages/TvBetaPage'))
+const TvMsxPage = lazy(() => import('./pages/TvMsxPage'))
+const WelcomePage = lazy(() => import('./pages/WelcomePage'))
 const TvLinkPage = lazy(() => import('./pages/TvLinkPage'))
 const OfflinePage = lazy(() => import('./pages/OfflinePage'))
 // Every base component in every state, for development only: a build has neither page nor route.
 const UiPage = import.meta.env.DEV ? lazy(() => import('./pages/UiPage')) : null
+
+/** Movies and series together are one page. */
+const BothKinds = () => <CatalogPage key="all" mediaType="all" />
 
 export default function App() {
   return (
@@ -84,6 +91,30 @@ export default function App() {
             </Suspense>
           }
         />
+        <Route
+          path="welcome"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <WelcomePage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="tvbeta"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <TvBetaPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="tv-beta"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <TvMsxPage />
+            </Suspense>
+          }
+        />
 
         {UiPage && (
           <Route
@@ -103,6 +134,7 @@ export default function App() {
 
           {/* One CatalogPage for both catalogs. Different keys make React mount a new
               instance on Movies ⇄ Series instead of reusing the old one's state. */}
+          <Route path="catalog" element={<BothKinds />} />
           <Route path="movies">
             <Route index element={<CatalogPage key="movie" mediaType="movie" />} />
             <Route path=":id" element={<MoviePage />} />
@@ -157,6 +189,7 @@ export default function App() {
               <Route path=":uid" element={<UserPage />} />
             </Route>
             <Route path="room/:id" element={<RoomPage />} />
+            <Route path="notifications" element={<NotificationsPage />} />
             <Route path="tv/link" element={<TvLinkPage />} />
             <Route path="profile" element={<ProfileLayout />}>
               <Route index element={<ProfilePage />} />

@@ -308,6 +308,12 @@ describe('coming and going', () => {
     expect(second.view.people).toHaveLength(2)
   })
 
+  it('does not count whoever asks among the others', async () => {
+    await watching('aidar')
+    expect(await room.peek('marat')).toMatchObject({ people: ['Dana', 'Aidar'], inside: false })
+    expect(await room.peek('aidar')).toMatchObject({ people: ['Dana'], inside: true })
+  })
+
   it('notices a connection that died without a word', async () => {
     const [dana, aidar] = await watching('aidar')
     await pass(DEAD_MS + GRACE_MS + 60_000, { silent: [aidar] })
@@ -521,10 +527,51 @@ describe('the chat and the call', () => {
 
   it('invites again only after a minute, and only from inside', async () => {
     await watching('aidar')
-    expect(await room.invite('marat', 'aliya')).toBe('forbidden')
-    expect(await room.invite('aidar', 'aliya')).toEqual({ title: 'Night Air', name: 'Aidar' })
-    expect(await room.invite('dana', 'aliya')).toBe('too-many')
+    const aliya = { name: 'Aliya', photoURL: null, avatar: null }
+    expect(await room.invite('marat', 'aliya', aliya)).toBe('forbidden')
+    expect(await room.invite('aidar', 'aliya', aliya)).toEqual({
+      title: 'Night Air',
+      name: 'Aidar',
+      again: false,
+    })
+    expect(await room.invite('dana', 'aliya', aliya)).toBe('too-many')
     now += 61_000
-    expect(await room.invite('dana', 'aliya')).toMatchObject({ name: 'Dana' })
+    expect(await room.invite('dana', 'aliya', aliya)).toMatchObject({ name: 'Dana', again: true })
+  })
+
+  it('shows who is awaited until they come, and not again after they leave', async () => {
+    const [dana] = await watching('aidar')
+    const card = { name: 'Aliya', photoURL: null, avatar: null }
+    await room.invite('dana', 'aliya', card)
+    now += 61_000
+    await room.invite('aidar', 'aliya', card)
+    expect(dana?.view.awaited).toEqual([{ ...card, uid: 'aliya', by: 'aidar', at: now }])
+    const aliya = await join('aliya')
+    expect(dana?.view.awaited).toEqual([])
+    await say(aliya, { type: 'leave' })
+    expect(dana?.view.awaited).toEqual([])
+  })
+})
+
+describe('the time together', () => {
+  it('counts from the second person, also through a reload, and starts over after being alone', async () => {
+    await create()
+    const dana = await join('dana')
+    expect(dana.view.togetherSince).toBeNull()
+    await pass(5000)
+    const aidar = await join('aidar')
+    const since = now
+    expect(aidar.view.togetherSince).toBe(since)
+
+    await pass(60_000)
+    await drop(aidar)
+    await pass(1000)
+    expect((await join('aidar')).view.togetherSince).toBe(since)
+
+    await say(sockets.at(-1) as FakeSocket, { type: 'leave' })
+    expect(dana.view.togetherSince).toBeNull()
+    await pass(5000)
+    await join('aidar')
+    expect(dana.view.togetherSince).toBe(now)
   })
 })

@@ -2,8 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Provider } from 'react-redux'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { beforeEach, expect, it, vi } from 'vitest'
-import { setExperiment } from '../storage/experimentsStorage'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { store } from '../store/store'
 
 const state = vi.hoisted(() => ({
@@ -44,21 +43,38 @@ const show = (id = ID) =>
     </Provider>,
   )
 
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 beforeEach(() => {
   sessionStorage.clear()
-  setExperiment('together', true)
   state.me = { uid: 'me', name: 'Me', email: 'me@x.kz' }
   state.peek.mockReset().mockResolvedValue(ROOM)
 })
 
-it('asks for the consent to the beta test first, then shows who invites', async () => {
-  setExperiment('together', false)
+it('opens the hall by the ticket', async () => {
+  // Without animations there is nothing to wait for.
+  vi.stubGlobal('matchMedia', () => ({ matches: true }))
   show()
-  expect(state.peek).not.toHaveBeenCalled()
-  await userEvent.click(screen.getByRole('button', { name: 'Turn on and continue' }))
-  expect(await screen.findByText('Dana invites you to watch together')).toBeInTheDocument()
-  await userEvent.click(screen.getByRole('button', { name: 'Come in' }))
+  expect(await screen.findByText('A ticket for tonight')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Use the ticket' }))
+  expect(screen.getByText('Almost everyone is here')).toBeInTheDocument()
+  const start = screen.getByRole('button', { name: 'Start together' })
+  expect(start).toHaveFocus()
+  await userEvent.click(start)
   expect(screen.getByText('Inside')).toBeInTheDocument()
+})
+
+it('gives one seat to somebody who is in the room already, in another window', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }))
+  state.peek.mockResolvedValue({ ...ROOM, owner: 'Me', people: [], inside: true })
+  show()
+  expect(await screen.findByText(/You are in this room already/)).toBeInTheDocument()
+  expect(screen.queryByText(/invites you/)).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Use the ticket' }))
+  expect(screen.getByText('Only you are here so far')).toBeInTheDocument()
+  expect(screen.getByText('You')).toBeInTheDocument()
+  expect(screen.getAllByText('Free')).toHaveLength(4)
 })
 
 it('comes straight back after a reload', async () => {

@@ -150,6 +150,8 @@ interface PushPayload {
   body?: string
   url?: string
   tag?: string
+  /** Sound and vibration also when it replaces an older one. */
+  renotify?: boolean
 }
 
 self.addEventListener('push', (event) => {
@@ -163,9 +165,12 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(payload.title || 'Movietime', {
       body: payload.body,
       tag: payload.tag,
+      // Not allowed without a tag.
+      renotify: Boolean(payload.tag && payload.renotify),
       icon: '/icons/icon-192.png',
       data: { url: payload.url || '/' },
-    }),
+      // TypeScript doesn't know `renotify`.
+    } as NotificationOptions),
   )
 })
 

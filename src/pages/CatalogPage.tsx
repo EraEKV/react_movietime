@@ -19,9 +19,9 @@ import { useCatalog } from '../hooks/useCatalog'
 import { useCatalogFilters } from '../hooks/useCatalogFilters'
 import { useGenres } from '../hooks/useGenres'
 import { useScrollToResults } from '../shared/hooks/useScrollToResults'
-import type { MediaSummary, MediaType } from '../types/media'
+import type { MediaSummary } from '../types/media'
 import { PAGE_SIZE_OPTIONS, parsePageSize } from '../utils/catalog'
-import { sharedCatalogParams } from '../utils/filters'
+import { sharedCatalogParams, type CatalogKind } from '../utils/filters'
 import { summaryToListMedia } from '../utils/lists'
 import styles from './CatalogPage.module.css'
 
@@ -35,15 +35,15 @@ function wantsSearchFocus(state: unknown): boolean {
   )
 }
 
-const PATHS = { movie: '/movies', tv: '/series' } as const
+const PATHS = { all: '/catalog', movie: '/movies', tv: '/series' } as const
 
 /**
- * Serves both /movies and /series; the route passes the media type.
+ * Serves /movies, /series and /catalog with both; the route passes the kind.
  * App renders it with key={mediaType}, so switching catalogs mounts a fresh page
  * instead of carrying over local state (like the search input) from the other one.
  */
-export default function CatalogPage({ mediaType }: { mediaType: MediaType }) {
-  const { t } = useTranslation('catalog')
+export default function CatalogPage({ mediaType }: { mediaType: CatalogKind }) {
+  const { t } = useTranslation(['catalog', 'common'])
   const {
     filters,
     query,
@@ -56,7 +56,12 @@ export default function CatalogPage({ mediaType }: { mediaType: MediaType }) {
     setSize,
     resetFilters,
   } = useCatalogFilters(mediaType)
-  const { genres, genresById } = useGenres(mediaType)
+  const movieGenres = useGenres('movie')
+  const seriesGenres = useGenres('tv')
+  const { genres, genresById } = mediaType === 'tv' ? seriesGenres : movieGenres
+  // Both kinds can only be filtered by a genre that means the same to both.
+  const shared =
+    mediaType === 'all' ? genres.filter(({ id }) => seriesGenres.genresById.has(id)) : genres
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   // The header's mobile search button navigates here with { focusSearch: true }.
@@ -81,7 +86,7 @@ export default function CatalogPage({ mediaType }: { mediaType: MediaType }) {
   }
 
   // Movies ⇄ Series keeps what makes sense on both sides (query, year, rating, language…).
-  function switchCatalog(next: MediaType) {
+  function switchCatalog(next: CatalogKind) {
     const search = sharedCatalogParams(searchParams).toString()
     navigate({ pathname: PATHS[next], search: search ? `?${search}` : '' })
   }
@@ -90,15 +95,16 @@ export default function CatalogPage({ mediaType }: { mediaType: MediaType }) {
     <section className={styles.page} aria-labelledby="catalog-title">
       <header className={styles.header}>
         <h1 id="catalog-title" className={styles.title}>
-          {searchMode ? t('resultsFor', { query }) : t(`type.${mediaType}.title`)}
+          {searchMode ? t('resultsFor', { query }) : t('common:nav.catalog')}
         </h1>
-        <SegmentedControl
+        <SegmentedControl<CatalogKind>
           label={t('catalogType')}
           value={mediaType}
           onChange={switchCatalog}
           options={[
-            { value: 'movie', label: t('type.movie.title'), icon: 'film' },
-            { value: 'tv', label: t('type.tv.title'), icon: 'tv' },
+            { value: 'all', label: t('type.all.title') },
+            { value: 'movie', label: t('type.movie.title') },
+            { value: 'tv', label: t('type.tv.title') },
           ]}
         />
       </header>
@@ -114,7 +120,7 @@ export default function CatalogPage({ mediaType }: { mediaType: MediaType }) {
       <FilterBar
         mediaType={mediaType}
         filters={filters}
-        genres={genres}
+        genres={shared}
         activeCount={activeCount}
         resultCount={status === 'success' ? data.totalResults : null}
         searchMode={searchMode}
@@ -162,15 +168,16 @@ export default function CatalogPage({ mediaType }: { mediaType: MediaType }) {
                   ? (item) => (
                       <>
                         <IconButton
-                          icon="list"
+                          icon={'shelf'}
                           label={t('addToList', { title: item.title })}
                           variant="secondary"
                           size="sm"
                           onClick={() => setListFor(item)}
                         />
-                        {item.mediaType === 'tv' ? (
+                        {
+                          // The new plan asks with whom as well; a dialog for a film doesn't.
                           <ButtonLink
-                            to={`/planner/new?series=${item.id}`}
+                            to={`/planner/new?${item.mediaType === 'tv' ? 'series' : 'movie'}=${item.id}`}
                             variant="secondary"
                             size="sm"
                             icon="calendar"
@@ -178,15 +185,7 @@ export default function CatalogPage({ mediaType }: { mediaType: MediaType }) {
                             title={t('planWatching', { title: item.title })}
                             iconOnly
                           />
-                        ) : (
-                          <IconButton
-                            icon="calendar"
-                            label={t('planWatching', { title: item.title })}
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => setPlanFor(item)}
-                          />
-                        )}
+                        }
                       </>
                     )
                   : undefined
@@ -220,7 +219,7 @@ export default function CatalogPage({ mediaType }: { mediaType: MediaType }) {
 }
 
 interface EmptyResultsProps {
-  mediaType: MediaType
+  mediaType: CatalogKind
   searchMode: boolean
   query: string
   hasFilters: boolean

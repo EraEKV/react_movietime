@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import type { ClosedReason, RefusedReason } from '../../../api/_lib/room'
 import Button from '../../shared/ui/Button/Button'
+import StateTicket from '../../shared/ui/StateTicket/StateTicket'
 import ButtonLink from '../../shared/ui/ButtonLink/ButtonLink'
-import EmptyState from '../../shared/ui/EmptyState/EmptyState'
 
 const TEXT = {
   gone: 'gone',
@@ -11,6 +11,9 @@ const TEXT = {
   removed: 'removed',
   elsewhere: 'elsewhere',
 } as const
+
+/** What the ticket looks like for each. */
+const MODE = { gone: 'used', full: 'whole', removed: 'torn', elsewhere: 'dim' } as const
 
 /** Instead of the room: why it can't be entered, or that it is over. */
 export default function RoomClosed({
@@ -25,21 +28,28 @@ export default function RoomClosed({
 }) {
   const { t } = useTranslation('room')
   const text = TEXT[reason]
+  const actions = (
+    <>
+      {(text === 'elsewhere' || text === 'full') && (
+        <Button variant="primary" onClick={onComeBack}>
+          {t(text === 'elsewhere' ? 'gate.here' : 'gate.again')}
+        </Button>
+      )}
+      <ButtonLink to={to ?? '/'}>{t(to ? 'gate.toTitle' : 'gate.home')}</ButtonLink>
+    </>
+  )
+
   return (
-    <EmptyState
-      icon={text === 'elsewhere' ? 'copy' : 'film'}
+    <StateTicket
+      mode={MODE[text]}
+      top={t('closed.top')}
+      word={t(`closed.${text}`)}
+      bottom={t('closed.bottom')}
+      stub={t('closed.stub')}
+      number={text === 'full' ? '5/5' : '—'}
       title={t(`gate.${text}Title`)}
-      body={t(`gate.${text}Body`)}
-      actions={
-        <>
-          {(text === 'elsewhere' || text === 'full') && (
-            <Button variant="primary" onClick={onComeBack}>
-              {t(text === 'elsewhere' ? 'gate.here' : 'gate.again')}
-            </Button>
-          )}
-          <ButtonLink to={to ?? '/'}>{t(to ? 'gate.toTitle' : 'gate.home')}</ButtonLink>
-        </>
-      }
+      text={t(`gate.${text}Body`)}
+      actions={actions}
     />
   )
 }

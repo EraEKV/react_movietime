@@ -7,20 +7,6 @@
   min-width: 0;
 }
 
-.presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-}
-
-.outcome {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 14px;
-  line-height: 20px;
-}
-
 .row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -38,80 +24,12 @@
   color: var(--text-muted);
 }
 
-.pageTitle {
-  composes: displayL from '../../shared/styles/typography.module.css';
-  margin: 0;
-}
-
 .panelTitle {
   composes: titleM from '../../shared/styles/typography.module.css';
   margin: 0;
 }
 
-.back {
-  align-self: flex-start;
-  margin-left: calc(-1 * var(--space-3));
-}
-
-.fieldLabel {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.error {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  margin: 0;
-  color: var(--danger);
-  font-size: 14px;
-}
-
 /* ---------- Create plan ---------- */
-
-.create {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  width: 100%;
-  max-width: 1040px;
-  margin: 0 auto;
-}
-
-.createGrid {
-  display: grid;
-  gap: var(--space-6);
-  align-items: start;
-}
-
-.stepCard {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  min-width: 0;
-  padding: var(--space-4);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  box-shadow: var(--shadow-1);
-}
-
-.stepTitle {
-  composes: titleL from '../../shared/styles/typography.module.css';
-  margin: 0;
-}
-
-.stepActions {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.schedule {
-  display: grid;
-  gap: var(--space-6);
-  align-items: start;
-}
 
 .movies {
   display: flex;
@@ -205,14 +123,6 @@
 }
 
 @media (min-width: 768px) {
-  .stepCard {
-    padding: var(--space-6);
-  }
-
-  .schedule {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
   .tiles {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -226,10 +136,6 @@
 }
 
 @media (min-width: 1024px) {
-  .createGrid {
-    grid-template-columns: minmax(0, 1fr) 300px;
-  }
-
   .live {
     position: sticky;
     top: calc(var(--header-height) + var(--space-6));
@@ -363,9 +269,6 @@
 
 .agendaHint p {
   margin: 0;
-}
-.ownTimes {
-  align-self: flex-start;
 }
 
 /* Sessions that collide with a time the user picked. */

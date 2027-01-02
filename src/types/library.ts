@@ -62,12 +62,22 @@ export interface LibraryEntry extends LibraryMedia {
   stoppedAt: number | null
   /** Series only: 1–10 for single episodes, by "s2e3". */
   episodeScores: Record<string, number>
+  /** Since when the person recommends the title to friends; null = they don't. */
+  recommendedAt: string | null
 }
 
 /** What the user can change on an entry. */
 export type LibraryChanges = Partial<
   Pick<
     LibraryEntry,
-    'status' | 'score' | 'notes' | 'progress' | 'kpId' | 'stoppedAt' | 'place' | 'episodeScores'
+    | 'status'
+    | 'score'
+    | 'notes'
+    | 'progress'
+    | 'kpId'
+    | 'stoppedAt'
+    | 'place'
+    | 'episodeScores'
+    | 'recommendedAt'
   >
 >

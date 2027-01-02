@@ -5,6 +5,7 @@
   max-width: var(--container-max);
   margin: 0 auto;
   padding: var(--space-6) var(--page-gutter) var(--space-16);
+  overflow-x: clip;
 }
 
 .switches {
@@ -56,4 +57,10 @@
   border-radius: var(--radius-lg);
   background-position: 50% 30%;
   background-size: cover;
+}
+
+.tickets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--space-5);
 }

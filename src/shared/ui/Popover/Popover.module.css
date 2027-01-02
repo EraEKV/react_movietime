@@ -18,9 +18,9 @@
   overflow-y: auto;
   background: var(--surface-raised);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
   box-shadow: var(--shadow-2);
   animation: pop var(--dur-fast) var(--ease-out);
+  border-radius: var(--radius-panel);
 }
 
 @media (min-width: 640px) {
@@ -31,7 +31,7 @@
   .panel {
     left: auto;
     right: 0;
-    width: 380px;
+    width: 420px;
   }
 }
 

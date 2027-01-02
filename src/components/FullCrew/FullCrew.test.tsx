@@ -44,6 +44,12 @@ describe('FullCrew', () => {
     const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
     expect(headings).toEqual(['Directing1', 'Writing1', 'Camera1', 'Lighting1', 'Fauna1'])
 
+    // Only the first department is open; the others unfold by their names.
+    expect(screen.getByRole('link', { name: /Lana Wachowski/ })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Bill Pope/ })).toBeNull()
+    await user.click(screen.getByRole('button', { name: /^Directing/ }))
+    expect(screen.queryByRole('link', { name: /Lana Wachowski/ })).toBeNull()
+    await user.click(screen.getByRole('button', { name: /^Camera/ }))
     const link = screen.getByRole('link', { name: /Bill Pope/ })
     expect(link).toHaveAttribute('href', '/person/3')
     expect(link).toHaveTextContent('Director of Photography')

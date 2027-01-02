@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
+import LibraryOverview from '../components/LibraryOverview/LibraryOverview'
 import { useMemo } from 'react'
 import Banner from '../shared/ui/Banner/Banner'
 import Button from '../shared/ui/Button/Button'
@@ -45,7 +47,7 @@ interface UndoToast {
   undo: () => void
 }
 
-export default function LibraryPage() {
+function StatusPage() {
   const { t } = useTranslation(['library', 'common'])
   const dispatch = useAppDispatch()
   const { entries, status, error, isGuest, update, remove, restore, reorder } = useLibrary()
@@ -191,10 +193,13 @@ export default function LibraryPage() {
   return (
     <section className={styles.page} aria-labelledby="library-title">
       <title>{t('pageTitle')}</title>
+      <ButtonLink to="/library" variant="ghost" icon="chevron-left" className={styles.back}>
+        {t('title')}
+      </ButtonLink>
 
       <header>
         <h1 id="library-title" className={styles.title}>
-          {t('title')}
+          {query.status !== 'all' ? statusLabel(query.status) : t('title')}
         </h1>
         <p className={styles.subtitle}>
           {status === 'ready' ? t('common:count.titles', { count: counts.all }) : ' '}
@@ -298,4 +303,10 @@ export default function LibraryPage() {
       )}
     </section>
   )
+}
+
+/** Opens with an overview; a status, a search or a filter shows the titles. */
+export default function LibraryPage() {
+  const [params] = useSearchParams()
+  return params.size === 0 ? <LibraryOverview /> : <StatusPage />
 }

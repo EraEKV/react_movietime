@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KinopoiskSearch } from '../../hooks/useKinopoiskSearch'
 import type { LibraryMedia } from '../../types/library'
+import type { EpisodeRef } from '../../types/player'
 import { parseKpId } from '../../utils/kinopoisk'
 import Button from '../../shared/ui/Button/Button'
 import Section from '../../shared/ui/Section/Section'
@@ -15,6 +16,8 @@ interface WatchPanelProps {
   media: LibraryMedia
   /** For a series: its seasons, to choose an episode from. */
   series?: SeriesInfo
+  /** An episode chosen elsewhere on the page; a new `id` chooses again. */
+  start?: { id: number; episode: EpisodeRef } | null
 }
 
 /**
@@ -41,7 +44,7 @@ export default function WatchPanel(props: WatchPanelProps) {
   )
 }
 
-function PlayerSection({ kp, media, series }: WatchPanelProps) {
+function PlayerSection({ kp, media, series, start }: WatchPanelProps) {
   const { t } = useTranslation('catalog')
   const [input, setInput] = useState('')
   const [invalid, setInvalid] = useState(false)
@@ -57,7 +60,16 @@ function PlayerSection({ kp, media, series }: WatchPanelProps) {
   }
 
   if (kp.step === 'found' && kp.kpId) {
-    return <TitlePlayer key={kp.kpId} kp={kp} kpId={kp.kpId} media={media} series={series} />
+    return (
+      <TitlePlayer
+        key={`${kp.kpId}:${start?.id ?? 0}`}
+        kp={kp}
+        kpId={kp.kpId}
+        media={media}
+        series={series}
+        start={start?.episode}
+      />
+    )
   }
 
   if (kp.step !== 'manual') return null

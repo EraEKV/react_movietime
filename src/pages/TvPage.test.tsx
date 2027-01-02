@@ -84,3 +84,11 @@ it('takes a new code once it is unlinked', async () => {
   expect(shownCode()).not.toBe(first)
   await vi.waitFor(() => expect(watchTv).toHaveBeenCalledTimes(2))
 })
+
+it('goes back by the remote of an app, where Back is only a key', async () => {
+  await open()
+  const back = vi.spyOn(window.history, 'back').mockImplementation(() => {})
+  fireEvent.keyDown(document.body, { keyCode: 10009 })
+  expect(back).toHaveBeenCalledOnce()
+  back.mockRestore()
+})

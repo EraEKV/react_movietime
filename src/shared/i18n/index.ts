@@ -15,20 +15,20 @@ import { formatNumberWith } from './intl'
  * Files in `public/` keep their names, so the URL carries the build id: a new deploy changes it
  * and nobody keeps an old dictionary from the browser cache.
  */
+const load = async (language: string, name: string): Promise<Record<string, unknown>> => {
+  const response = await fetch(`/locales/${language}/${name}.json?v=${__BUILD_ID__}`)
+  if (!response.ok) throw new Error(`Dictionary ${language}/${name}: ${response.status}`)
+  return response.json() as Promise<Record<string, unknown>>
+}
+
 const lazyBackend: BackendModule = {
   type: 'backend',
   init() {},
   read(language, namespace, callback) {
-    fetch(`/locales/${language}/${namespace}.json?v=${__BUILD_ID__}`)
-      .then((response) => {
-        if (!response.ok) throw new Error(`Dictionary ${language}/${namespace}: ${response.status}`)
-        return response.json() as Promise<Record<string, unknown>>
-      })
-      .then(
-        (resources) => callback(null, resources),
-        (error: unknown) =>
-          callback(error instanceof Error ? error : new Error(String(error)), null),
-      )
+    load(language, namespace).then(
+      (resources) => callback(null, resources),
+      (error: unknown) => callback(error instanceof Error ? error : new Error(String(error)), null),
+    )
   },
 }
 
@@ -76,6 +76,7 @@ const NAMESPACES = [
   'profile',
   'room',
   'sharing',
+  'welcome',
 ] as const satisfies readonly (keyof CustomTypeOptions['resources'])[]
 
 /** Long enough for the first page to have asked for its own data and pictures. */

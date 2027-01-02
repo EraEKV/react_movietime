@@ -33,14 +33,16 @@ export async function GET(request: Request): Promise<Response> {
   const account = await accountOf(uid).catch(() => null)
   const email = account?.emailVerified ? account.email.toLowerCase() : null
 
-  const [owned, shared] = await Promise.all([
+  const sharedWith = (member: string) =>
+    db.collection('plans').where('memberEmails', 'array-contains', member).limit(MAX_PLANS).get()
+  const [owned, shared, asFriend] = await Promise.all([
     db.collection('plans').where('ownerUid', '==', uid).limit(MAX_PLANS).get(),
-    email
-      ? db.collection('plans').where('memberEmails', 'array-contains', email).limit(MAX_PLANS).get()
-      : null,
+    email ? sharedWith(email) : null,
+    // Invited as a friend: by uid. Like by email, only with a verified address.
+    email ? sharedWith(uid) : null,
   ])
   const docs = new Map(
-    [...owned.docs, ...(shared?.docs ?? [])]
+    [...owned.docs, ...(shared?.docs ?? []), ...(asFriend?.docs ?? [])]
       .filter((doc) => doc.get('status') !== 'archived')
       .map((doc) => [doc.id, doc]),
   )

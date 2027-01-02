@@ -1,0 +1,92 @@
+.look {
+  display: grid;
+  align-items: start;
+  gap: var(--space-6);
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+}
+
+.switches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.switches p {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.preview {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  min-height: 300px;
+  padding: var(--space-4);
+  overflow: hidden;
+  border-radius: var(--radius-hero);
+  background: #0a0f15;
+  color: #fff;
+}
+
+.preview img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview b {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 30px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.row span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+}
+
+.row .main {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.row .glass {
+  background: color-mix(in srgb, var(--glass-base) var(--glass), transparent);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+
+.bar {
+  display: flex;
+  gap: var(--space-5);
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  align-items: center;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--glass-base) var(--glass), transparent);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+
+.bar i {
+  font-style: normal;
+}

@@ -1,112 +1,11 @@
 /* ---------- Card ---------- */
 
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  min-width: 0;
-  /* A faint wash of the chart hue in the corner: depth without a second surface colour. */
-  background-image: radial-gradient(
-    120% 80% at 100% 0%,
-    color-mix(in srgb, var(--chart-1) 9%, transparent),
-    transparent 60%
-  );
-}
-
-.cardHeader {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
-}
-
-.cardTitle {
-  composes: titleM from '../../shared/styles/typography.module.css';
-  margin: 0;
-}
-
-.hint {
-  margin: 0;
-  color: var(--text-subtle);
-  font-size: 13px;
-}
-
 /* ---------- Ranked bars ---------- */
-
-.bars {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-/* The whole row is the link (44px tall): label | track | value. */
-.barRow {
-  display: grid;
-  grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr) 3ch;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--touch-min);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  text-decoration: none;
-  transition: background-color var(--dur-fast) var(--ease-out);
-}
-
-.barRow:hover {
-  background: var(--surface-hover);
-}
-
-.barLabel {
-  overflow: hidden;
-  color: var(--text-muted);
-  font-size: 14px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.barRow:hover .barLabel {
-  color: var(--text);
-}
-
-.track {
-  height: 10px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-sunken);
-  overflow: hidden;
-}
-
-/* Square start on the baseline, rounded data end. */
-.fill {
-  display: block;
-  height: 100%;
-  min-width: 6px;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--chart-1) 55%, transparent),
-    var(--chart-1)
-  );
-  transform-origin: left center;
-  animation: grow var(--dur-slow, 320ms) var(--ease-out) both;
-}
 
 @keyframes grow {
   from {
     transform: scaleX(0);
   }
-}
-
-.barRow:hover .fill {
-  filter: brightness(1.15);
-}
-
-.barValue {
-  font-size: 14px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
 }
 
 /* ---------- Movies vs series ---------- */
@@ -243,28 +142,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .fill {
-    animation: none;
-  }
-}
-
 /* ---------- States inside a card ---------- */
-
-.note {
-  margin: 0;
-  padding: var(--space-6) 0;
-  color: var(--text-muted);
-  font-size: 14px;
-  text-align: center;
-}
-
-.skeletonRows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-2) 0;
-}
 
 /* ---------- Activity calendar (a month of tiles) ---------- */
 
@@ -329,7 +207,6 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--chart-1) var(--level), var(--surface-sunken));
   color: var(--text-subtle);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
@@ -337,6 +214,7 @@
   transition:
     transform var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease-out);
+  background: color-mix(in srgb, var(--chart-2) var(--level), var(--surface-hover));
 }
 
 .tile[data-level='1'] {
@@ -351,14 +229,11 @@
 
 .tile[data-level='3'] {
   --level: 80%;
+  color: var(--on-accent-solid);
 }
 
 .tile[data-level='4'] {
   --level: 100%;
-  color: var(--on-accent-solid);
-}
-
-.tile[data-level='3'] {
   color: var(--on-accent-solid);
 }
 
@@ -396,65 +271,6 @@
 }
 
 /* ---------- Active plans (progress rows) ---------- */
-
-.plans {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.planRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px var(--space-3);
-  padding: var(--space-2);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  text-decoration: none;
-  transition: background-color var(--dur-fast) var(--ease-out);
-}
-
-.planRow:hover {
-  background: var(--surface-hover);
-}
-
-.planTitle {
-  overflow: hidden;
-  font-size: 15px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.planCount {
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-
-.planRow .track {
-  grid-column: 1 / -1;
-}
-
-.planFill {
-  display: block;
-  height: 100%;
-  min-width: 6px;
-  border-radius: var(--radius-pill);
-  background: var(--plan);
-  transform-origin: left center;
-  animation: grow var(--dur-slow, 320ms) var(--ease-out) both;
-}
-
-.planNext {
-  grid-column: 1 / -1;
-  color: var(--text-subtle);
-  font-size: 12px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .planFill {
-    animation: none;
-  }
-}
 
 /* ---------- Activity: year graph ---------- */
 

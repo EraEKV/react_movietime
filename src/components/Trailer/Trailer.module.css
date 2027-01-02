@@ -2,13 +2,13 @@
   position: relative;
   display: block;
   width: 100%;
-  max-width: 800px;
   aspect-ratio: 16 / 9;
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-radius: var(--radius-lg);
   background: var(--surface-sunken);
+  max-width: none;
+  border-radius: var(--radius-hero);
 }
 
 button.frame {
@@ -33,10 +33,12 @@ button.frame {
   margin: auto;
   padding-left: 4px;
   border-radius: 50%;
-  background: var(--gradient-brand);
-  color: var(--on-accent);
   box-shadow: var(--shadow-3);
   transition: transform var(--dur-fast) var(--ease-out);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(20, 26, 32, 0.6);
+  color: #fff;
+  backdrop-filter: var(--glass-blur);
 }
 
 button.frame:hover .play {

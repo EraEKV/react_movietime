@@ -37,3 +37,8 @@
 
 /sw.js
   Cache-Control: no-cache
+
+# Read by the Media Station X app on a TV, which lives on another address (docs/ARCHITECTURE.md).
+/msx/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-cache

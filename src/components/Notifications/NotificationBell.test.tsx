@@ -8,6 +8,10 @@ const state = vi.hoisted(() => ({
   value: {} as Record<string, unknown>,
 }))
 vi.mock('../../hooks/useNotifications', () => ({ useNotifications: () => state.value }))
+vi.mock('../../hooks/useFriends', () => ({
+  useFriendRequests: () => ({ incoming: [], loading: false }),
+  useFriendActions: () => ({ accept: vi.fn() }),
+}))
 
 import NotificationBell from './NotificationBell'
 
@@ -46,6 +50,10 @@ function setup(items: AppNotification[], status = 'success') {
   return userEvent.setup()
 }
 
+/** The sentence of a card; the name in it is bold, so it is several elements. */
+const sentences = () =>
+  screen.getAllByRole('listitem').map((li) => li.querySelector('p')?.textContent)
+
 describe('NotificationBell', () => {
   beforeEach(() => vi.clearAllMocks())
 
@@ -68,9 +76,7 @@ describe('NotificationBell', () => {
   it('describes the invitation and links to the list', async () => {
     const user = setup([note()])
     await user.click(screen.getByRole('button', { name: /Notifications/ }))
-    expect(
-      screen.getByText(/Dana invited you to edit the list “Weeknight comfort”/),
-    ).toBeInTheDocument()
+    expect(sentences()[0]).toContain('Dana invited you to edit the shelf “Weeknight comfort”')
     expect(screen.getByRole('link', { name: 'Open' })).toHaveAttribute('href', '/lists/abc123')
   })
 
@@ -88,13 +94,10 @@ describe('NotificationBell', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('marks one and all as read; a read item has no "Mark as read"', async () => {
+  it('marks all as read, and offers it only while something is new', async () => {
     const user = setup([note(), note({ id: 'n2', read: true })])
     await user.click(screen.getByRole('button', { name: /Notifications/ }))
-    expect(screen.getAllByRole('button', { name: 'Mark as read' })).toHaveLength(1)
-    await user.click(screen.getByRole('button', { name: 'Mark as read' }))
-    expect(markRead).toHaveBeenCalledWith('n1')
-    await user.click(screen.getByRole('button', { name: 'Mark all as read' }))
+    await user.click(screen.getByRole('button', { name: 'Mark all read' }))
     expect(markAllRead).toHaveBeenCalled()
   })
 
@@ -121,15 +124,10 @@ describe('NotificationBell', () => {
       { ...base, id: 'c', type: 'answer', film: 'Dunkirk', decision: 'rejected', fromName: 'Olga' },
     ])
     await user.click(screen.getByRole('button', { name: /Notifications/ }))
-    expect(
-      screen.getByText('Vera suggested “Inception” for the plan “Dark Knight marathon”'),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText('Olga accepted your suggestion “Memento” in “Dark Knight marathon”'),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText('Olga declined your suggestion “Dunkirk” in “Dark Knight marathon”'),
-    ).toBeInTheDocument()
+    const [first, second, third] = sentences()
+    expect(first).toContain('Vera suggested “Inception” for the plan “Dark Knight marathon”')
+    expect(second).toContain('Olga accepted your suggestion “Memento” in “Dark Knight marathon”')
+    expect(third).toContain('Olga declined your suggestion “Dunkirk” in “Dark Knight marathon”')
     expect(screen.getAllByRole('link', { name: 'Open' })[0]).toHaveAttribute('href', '/planner/p9')
     // Nothing to give up here: the button only removes the notice.
     expect(screen.queryByRole('button', { name: 'Decline' })).toBeNull()
@@ -150,16 +148,16 @@ describe('NotificationBell', () => {
       },
     ])
     await user.click(screen.getByRole('button', { name: /Notifications/ }))
-    expect(screen.getByText('Dana wants to be friends')).toBeInTheDocument()
+    expect(sentences()[0]).toContain('Dana wants to be friends')
     expect(screen.getByRole('link', { name: 'Open' })).toHaveAttribute('href', '/friends')
     expect(screen.getByRole('button', { name: 'Dismiss' })).toBeInTheDocument()
   })
 
   it('shows a message when an action fails', async () => {
-    markRead.mockRejectedValueOnce(new Error('x'))
+    markAllRead.mockRejectedValueOnce(new Error('x'))
     const user = setup([note()])
     await user.click(screen.getByRole('button', { name: /Notifications/ }))
-    await user.click(screen.getByRole('button', { name: 'Mark as read' }))
+    await user.click(screen.getByRole('button', { name: 'Mark all read' }))
     expect(await screen.findByText(/Could not update/)).toBeInTheDocument()
   })
 

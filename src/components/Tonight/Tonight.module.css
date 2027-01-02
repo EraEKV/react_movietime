@@ -1,0 +1,435 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.page h2 {
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 700;
+}
+
+.rowHeader h3 {
+  font-size: 20px;
+  line-height: 28px;
+}
+
+/* The search stands over the deck when everything fits (hooks/useSearchOnTop.ts). The deck gives up
+   the height of what is really there: the field, then the chips and the filters. */
+.page[data-search='top'] {
+  --field: 114px;
+  --chips: 0px;
+  --filters: 0px;
+  --above: calc(var(--field) + var(--chips) + var(--filters));
+}
+
+.page[data-search='top'] .controls {
+  margin-top: var(--space-6);
+}
+
+.page[data-search='top']:has(.chips:not(.examples)) {
+  --chips: 54px;
+}
+
+.page[data-search='top']:has(.filters.open) {
+  --filters: 66px;
+}
+
+@media (min-width: 768px) and (max-height: 879px) {
+  .page[data-search='top'] .filterButton {
+    display: contents;
+  }
+
+  .page[data-search='top'] .filters:not(.open) {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (min-height: 880px) {
+  .page[data-search='top'] {
+    --filters: 66px;
+  }
+}
+
+@media (min-width: 768px) and (max-height: 999px) {
+  .page[data-search='top'] .examples {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (min-height: 1000px) {
+  .page[data-search='top'] {
+    --chips: 54px;
+  }
+}
+
+/* Two lines of switches and of examples. */
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 880px) {
+  .page[data-search='top'] {
+    --filters: 126px;
+  }
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+/* ---------- The wish ---------- */
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: min(100%, 820px);
+  padding: 7px 7px 7px 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--control, var(--surface));
+  box-shadow: var(--control-shadow, none);
+}
+
+:global([data-tint]) .search {
+  border-color: transparent;
+}
+
+.search:focus-within {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 18px;
+  text-overflow: ellipsis;
+}
+
+.search input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.search button[type='submit'] {
+  min-height: 46px;
+  padding-inline: 26px;
+}
+
+.filterButton {
+  display: none;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: 100%;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  max-width: 100%;
+}
+
+.note {
+  max-width: 560px;
+  color: var(--text-muted);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ---------- The title in front ---------- */
+.caption {
+  /* Two lines of the longest kind: the actions don't move from title to title. */
+  min-height: 92px;
+  margin-top: 20px;
+  text-align: center;
+}
+
+.captionRoom {
+  /* The caption, the actions and the line under them. */
+  height: 248px;
+}
+
+.caption h1,
+.nothing h1 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.caption p {
+  min-height: 24px;
+  margin: 2px auto 0;
+  max-width: 720px;
+  font-size: 16px;
+  line-height: 24px;
+  text-wrap: balance;
+}
+
+.facts {
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.faces {
+  display: inline-flex;
+}
+
+.faces > * {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.faces > * + * {
+  margin-left: -7px;
+}
+
+.message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 10px;
+  min-height: var(--touch-min);
+  margin-top: 6px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.message button {
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--link);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.message button:hover {
+  background: var(--surface-hover);
+}
+
+.nothing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-16) 0;
+  text-align: center;
+}
+
+.nothing p {
+  color: var(--text-muted);
+}
+
+.nothingActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+/* ---------- Tickets and rows ---------- */
+.rowHeader,
+.whatsHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.rowHeader {
+  margin-bottom: 10px;
+}
+
+.tickets {
+  display: grid;
+  gap: 14px;
+}
+
+.ticketRoom {
+  min-height: 172px;
+}
+
+.whats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: 20px;
+  min-width: 0;
+}
+
+.whats > * {
+  min-width: 0;
+}
+
+.failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 172px;
+  color: var(--text-muted);
+}
+
+@media (min-width: 1024px) {
+  .tickets {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+@media (max-width: 767px) {
+  .page {
+    gap: var(--space-4);
+  }
+
+  .search {
+    padding: 3px 3px 3px var(--space-5);
+  }
+
+  .search input {
+    font-size: 16px;
+  }
+
+  .filterButton {
+    display: contents;
+  }
+
+  .search button[type='submit'] {
+    min-height: var(--touch-min);
+    padding-inline: 18px;
+  }
+
+  /* One line that scrolls to the edge of the screen. */
+  .chips {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-self: stretch;
+    margin: 0 calc(var(--page-gutter) * -1);
+    padding: 2px var(--page-gutter);
+    max-width: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .chips > li {
+    flex: none;
+  }
+
+  /* The actions matter more on a small screen; the field already shows an example. */
+  .examples {
+    display: none;
+  }
+
+  .filters:not(.open) {
+    display: none;
+  }
+
+  /* Each switch is one row as wide as the field; a label never breaks. */
+  .filters {
+    flex-direction: column;
+    align-self: stretch;
+    gap: var(--space-2);
+  }
+
+  .filters > [role='radiogroup'] {
+    display: flex;
+    width: 100%;
+  }
+
+  .filters > [role='radiogroup'] > * {
+    flex: 1 1 auto;
+    padding-inline: 6px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .page[data-search='top'] {
+    --field: 80px;
+  }
+
+  .page[data-search='top'] .controls {
+    margin-top: var(--space-3);
+  }
+
+  .page[data-search='top']:has(.filters.open) {
+    --filters: 124px;
+  }
+
+  .caption {
+    min-height: 88px;
+    margin-top: 14px;
+  }
+
+  .caption h1 {
+    font-size: 19px;
+    line-height: 24px;
+  }
+
+  .caption p {
+    min-height: 20px;
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .caption .why {
+    min-height: 40px;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 76px 1fr 76px;
+    gap: var(--space-2);
+    margin-top: 14px;
+  }
+
+  /* Nothing to click or press on a phone: the deck is turned by a finger. */
+  .hint {
+    display: none;
+  }
+
+  .whats {
+    margin-top: var(--space-2);
+  }
+
+  .whatsHeader > [role='radiogroup'] {
+    display: flex;
+    width: 100%;
+  }
+
+  .whatsHeader > [role='radiogroup'] > * {
+    flex: 1;
+  }
+}

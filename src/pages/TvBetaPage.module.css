@@ -1,0 +1,5 @@
+/* The pointer only follows the remote here: the focus shows where we are. */
+.beta:not(:has(iframe)),
+.beta:not(:has(iframe)) * {
+  cursor: none;
+}

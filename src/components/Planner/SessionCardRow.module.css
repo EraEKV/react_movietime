@@ -1,0 +1,112 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  min-height: 78px;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--surface);
+}
+
+.next {
+  border-color: var(--link);
+}
+
+.date {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  width: 82px;
+  min-height: 56px;
+  border-radius: 16px;
+  background: var(--surface-hover);
+  font-size: 13px;
+  line-height: 17px;
+}
+
+.date b {
+  font-family: var(--font-display);
+  font-size: 21px;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+.next .date {
+  background: var(--ticket);
+  color: var(--ticket-ink);
+}
+
+.text {
+  display: flex;
+  flex: 1 1 160px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.text > b {
+  font-size: 17px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.text > span {
+  color: var(--text-muted);
+}
+
+.past {
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+
+.past .date,
+.past .text > b {
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.done {
+  color: var(--success);
+}
+
+@media (max-width: 767px) {
+  .row {
+    column-gap: 10px;
+    padding-right: var(--space-1);
+  }
+
+  .date {
+    width: 64px;
+  }
+
+  .text {
+    flex-basis: 92px;
+  }
+
+  .status > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

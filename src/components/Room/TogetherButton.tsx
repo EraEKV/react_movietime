@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { useExperiment } from '../../hooks/useExperiment'
 import { useMe } from '../../hooks/useFriends'
 import { aboutTitle, track } from '../../services/analytics'
 import { createRoom, RoomError } from '../../services/roomService'
@@ -29,16 +28,15 @@ interface TogetherButtonProps {
 }
 
 /**
- * "Watch together": only for people who have turned the experiment on. It needs
+ * "Watch together": only for people with a confirmed email. It needs
  * Player 3, and whether the title has it is known only after the list of players has come.
  */
 export default function TogetherButton(props: TogetherButtonProps) {
   const { t } = useTranslation('room')
-  const on = useExperiment('together')
   const me = useMe()
   const [open, setOpen] = useState(false)
   const { media, players, episode } = props
-  if (!on || !me) return null
+  if (!me) return null
 
   const player = players?.find((item) => item.number === BEST_PLAYER)
   if (players && !player) {

@@ -6,6 +6,9 @@ import FriendAvatar from '../components/Friends/FriendAvatar'
 import FriendLibrary from '../components/Friends/FriendLibrary'
 import FriendLists from '../components/Friends/FriendLists'
 import FriendPlanner from '../components/Friends/FriendPlanner'
+import { CloseLibrary, FriendShelves } from '../components/People/FriendSections'
+import people from '../components/People/People.module.css'
+import ButtonLink from '../shared/ui/ButtonLink/ButtonLink'
 import { useFriendActions, useFriends, useMe, useNow } from '../hooks/useFriends'
 import { useTimedState } from '../shared/hooks/useTimedState'
 import BackButton from '../shared/ui/BackButton/BackButton'
@@ -72,15 +75,23 @@ function FriendView({ friend }: { friend: Friend }) {
       <title>{t('common:ui.pageTitle', { title: name })}</title>
       <BackButton />
       <header className={styles.person}>
-        <FriendAvatar card={friend.card} fallbackName={name} online={online} size={72} />
+        <FriendAvatar card={friend.card} fallbackName={name} online={online} size={112} />
         <div className={styles.identity}>
           <h1 id="friend-name" className={styles.name}>
             {name}
           </h1>
           <p className={online ? styles.online : styles.presence}>
-            {presenceLabel(friend.presence, now)}
+            {[
+              presenceLabel(friend.presence, now).trim(),
+              ...(view.close ? [t('people.close'), t('people.wholeLibrary')] : []),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         </div>
+        <ButtonLink to={`/planner/new?with=${friend.uid}`} variant="primary" size="lg">
+          {t('people.askWatch')}
+        </ButtonLink>
         <Menu
           label={t('page.more', { name })}
           align="right"
@@ -103,24 +114,36 @@ function FriendView({ friend }: { friend: Friend }) {
         onMessage={(text, error) => showToast({ text, error })}
       />
 
-      <Tabs
-        label={t('page.tabs', { name })}
-        value={tab}
-        panelId="friend-panel"
-        onChange={(next) => setParams(next === 'lists' ? {} : { tab: next }, { replace: true })}
-        items={[
-          { value: 'lists', label: t('page.lists'), icon: 'list' },
-          { value: 'planner', label: t('page.planner'), icon: 'calendar' },
-          { value: 'library', label: t('page.library'), icon: 'bookmark' },
-        ]}
-      />
-      <div id="friend-panel" role="tabpanel" aria-label={t(`page.${tab}`)}>
-        {tab === 'lists' && (
-          <FriendLists uid={view.uid} name={name} reach={view.close ? 'close' : 'friend'} />
-        )}
-        {tab === 'planner' && <FriendPlanner {...view} />}
-        {tab === 'library' && <FriendLibrary {...view} />}
-      </div>
+      {!params.has('tab') ? (
+        <div className={people.page}>
+          {view.close && <CloseLibrary uid={view.uid} />}
+          <FriendShelves uid={view.uid} reach={view.close ? 'close' : 'friend'} />
+          <ButtonLink to={`/friends/${view.uid}?tab=planner`} icon="calendar">
+            {t('people.plans')}
+          </ButtonLink>
+        </div>
+      ) : (
+        <>
+          <Tabs
+            label={t('page.tabs', { name })}
+            value={tab}
+            panelId="friend-panel"
+            onChange={(next) => setParams({ tab: next }, { replace: true })}
+            items={[
+              { value: 'lists', label: t('page.lists'), icon: 'list' },
+              { value: 'planner', label: t('page.planner'), icon: 'calendar' },
+              { value: 'library', label: t('page.library'), icon: 'bookmark' },
+            ]}
+          />
+          <div id="friend-panel" role="tabpanel" aria-label={t(`page.${tab}`)}>
+            {tab === 'lists' && (
+              <FriendLists uid={view.uid} name={name} reach={view.close ? 'close' : 'friend'} />
+            )}
+            {tab === 'planner' && <FriendPlanner {...view} />}
+            {tab === 'library' && <FriendLibrary {...view} />}
+          </div>
+        </>
+      )}
 
       <Dialog
         open={removing}

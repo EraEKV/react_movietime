@@ -7,7 +7,7 @@ import { resolveMember } from './_lib/memberMail.js'
 import { friendMessage, pushMessage, suggestionMessage, type PushKind } from './_lib/pushText.js'
 import { resolveSuggestion } from './_lib/suggestion.js'
 
-// POST /api/push-notify { collection, id, email, kind: 'shared' | 'role' }: a push to every
+// POST /api/push-notify { collection, id, email | uid, kind: 'shared' | 'role' }: a push to every
 // browser the member has subscribed. Same checks as the emails (resolveMember): the caller
 // owns the list or plan and the address is one of its members. Text and role come from the
 // document and from the language each browser subscribed with, not from the request.
@@ -61,7 +61,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const subscriptions = await db
     .collection(SUBSCRIPTIONS)
-    .where('email', '==', context.email)
+    .where(context.uid ? 'uid' : 'email', '==', context.uid ?? context.email)
     .limit(10)
     .get()
   const path = new URL(context.openUrl).pathname

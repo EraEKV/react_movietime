@@ -45,15 +45,11 @@
   "offline": "You’re offline. Your request is kept.",
   "errorTitle": "Couldn’t get results",
   "errorBody": "Nothing you typed is lost. Try again in a moment.",
-  "invite": {
-    "title": "This is an experiment",
-    "body": "A language model picks films from your description. It can be slow or wrong, so you choose whether to try it: turn it on in Settings, and it will also appear on Home.",
-    "action": "Turn on in Settings"
-  },
   "open": "Open",
   "account": {
     "title": "You need an account for this",
     "body": "Every search is answered by a language model, and there are only so many a day for everybody. So it works after signing in. It’s free, and your wish will still be here.",
     "action": "Sign in"
-  }
+  },
+  "sent": "The text of your wish goes to Cloudflare’s AI service. The picks can be wrong."
 }

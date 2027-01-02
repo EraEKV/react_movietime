@@ -1,12 +1,17 @@
 import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import Cover from '../components/Cover/Cover'
+import Deck from '../components/Deck/Deck'
 import PosterCard from '../components/PosterCard/PosterCard'
 import PosterRow from '../components/PosterRow/PosterRow'
 import StatusMarker from '../components/StatusMarker/StatusMarker'
+import Ticket, { NewTicket, TicketSkeleton } from '../components/Ticket/Ticket'
+import SystemTicket from '../components/Layout/SystemTicket'
+import Progress from '../components/TitlePage/Progress'
 import { useTheme } from '../hooks/useTheme'
 import { imageUrl } from '../shared/api/tmdb'
-import { useNewDesign } from '../shared/hooks/useNewDesign'
-import { setNewDesign } from '../shared/lib/design'
 import type { Language } from '../shared/types/preferences'
+import ActionButton from '../shared/ui/ActionButton/ActionButton'
 import Button from '../shared/ui/Button/Button'
 import type { ButtonSize, ButtonVariant } from '../shared/ui/Button/variants'
 import ButtonLink from '../shared/ui/ButtonLink/ButtonLink'
@@ -18,6 +23,7 @@ import SegmentedControl from '../shared/ui/SegmentedControl/SegmentedControl'
 import PosterSkeleton from '../shared/ui/Skeleton/PosterSkeleton'
 import { useAppDispatch, useAppSelector } from '../store/hooks'
 import { languageChanged, selectLanguage } from '../store/preferencesSlice'
+import { toDeckTitle } from '../utils/deck'
 import styles from './UiPage.module.css'
 
 // Development only, so the samples live here and not in the dictionaries.
@@ -75,8 +81,10 @@ const TEXT = {
 const VARIANTS: ButtonVariant[] = ['primary', 'secondary', 'ghost', 'danger', 'danger-solid']
 const SIZES: ButtonSize[] = ['sm', 'md', 'lg']
 const SCORES = [9.5, 8.1, 7.2, 6.4, 3.8, null]
-const FILM = imageUrl('/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg', 'w342')
-const SHOW = imageUrl('/ztkUQFLlC19CCMYHW9o1zWhJRNq.jpg', 'w342')
+const FILM_PATH = '/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg'
+const SHOW_PATH = '/ztkUQFLlC19CCMYHW9o1zWhJRNq.jpg'
+const FILM = imageUrl(FILM_PATH, 'w342')
+const SHOW = imageUrl(SHOW_PATH, 'w342')
 const noop = () => {}
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
@@ -88,31 +96,34 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-/** Every base component in every state, with switches for design, theme and language. */
+/** Every base component in every state, with switches for theme and language. */
 export default function UiPage() {
+  const { t } = useTranslation('home')
   const dispatch = useAppDispatch()
   const language = useAppSelector(selectLanguage)
   const { theme, setTheme } = useTheme()
-  const newDesign = useNewDesign()
   const [kind, setKind] = useState('0')
   const [view, setView] = useState('0')
   const [player, setPlayer] = useState('0')
   const [picked, setPicked] = useState(0)
+  const [front, setFront] = useState(0)
   const text = TEXT[language]
+  const deck = [text.film, text.show, text.longTitle, text.film, text.show].map((title, i) =>
+    toDeckTitle({
+      mediaType: i % 2 ? 'tv' : 'movie',
+      id: i + 1,
+      title,
+      posterPath: [FILM_PATH, SHOW_PATH, null][i % 3] ?? null,
+      date: '2014-11-05',
+      rating: SCORES[i] ?? 0,
+      genreIds: [],
+    }),
+  )
   const options = (labels: string[]) => labels.map((label, i) => ({ value: String(i), label }))
 
   return (
     <main className={styles.page}>
       <header className={styles.switches}>
-        <SegmentedControl
-          label="Design"
-          value={newDesign ? '2' : '1'}
-          onChange={(value) => setNewDesign(value === '2')}
-          options={[
-            { value: '1', label: 'Movietime' },
-            { value: '2', label: 'Movietime 2' },
-          ]}
-        />
         <SegmentedControl
           label="Theme"
           value={theme}
@@ -275,6 +286,101 @@ export default function UiPage() {
           </li>
         </PosterRow>
       </Block>
+
+      <>
+        <Block title="ActionButton">
+          <div className={styles.row}>
+            <ActionButton icon="x" title={t('tonight.skip')} note={t('tonight.skipNote')} />
+            <ActionButton
+              tone="main"
+              icon="play"
+              title={t('tonight.watch')}
+              note={t('tonight.watchNote')}
+              to="/ui"
+            />
+            <ActionButton
+              tone="save"
+              icon="bookmark"
+              title={t('tonight.save')}
+              note={t('tonight.saveNote')}
+            />
+            <ActionButton
+              icon="x"
+              title={t('tonight.skip')}
+              note={t('tonight.skipNote')}
+              disabled
+            />
+          </div>
+        </Block>
+        <Block title="Ticket">
+          <div className={styles.tickets}>
+            <Ticket
+              to="/ui"
+              title={text.film}
+              posterUrl={FILM}
+              day="03.01"
+              time="21:00"
+              kind={t('tonight.tickets.film')}
+              number="M·04"
+              people={['Dana', 'Aidar']}
+              company="Dana, Aidar"
+            />
+            <Ticket
+              to="/ui"
+              title={text.longTitle}
+              posterUrl={null}
+              day="09.01"
+              time="19:00"
+              kind={t('tonight.tickets.episode')}
+              number="2×04"
+              people={[]}
+              company={t('tonight.tickets.alone')}
+            />
+            <TicketSkeleton />
+            <NewTicket to="/ui" />
+          </div>
+        </Block>
+        <Block title="Cover">
+          <Cover backdropPath="/xJHokMbljvjADYdit5fK5VQsXEG.jpg">
+            <h2>{text.longTitle}</h2>
+            <div className={styles.row}>
+              <Chip tone="onImage">{text.kinds[1]}</Chip>
+              <Button>{text.share}</Button>
+            </div>
+          </Cover>
+        </Block>
+        <Block title="Progress">
+          <Progress
+            title={text.show}
+            minute={23}
+            runtime={47}
+            done={10}
+            total={62}
+            onWatch={noop}
+          />
+        </Block>
+        <Block title="StateTicket">
+          {(['notFound', 'offline', 'error', 'update'] as const).map((kind) => (
+            <SystemTicket
+              key={kind}
+              kind={kind}
+              title={text.film}
+              text={text.long}
+              actions={<Button>{text.plan}</Button>}
+            />
+          ))}
+        </Block>
+        <Block title="Deck">
+          <Deck
+            titles={deck}
+            front={front}
+            onFront={setFront}
+            onSkip={noop}
+            onSave={noop}
+            gone={null}
+          />
+        </Block>
+      </>
     </main>
   )
 }

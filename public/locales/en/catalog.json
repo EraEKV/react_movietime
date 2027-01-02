@@ -1,5 +1,14 @@
 {
   "type": {
+    "all": {
+      "title": "All",
+      "search": "Search movies and series",
+      "placeholder": "Search by title",
+      "loading": "Loading the catalogue",
+      "error": "We couldn’t load the catalogue",
+      "noMatch": "Nothing matches these filters",
+      "nonePage": "Nothing on this page"
+    },
     "movie": {
       "title": "Movies",
       "search": "Search movies",
@@ -23,7 +32,7 @@
   "resultsFor": "Results for “{{query}}”",
   "results": "Results",
   "errorKept": "{{message}} Your filters are kept.",
-  "addToList": "Add {{title}} to a list",
+  "addToList": "Put {{title}} on a shelf",
   "planWatching": "Plan watching {{title}}",
   "empty": {
     "searchTitle": "Nothing found for “{{query}}”",
@@ -99,12 +108,10 @@
     "releaseDate": "Release date",
     "originalLanguage": "Original language",
     "country": "Country",
-    "keyFacts": "Key facts",
     "director": "Director",
     "budget": "Budget",
     "revenue": "Revenue",
     "runtime": "Runtime",
-    "createdBy": "Created by",
     "network": "Network",
     "trailer": "Trailer",
     "watchAction": "Watch",
@@ -155,7 +162,9 @@
     "noneHere": "Not available from the services we know in this country. Try another country.",
     "seeAll": "All options for this country",
     "credit": "Streaming data by",
-    "noData": "We have no streaming data for this country yet. Try another country."
+    "noData": "We have no streaming data for this country yet. Try another country.",
+    "more": "{{count}} more",
+    "less": "Show less"
   },
   "player": {
     "title": "Player",
@@ -234,5 +243,48 @@
     "continueFilm": "Continue the movie",
     "reopensHere": "Changing these opens the video again from the same place.",
     "insideEpisode": "Choose the episode in the player."
+  },
+  "page": {
+    "rate": "Rate",
+    "yourScore": "Your score: {{score}}",
+    "recommend": "Recommend",
+    "recommended": "You recommend it",
+    "recommends": "Recommends",
+    "recommendNote": "Close friends will see that you recommend it",
+    "share": "Share",
+    "copied": "Link copied",
+    "copyFailed": "Couldn't copy the link",
+    "shelf": "Add to shelf",
+    "save": "Will watch",
+    "saveNote": "Saved to your library",
+    "change": "Change status",
+    "sections": "Sections of the page",
+    "cast": "Cast",
+    "similar": "More like this",
+    "friends": "Friends",
+    "opens": "Opens the player",
+    "ends": "Ends at {{time}}",
+    "continue": "Continue",
+    "place": "Season {{season}}, episode {{episode}}",
+    "stoppedFilm": "Stopped at {{time}}",
+    "stoppedAt": "Stopped at {{time}}",
+    "left": "{{time}} left",
+    "watchedOf_one": "{{done}} of {{count}} episode watched",
+    "watchedOf_other": "{{done}} of {{count}} episodes watched",
+    "by": "{{role}}: {{names}}",
+    "short": "In short",
+    "language": "Language",
+    "years": "Years",
+    "status": "Status",
+    "layout": "How to show episodes",
+    "row": "Row",
+    "grid": "Grid",
+    "spoilers": "Spoilers",
+    "seen": "Watched",
+    "unseen": "Not watched",
+    "stillHidden": "Picture hidden",
+    "nameHidden": "Title hidden",
+    "moreFrom": "More from {{name}}",
+    "allWorks": "All works"
   }
 }

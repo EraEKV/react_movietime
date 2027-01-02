@@ -6,23 +6,15 @@
   "movieFan": "Movie fan",
   "verified": "Verified",
   "notVerified": "Not verified",
-  "signedInWith": "Signed in with {{methods}}",
   "and": " and ",
   "memberSince": "Member since {{date}}",
-  "settingsLink": "Settings",
   "counters": {
     "label": "Your numbers",
     "library": "Library",
-    "lists": "Lists",
+    "lists": "Shelves",
     "plans": "Plans",
-    "syncFailed": "Couldn’t sync",
-    "loadFailed": "Couldn’t load",
-    "plansDetail": "{{active}} active",
-    "plansShared": "{{active}} active · {{shared}} shared",
     "titlesUnit_one": "title",
     "titlesUnit_other": "titles",
-    "listsUnit_one": "list",
-    "listsUnit_other": "lists",
     "plansUnit_one": "plan",
     "plansUnit_other": "plans"
   },
@@ -30,7 +22,7 @@
     "title": "Recent activity",
     "error": "Couldn’t load your activity",
     "emptyTitle": "No activity yet",
-    "emptyBody": "Titles you add, lists you create and sessions you watch will show up here.",
+    "emptyBody": "Titles you add, shelves you create and sessions you watch will show up here.",
     "find": "Find something to watch"
   },
   "feed": {
@@ -38,7 +30,7 @@
     "toStatus": "to {{status}}",
     "toLibrary": "to your library",
     "moved": "Moved",
-    "createdList": "Created the list",
+    "createdList": "Created the shelf",
     "planned": "Planned",
     "watchedUnits": "Watched {{units}} of",
     "watchedSession": "Watched a session of",
@@ -50,7 +42,7 @@
     "title": "Settings",
     "account": "Account",
     "email": "Email",
-    "verifyNote": "Verify it to share lists and plans with friends.",
+    "verifyNote": "Verify it to share shelves and plans with friends.",
     "resendVerification": "Resend verification",
     "sent": "Sent. Check your inbox and the spam folder.",
     "appearance": "Appearance",
@@ -67,7 +59,7 @@
     "notifications": "Notifications",
     "push": {
       "label": "Push notifications on this device",
-      "hint": "Get a notice when a friend shares a list or plan with you or changes your access. Works even when Movietime is closed.",
+      "hint": "Get a notice when a friend shares a shelf or plan with you or changes your access. Works even when Movietime is closed.",
       "failed": "Couldn’t change this. Check your connection and try again.",
       "blocked": {
         "unsupported": "This browser doesn’t support push notifications.",
@@ -101,18 +93,12 @@
     },
     "reset": {
       "title": "App data",
-      "note": "If the app looks outdated or behaves oddly, clear everything it keeps on this device and load the latest version. You’ll need to sign in again; your library and lists stay in your account.",
+      "note": "If the app looks outdated or behaves oddly, clear everything it keeps on this device and load the latest version. You’ll need to sign in again; your library and shelves stay in your account.",
       "action": "Clear data and reload"
     },
     "experiments": {
       "title": "Experiments",
-      "note": "New features before everybody else gets them. They can still make mistakes or change. Turn on what you’d like to try; you can turn it off at any time. Works on this device.",
-      "mood": "Find by mood",
-      "moodNote": "Describe in your own words what you feel like watching, and a language model picks films and series. The text you type is sent to Cloudflare’s AI service. It can take up to half a minute, and the picks can be wrong.",
-      "moodOpen": "Try it",
-      "together": "Watch together",
-      "togetherNote": "Open a room for a film or a series: pause, play and seek are shared, with a chat and a voice call. For up to five people, with Player 3 only. On a phone it is only being tried out.",
-      "togetherOpen": "Choose a title"
+      "note": "New features before everybody else gets them. They can still make mistakes or change. Turn on what you’d like to try; you can turn it off at any time. Works on this device."
     },
     "watching": {
       "title": "Watching",
@@ -124,7 +110,7 @@
   },
   "name": {
     "label": "Display name",
-    "hint": "Friends see this on shared lists and plans. {{length}}/{{max}}",
+    "hint": "Friends see this on shared shelves and plans. {{length}}/{{max}}",
     "saving": "Saving…",
     "save": "Save name",
     "required": "Enter a name.",
@@ -167,5 +153,26 @@
       "tooBig": "This photo is too big. Choose one under 15 MB.",
       "tooLarge": "The photo is too detailed to save. Zoom in on a simpler part or choose another one."
     }
+  },
+  "overview": {
+    "edit": "Edit",
+    "stats": "Your statistics",
+    "shelves_one": "shelf",
+    "shelves_other": "shelves",
+    "recommend": "I recommend",
+    "noAdvice": "Press “Recommend” on the page of a film, and close friends will see it here.",
+    "pinned": "Pinned shelves",
+    "noPinned": "Pin a shelf and it will stand here.",
+    "recent": "Recent"
+  },
+  "look": {
+    "title": "Look",
+    "glass": "Transparency",
+    "glassNote": "Panels and buttons over pictures let the colour through",
+    "tint": "Colour of the poster",
+    "tintNote": "On Home the background changes with the card",
+    "grain": "Grain",
+    "grainNote": "A light texture on the page and on tickets",
+    "system": "Applies to this device. With “Reduce transparency” on in the system, the site opens without it at once."
   }
 }

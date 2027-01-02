@@ -12,16 +12,24 @@ export const normalizeEmail = (value: string) => value.trim().toLowerCase()
 
 type Viewer = Pick<AuthUser, 'uid' | 'email' | 'emailVerified'> | null
 
+/** The role somebody was invited with, by email or (as a friend) by uid. */
+export const memberRoleOf = (
+  doc: Pick<Shareable, 'roles'>,
+  user: Viewer,
+): MemberRole | undefined =>
+  user?.emailVerified && user.email
+    ? (doc.roles[normalizeEmail(user.email)] ?? doc.roles[user.uid])
+    : undefined
+
 /**
  * The current user's role on a shared document, mirroring the rules:
- * owner by uid; editor/viewer by email, but only with a verified email (rules check
+ * owner by uid; editor/viewer by email or uid, but only with a verified email (rules check
  * `email_verified`, so an unverified member is treated as a stranger); anyone else is a
  * link visitor when the link is on. `null` = no access.
  */
 export function roleOf(doc: Shareable, user: Viewer): ShareRole | null {
   if (user && doc.ownerUid === user.uid) return 'owner'
-  const memberRole =
-    user?.emailVerified && user.email ? doc.roles[normalizeEmail(user.email)] : undefined
+  const memberRole = memberRoleOf(doc, user)
   if (memberRole) return memberRole
   return doc.visibility === 'link' ? 'link' : null
 }
@@ -36,14 +44,33 @@ export const readerRole = (doc: Shareable, user: Viewer): ShareRole | null =>
 /** Opened by a link or through a friendship: looks, and isn't one of the document's people. */
 export const isVisitor = (role: ShareRole | null) => role === 'link' || role === 'friend'
 
-/** Members sorted for display: editors first, then by email. */
-export function membersOf(doc: Pick<Shareable, 'roles'>): Member[] {
+/** A member invited as a friend is stored by uid; an address always has an "@". */
+export const isAccount = (key: string) => !key.includes('@')
+
+/** Members sorted for display: editors first, then by name. */
+export function membersOf(doc: Pick<Shareable, 'roles' | 'memberNames'>): Member[] {
   return Object.entries(doc.roles)
-    .map(([email, role]) => ({ email, role }))
+    .map(([email, role]) => ({
+      email,
+      role,
+      name: isAccount(email)
+        ? (doc.memberNames?.[email] ?? i18n.t('ui.friend'))
+        : memberName(email),
+    }))
     .toSorted((a, b) =>
-      a.role === b.role ? a.email.localeCompare(b.email) : a.role === 'editor' ? -1 : 1,
+      a.role === b.role ? a.name.localeCompare(b.name) : a.role === 'editor' ? -1 : 1,
     )
 }
+
+/** The members other than this user. */
+export const othersIn = (
+  doc: Pick<Shareable, 'roles' | 'memberNames'>,
+  user: { uid: string; email: string | null } | null,
+): Member[] =>
+  membersOf(doc).filter(
+    (member) =>
+      member.email !== user?.uid && member.email !== (user?.email && normalizeEmail(user.email)),
+  )
 
 /**
  * Checks an invite before it is sent. Returns the error sentence, or null when it's fine.

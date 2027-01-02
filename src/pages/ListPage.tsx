@@ -13,6 +13,7 @@ import Dialog from '../shared/ui/Dialog/Dialog'
 import EmptyState from '../shared/ui/EmptyState/EmptyState'
 import ErrorState from '../shared/ui/EmptyState/ErrorState'
 import Icon from '../shared/ui/Icon/Icon'
+import { PosterFan } from '../components/Shelf/ShelfCard'
 import ListItems from '../components/ListItems/ListItems'
 import NoteDialog from '../components/ListItems/NoteDialog'
 import Menu from '../shared/ui/Menu/Menu'
@@ -31,8 +32,8 @@ import { listErrorMessage, offlineMessage } from '../utils/listErrors'
 import { noticeFromState } from '../shared/lib/notice'
 import { canEditItems, coversAfterAdd, coversOf, titlesCount } from '../utils/lists'
 import { loginPath } from '../shared/lib/redirect'
-import { isVisitor, memberName, membersOf, roleLabel } from '../utils/sharing'
-import type { MemberRole } from '../types/sharing'
+import { isVisitor, membersOf, roleLabel } from '../utils/sharing'
+import type { Member } from '../types/sharing'
 import NotFoundPage from './NotFoundPage'
 import styles from './ListPage.module.css'
 
@@ -62,7 +63,6 @@ function ListView({ id }: { id: string }) {
     state.status === 'ready' ? state.list : null,
     state.status === 'ready' ? state.list.name : '',
   )
-
   const [view, setView] = useState<'grid' | 'rows'>('grid')
   const [picking, setPicking] = useState(false)
   const [noteFor, setNoteFor] = useState<ListItem | null>(null)
@@ -201,7 +201,7 @@ function ListView({ id }: { id: string }) {
 
   // Members' names are shown to the people on the list; a link visitor sees only the owner.
   const members = isVisitor(role) ? [] : membersOf(list)
-  const people = [list.ownerName, ...members.map((m) => memberName(m.email))]
+  const people = [list.ownerName, ...members.map((m) => m.name)]
 
   let actions
   if (role === 'owner') {
@@ -209,6 +209,18 @@ function ListView({ id }: { id: string }) {
       <>
         <Button variant="primary" icon="plus" onClick={() => setPicking(true)}>
           {t('page.addTitles')}
+        </Button>
+        <Button
+          icon="pin"
+          aria-pressed={list.pinned === true}
+          className={list.pinned ? styles.pinned : undefined}
+          onClick={() =>
+            void loadListsService()
+              .then((service) => service.setPinned(list.id, !list.pinned))
+              .catch(reportFailure)
+          }
+        >
+          {t(list.pinned ? 'library:shelf.pinned' : 'library:shelf.pin')}
         </Button>
         <Button icon="share" onClick={() => setShareOpen(true)}>
           {t('page.share')}
@@ -289,6 +301,9 @@ function ListView({ id }: { id: string }) {
   return (
     <article className={styles.page} aria-labelledby="list-title">
       <title>{t('page.pageTitle', { title: list.name })}</title>
+      <ButtonLink to="/library" variant="ghost" icon="chevron-left" className={styles.back}>
+        {t('library:title')}
+      </ButtonLink>
 
       {role === 'viewer' && <Banner>{t('page.viewerBanner', { owner: list.ownerName })}</Banner>}
       {role === 'link' && (
@@ -300,9 +315,7 @@ function ListView({ id }: { id: string }) {
       )}
 
       <header className={styles.header}>
-        <span className={styles.emoji} aria-hidden="true">
-          {list.emoji}
-        </span>
+        <PosterFan covers={list.covers} className={styles.fan} />
         <div className={styles.heading}>
           <h1 id="list-title" className={styles.title}>
             {list.name}
@@ -405,6 +418,7 @@ function ListView({ id }: { id: string }) {
           }}
           visibility={list.visibility}
           roles={list.roles}
+          memberNames={list.memberNames}
           onVisibilityChange={sharing.setVisibility}
           onInvite={sharing.invite}
           onRoleChange={sharing.changeRole}
@@ -488,15 +502,11 @@ function MemberMenu({ onLeave }: { onLeave: () => void }) {
 }
 
 /** "Owner: Erasyl · dana (editor) · timur (viewer)", or just "by Erasyl" for a link visitor. */
-function peopleLine(
-  ownerName: string,
-  members: { email: string; role: MemberRole }[],
-  role: ListRole,
-): string {
+function peopleLine(ownerName: string, members: Member[], role: ListRole): string {
   if (isVisitor(role)) return i18n.t('lists:page.byOwner', { owner: ownerName })
   const shown = members.slice(0, 3).map((m) =>
     i18n.t('lists:page.memberRole', {
-      name: memberName(m.email),
+      name: m.name,
       role: roleLabel(m.role).toLowerCase(),
     }),
   )

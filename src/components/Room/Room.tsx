@@ -1,7 +1,7 @@
-import { useEffect, useEffectEvent, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { canControl } from '../../../api/_lib/room'
+import { canControl, timeAt } from '../../../api/_lib/room'
 import { useEpisodeRatings } from '../../hooks/useEpisodeRatings'
 import { useNow } from '../../hooks/useFriends'
 import { useKinopoiskSearch } from '../../hooks/useKinopoiskSearch'
@@ -37,6 +37,9 @@ import type { PlayerView } from '../../utils/roomSync'
 import AfterWatch from '../WatchPanel/AfterWatch'
 import { STARTED_SECONDS } from '../WatchPanel/started'
 import ChooseVideo from './ChooseVideo'
+import { usePosterTint } from '../../hooks/usePosterTint'
+import { useTheme } from '../../hooks/useTheme'
+import HostBar from './HostBar'
 import RoomChat from './RoomChat'
 import RoomClosed from './RoomClosed'
 import RoomPanel, { type PanelTab } from './RoomPanel'
@@ -54,11 +57,13 @@ interface RoomProps {
   /** Known from the door, before the connection is there. */
   mediaKey: MediaKey
   kpId: number
+  /** Into the voice chat as soon as the room is open. */
+  mic?: boolean
   onComeBack: () => void
 }
 
 /** Inside a room: the video, one line about what is going on, and the panel beside them. */
-export default function Room({ id, me, mediaKey, kpId, onComeBack }: RoomProps) {
+export default function Room({ id, me, mediaKey, kpId, mic = false, onComeBack }: RoomProps) {
   const { t } = useTranslation(['room', 'catalog', 'common'])
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
@@ -93,6 +98,18 @@ export default function Room({ id, me, mediaKey, kpId, onComeBack }: RoomProps) 
     }
   }, [movie.data, show.data, mediaType, tmdbId])
   const title = media.title || room?.video.title || ''
+  const { theme } = useTheme()
+  const poster = movie.data || show.data ? media.posterPath : undefined
+  usePosterTint(poster, [], theme)
+
+  const canTalk = status === 'open' && room?.voice === true
+  const talked = useRef(false)
+  const talk = useEffectEvent(() => call.join())
+  useEffect(() => {
+    if (!mic || !canTalk || talked.current) return
+    talked.current = true
+    talk()
+  }, [mic, canTalk])
   const players = useRequest(String(kpId), (_key, signal) => loadPlayers(kpId, signal))
   const player = players.data?.find((item) => item.number === BEST_PLAYER) ?? null
   // The list goes silent now and then. The others are waiting, so it is asked again by itself.
@@ -292,6 +309,17 @@ export default function Room({ id, me, mediaKey, kpId, onComeBack }: RoomProps) 
           onSeek={(at) => room && client.send({ type: 'seek', seq: room.play.seq, at })}
           onOpenChat={() => look({ tab: 'chat', folded: false })}
         />
+        {room && room.owner === me && room.people.length > 1 && (
+          <HostBar
+            room={room}
+            me={me}
+            onPause={() =>
+              client.send({ type: 'pause', seq: room.play.seq, at: timeAt(room.play, now) })
+            }
+            onPlay={() => client.send({ type: 'play', seq: room.play.seq, at: room.play.at })}
+            onMute={(uid) => client.send({ type: 'mute', uid })}
+          />
+        )}
         <div className={styles.under}>
           <div className={styles.about}>
             <h1 className={styles.title}>{title}</h1>
@@ -355,6 +383,7 @@ export default function Room({ id, me, mediaKey, kpId, onComeBack }: RoomProps) 
         <RoomPanel
           room={room}
           me={me}
+          now={now}
           film={film}
           tab={tab}
           onTab={(value) => look({ tab: value })}

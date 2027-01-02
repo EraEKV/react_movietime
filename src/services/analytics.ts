@@ -30,6 +30,9 @@ interface Events {
   tv_linked: undefined
   open_room: Title
   join_room: undefined
+  /** The introduction was watched to the end, or left earlier. */
+  intro_done: undefined
+  intro_skip: undefined
   add_to_library: { content_type: MediaType }
   rate: { content_type: MediaType }
   search: undefined

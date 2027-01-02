@@ -85,6 +85,12 @@ const nullableNum = (value: unknown) => (typeof value === 'number' ? value : nul
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []
 
+function toNames(value: unknown): Record<string, string> {
+  return typeof value === 'object' && value !== null
+    ? Object.fromEntries(Object.entries(value).map(([uid, name]) => [uid, String(name)]))
+    : {}
+}
+
 function toRoles(value: unknown): Record<string, MemberRole> {
   if (typeof value !== 'object' || value === null) return {}
   const roles: Record<string, MemberRole> = {}
@@ -165,6 +171,7 @@ function toPlan(id: string, data: DocumentData): Plan {
     visibility: data.visibility === 'link' ? 'link' : 'private',
     roles: toRoles(data.roles),
     memberEmails: strings(data.memberEmails),
+    memberNames: toNames(data.memberNames),
     title: String(data.title ?? ''),
     kind: data.kind === 'list' || data.kind === 'movie' ? data.kind : 'series',
     media: toMedia(data.media),
@@ -226,13 +233,16 @@ export function watchMyPlans(
   )
 }
 
-/** Plans shared with this (verified) email. Index: memberEmails CONTAINS + nextDate ASC. */
+/**
+ * Plans shared with this member: a verified email, or a uid (invited as a friend). One key per
+ * query, so that the rules can prove it. Index: memberEmails CONTAINS + nextDate ASC.
+ */
 export function watchSharedPlans(
-  email: string,
+  member: string,
   onData: (plans: Plan[]) => void,
   onError: (error: Error) => void,
 ): Unsubscribe {
-  const q = query(plansCol, where('memberEmails', 'array-contains', email), orderBy('nextDate'))
+  const q = query(plansCol, where('memberEmails', 'array-contains', member), orderBy('nextDate'))
   return onSnapshot(
     q,
     (snap) => onData(snap.docs.map((d) => toPlan(d.id, d.data(ESTIMATE))).toSorted(byNextDate)),
