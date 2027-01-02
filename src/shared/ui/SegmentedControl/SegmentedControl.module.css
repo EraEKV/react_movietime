@@ -48,7 +48,7 @@
 }
 
 .note {
-  color: var(--accent);
+  color: var(--link);
   font-size: 11px;
   line-height: 14px;
 }

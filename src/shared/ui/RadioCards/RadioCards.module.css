@@ -55,9 +55,9 @@
 }
 
 .card:has(input:checked) {
-  border-color: var(--accent);
+  border-color: var(--link);
   background: var(--surface-selected);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  box-shadow: inset 0 0 0 1px var(--link);
 }
 
 .card:has(input:focus-visible) {
@@ -87,7 +87,7 @@
 }
 
 .icon {
-  color: var(--accent);
+  color: var(--link);
 }
 
 .label {

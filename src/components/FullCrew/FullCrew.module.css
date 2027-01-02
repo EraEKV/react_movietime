@@ -51,7 +51,7 @@
 }
 
 .person:hover .name {
-  color: var(--accent);
+  color: var(--link);
 }
 
 .name {

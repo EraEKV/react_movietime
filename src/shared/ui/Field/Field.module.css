@@ -38,8 +38,8 @@
 }
 
 .control:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  border-color: var(--link);
+  box-shadow: 0 0 0 1px var(--link);
 }
 
 /* The input itself is borderless: the .control box shows focus instead of the native outline. */

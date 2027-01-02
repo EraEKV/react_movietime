@@ -16,7 +16,7 @@
 }
 
 .info > svg {
-  color: var(--accent);
+  color: var(--link);
 }
 
 .warning {

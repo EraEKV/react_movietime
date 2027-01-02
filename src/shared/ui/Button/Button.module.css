@@ -100,7 +100,7 @@
 
 .pressed {
   background: var(--surface-selected);
-  color: var(--accent);
+  color: var(--link);
 }
 
 .spinner {

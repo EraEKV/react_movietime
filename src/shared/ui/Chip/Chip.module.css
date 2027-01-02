@@ -39,7 +39,7 @@ button.chip:hover {
 
 .selected {
   background: var(--accent-soft);
-  border-color: var(--accent);
+  border-color: var(--link);
   color: var(--text);
 }
 
@@ -50,7 +50,7 @@ button.chip:hover {
 }
 
 .tonight svg {
-  color: var(--accent);
+  color: var(--link);
 }
 
 .filter {

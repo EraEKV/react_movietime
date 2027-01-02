@@ -167,7 +167,7 @@
   height: 40px;
   border-radius: 50%;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--link);
 }
 
 .closeText {
