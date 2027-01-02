@@ -12,8 +12,9 @@
   border-radius: var(--radius-sm);
 }
 
-/* Phones: the mark alone, so the header keeps room for search, theme, language and sign-in. */
-@media (max-width: 599px) {
+/* Phones: the mark alone, so the header keeps room for search, theme, language and sign-in.
+   Small tablets: the sections have come to the header, and a small tablet has no room for both. */
+@media (max-width: 599px), (min-width: 768px) and (max-width: 839px) {
   .word {
     display: none;
   }
