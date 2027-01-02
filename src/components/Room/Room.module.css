@@ -511,9 +511,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* The chat keeps its room, however many people and buttons are above it. */
   .room:not(.kino) .panel {
     position: static;
-    height: 560px;
+    height: auto;
+    min-height: 560px;
+  }
+
+  .room:not(.kino) .tabPanel {
+    flex: 1 0 340px;
+    height: 340px;
   }
 
   .room:not(.kino) .rail {
@@ -530,5 +537,17 @@
 
   .kino.folded {
     --panel-width: 64px;
+  }
+}
+
+/* A phone on its side is low: the video takes the whole height, the rest is under it. */
+@media (hover: none) and (pointer: coarse) {
+  .room:not(.kino) .stage {
+    width: min(100%, calc(100dvh * 16 / 9));
+  }
+
+  /* Smaller letters make a phone zoom in on the field. */
+  .input {
+    font-size: 16px;
   }
 }

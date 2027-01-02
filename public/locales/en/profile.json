@@ -111,7 +111,7 @@
       "moodNote": "Describe in your own words what you feel like watching, and a language model picks films and series. The text you type is sent to Cloudflare’s AI service. It can take up to half a minute, and the picks can be wrong.",
       "moodOpen": "Try it",
       "together": "Watch together",
-      "togetherNote": "Open a room for a film or a series: pause, play and seek are shared, with a chat and a voice call. For up to five people, on a computer, with Player 3 only.",
+      "togetherNote": "Open a room for a film or a series: pause, play and seek are shared, with a chat and a voice call. For up to five people, with Player 3 only. On a phone it is only being tried out.",
       "togetherOpen": "Choose a title"
     },
     "watching": {

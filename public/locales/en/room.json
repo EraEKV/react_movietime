@@ -7,7 +7,7 @@
   },
   "create": {
     "title": "Watch together",
-    "body": "A room for up to five people. Pause, play and seek by one of you happen for everybody. Everyone needs a computer and a Movietime account.",
+    "body": "A room for up to five people. Pause, play and seek by one of you happen for everybody. Everyone needs a Movietime account.",
     "what": "What we watch",
     "voiceOver": "Voice-over: {{name}}",
     "voiceOverAuto": "Voice-over: the player’s choice",
@@ -24,8 +24,6 @@
     "betaTitle": "Watching together is in beta testing",
     "betaBody": "The feature is new and can still make mistakes. Turn it on to come into the room. It can be turned off in Settings → Experiments.",
     "betaOn": "Turn on and continue",
-    "phoneTitle": "The room works only on a computer for now",
-    "phoneBody": "Open the same link on a computer. Phones will come later.",
     "goneTitle": "This room is closed",
     "goneBody": "A room lives while somebody is in it. Ask for a new link or open your own room.",
     "fullTitle": "The room is full",
